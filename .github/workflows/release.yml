@@ -282,6 +282,24 @@ jobs:
         with:
           name: ipa
           path: dist
+      # AltStore / SideStore source (tool/altstore_source.py), attached to
+      # beta and stable releases and served at better-betteruntis.eu/altstore.json
+      # (worker/src/altstore.ts reads it from the latest release). Earlier
+      # versions come from the previous latest release's file. Alphas: no source.
+      - name: AltStore source
+        if: ${{ !contains(env.TAG, '-alpha') }}
+        # Never blocks the release; without the file the source keeps
+        # serving the previous release's.
+        continue-on-error: true
+        run: |
+          curl -fsSL "https://github.com/${{ github.repository }}/releases/latest/download/altstore.json" \
+            -o "$RUNNER_TEMP/previous.json" || echo "No previous altstore.json, starting fresh."
+          python3 tool/altstore_source.py \
+            --ipa "dist/better-betteruntis-${TAG}-unsigned.ipa" \
+            --tag "$TAG" \
+            --notes ".github/release-notes/${TAG}.md" \
+            --previous "$RUNNER_TEMP/previous.json" \
+            --out dist/altstore.json
       - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
