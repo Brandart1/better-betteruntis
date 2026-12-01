@@ -85,6 +85,16 @@ Caching: `index.html` and all `.js/.mjs/.wasm/.json` files are sent with
 `Cache-Control: no-cache` (Flutter doesn't hash those filenames, so browsers
 revalidate them). Fonts, images and other assets are cached for a day.
 
+## AltStore / SideStore source
+
+`GET /altstore.json` (worker/src/altstore.ts) serves the iOS source: the
+`altstore.json` attached to the latest beta or stable GitHub release,
+fetched from `releases/latest/download/altstore.json` and cached for 10
+minutes. The release workflow writes it with `tool/altstore_source.py` from
+the built IPA (version, build number, minimum iOS and privacy keys must
+match the IPA, or AltStore refuses the install) and keeps the last 10
+versions. Format: https://faq.altstore.io/developers/make-a-source
+
 ## Security notes
 
 - Logins (WebUntis passwords and tokens) are stored **in each user's

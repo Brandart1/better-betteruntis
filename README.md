@@ -96,7 +96,7 @@ timetables**.
 | Platform | How |
 | --- | --- |
 | **Android** | Download the `.apk` from the [latest release](https://github.com/Brandart1/better-betteruntis/releases) and install it. |
-| **iOS / iPadOS** | The release contains an **unsigned** `.ipa`. Sign it yourself with [Sideloadly](https://sideloadly.io), [AltStore](https://altstore.io) or your own developer account. With a free Apple ID, apps have to be re-signed every 7 days. |
+| **iOS / iPadOS** | Add the source **`https://better-betteruntis.eu/altstore.json`** in [AltStore](https://altstore.io) (Classic, with AltServer on your computer) or [SideStore](https://sidestore.io) (refreshes on the phone after a one-time setup); new betas then arrive as updates. Or sign the **unsigned** `.ipa` from the release yourself, e.g. with [Sideloadly](https://sideloadly.io). With a free Apple ID the app must be refreshed every 7 days, and at most 3 sideloaded apps fit on a device (AltStore / SideStore count as one). |
 | **Web** | Open `https://better-betteruntis.eu` in your browser. |
 
 ### 🌐 The web version

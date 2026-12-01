@@ -1,8 +1,9 @@
 /**
  * BetterBetterUntis Worker entry point. Static assets (the web app) are
  * served by Cloudflare directly; the Worker only runs for /proxy/* (WebUntis
- * relay) and /api/* (optional notes sync). See ../docs/SYNC-PLAN.md.
+ * relay), /api/* (optional notes sync) and /altstore.json (AltStore source). See ../docs/SYNC-PLAN.md.
  */
+import { handleAltStore } from "./altstore";
 import type { Env } from "./env";
 import { withSecurityHeaders } from "./http";
 import { handleProxy } from "./proxy";
@@ -21,6 +22,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     return new Response("ok", {
       headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
     });
+  }
+  if (path === "/altstore.json") {
+    return handleAltStore(request);
   }
   if (path === "/proxy" || path.startsWith("/proxy/")) {
     return handleProxy(request, env, ctx);
