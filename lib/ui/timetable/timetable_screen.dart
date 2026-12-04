@@ -402,8 +402,42 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     _refocus();
   }
 
+  /// What this screen last published to [browseDateProvider].
+  ({DateTime date, bool day})? _published;
+
+  /// Whether this screen's route was on top at the last build.
+  bool? _wasCurrent;
+
+  /// Keeps all timetable screens on one date: the visible screen publishes
+  /// the date it shows; a screen that becomes visible again (back button,
+  /// "My timetable" in the drawer) moves to the date published meanwhile.
+  void _syncShownDate() {
+    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    final wasCurrent = _wasCurrent;
+    _wasCurrent = current;
+    if (!current) return;
+    if (wasCurrent == false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final shown = ref.read(browseDateProvider);
+        if (shown != null && shown != _published) {
+          _published = shown;
+          _goToDate(shown.date);
+        }
+      });
+      return;
+    }
+    final shown = (date: _day ?? _weekStart(_page), day: _day != null);
+    if (shown == _published) return;
+    _published = shown;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(browseDateProvider.notifier).set(shown);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    _syncShownDate();
     final accountAsync = ref.watch(activeAccountProvider);
     final account = accountAsync.value;
     final names = ref.watch(nameResolverProvider).value;

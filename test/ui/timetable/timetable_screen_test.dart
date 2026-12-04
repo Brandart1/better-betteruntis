@@ -178,7 +178,8 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(TimetableScreen)),
     );
-    expect(container.read(browseDateProvider), isNull);
+    // The visible screen publishes the date it shows right away.
+    expect(container.read(browseDateProvider), (date: weekStart, day: false));
 
     await tester.tap(find.byType(DrawerButton));
     await tester.pumpAndSettle();

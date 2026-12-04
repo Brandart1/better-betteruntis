@@ -38,8 +38,9 @@ class TimetableJump extends Notifier<DateTime?> {
   void set(DateTime? day) => state = day;
 }
 
-/// The date (and day view or not) the timetable showed when the drawer was
-/// last opened: Browse opens other timetables there instead of today.
+/// The date (and day view or not) the visible timetable shows: Browse opens
+/// other timetables there instead of today, and a timetable screen that
+/// becomes visible again (back, "My timetable") moves there.
 final browseDateProvider =
     NotifierProvider<BrowseDate, ({DateTime date, bool day})?>(BrowseDate.new);
 
