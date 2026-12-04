@@ -42,9 +42,18 @@ class TimetableScreen extends ConsumerStatefulWidget {
     this.target,
     this.onOpenElement,
     this.drawer,
+    this.initialDate,
+    this.initialDayView = false,
   });
 
   final TimetableTarget? target;
+
+  /// Date to show first (null = today): another timetable opened from a
+  /// lesson starts on the date the user was looking at.
+  final DateTime? initialDate;
+
+  /// Open [initialDate] in day view (the opener was in day view).
+  final bool initialDayView;
 
   /// Navigation drawer (provided by the app shell for the home route).
   final Widget? drawer;
@@ -55,11 +64,11 @@ class TimetableScreen extends ConsumerStatefulWidget {
 }
 
 class _TimetableScreenState extends ConsumerState<TimetableScreen>
-    with SingleTickerProviderStateMixin {
-  final _weekController = PageController(initialPage: kPagerOrigin);
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final _weekController = PageController(initialPage: _page);
 
   /// Week page; in day mode the week containing [_day].
-  int _page = kPagerOrigin;
+  late int _page = _pageOf(widget.initialDate ?? DateTime.now());
 
   /// Monday of the current week, fixed for the lifetime of the screen so page
   /// indices stay stable.
@@ -81,6 +90,9 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   int _zoomColumns = 5;
 
   DateTime _weekStart(int page) => addDays(_origin, 7 * (page - kPagerOrigin));
+
+  /// Week page of [date].
+  int _pageOf(DateTime date) => kPagerOrigin + weekOffset(_origin, date);
 
   DateTime _dateForDayPage(int page) {
     final n = _days.length;
@@ -115,7 +127,15 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _jumpRequested());
+  }
+
+  /// Back from the background (maybe days later): rebuild so "today" (the
+  /// Today button, the today column) is the real today again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) setState(() {});
   }
 
   /// Opened from a notification: show the changed day ([timetableJumpProvider]).
@@ -139,6 +159,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _keyFocus.dispose();
     _weekController.dispose();
     _dayController?.dispose();
@@ -223,7 +244,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     if (_day != null) {
       _animate(_dayController!, _dayPageFor(_day!), _dayPageFor(date));
     } else {
-      _goToWeek(kPagerOrigin + weekOffset(_origin, date));
+      _goToWeek(_pageOf(date));
     }
   }
 
@@ -244,7 +265,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   void _exitDay() {
     final day = _day;
     if (day == null || _zoom.isAnimating) return;
-    final page = kPagerOrigin + weekOffset(_origin, day);
+    final page = _pageOf(day);
     if (_weekController.hasClients && page != _weekController.page?.round()) {
       _weekController.jumpToPage(page);
     }
@@ -261,14 +282,14 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     final d = _dateForDayPage(p);
     setState(() {
       _day = d;
-      _page = kPagerOrigin + weekOffset(_origin, d);
+      _page = _pageOf(d);
     });
   }
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final initial =
-        _day ?? (_page == kPagerOrigin ? dateOnly(now) : _weekStart(_page));
+        _day ?? (_page == _pageOf(now) ? dateOnly(now) : _weekStart(_page));
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -332,26 +353,39 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
 
   bool _defaultDayChecked = false;
 
-  /// Accessibility "day view by default": once the time grid is known, jump
-  /// (without animation) to today's day view, or the next school day.
+  /// Accessibility "day view by default" (or [TimetableScreen.initialDayView]):
+  /// once the time grid is known, jump (without animation) to the start
+  /// date's day view, or the next school day.
   void _maybeOpenDefaultDay(NameResolver? names, List<int> weekdays) {
     if (_defaultDayChecked || names == null) return;
     _defaultDayChecked = true;
-    if (!ref.read(accessibilityProvider).dayViewByDefault) return;
+    if (!widget.initialDayView &&
+        !ref.read(accessibilityProvider).dayViewByDefault) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _day != null) return;
-      var d = dateOnly(DateTime.now());
+      var d = dateOnly(widget.initialDate ?? DateTime.now());
       for (var i = 0; i < 7 && !weekdays.contains(d.weekday); i++) {
         d = addDays(d, 1);
       }
       _enterDay(d, weekdays);
       _zoom.value = 1;
-      setState(() => _page = kPagerOrigin + weekOffset(_origin, d));
+      setState(() => _page = _pageOf(d));
     });
   }
 
-  void _openElement(TimetableTarget t) =>
-      (widget.onOpenElement ?? defaultOpenElement)(context, t);
+  /// Opens [t]'s timetable on the date shown here (day view stays day view).
+  void _openElement(TimetableTarget t) {
+    final open = widget.onOpenElement;
+    if (open != null) return open(context, t);
+    openElementAt(
+      context,
+      t,
+      date: _day ?? _weekStart(_page),
+      day: _day != null,
+    );
+  }
 
   Future<void> _showDetails(
     List<LessonBlock> blocks,
@@ -466,7 +500,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
         ),
       );
     } else {
-      atToday = _page == kPagerOrigin;
+      atToday = _page == _pageOf(DateTime.now());
       final first = addDays(ws, weekdays.first - 1);
       final last = addDays(ws, weekdays.last - 1);
       title = _FittingLabel(
