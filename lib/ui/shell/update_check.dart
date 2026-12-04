@@ -49,6 +49,8 @@ class _UpdateCheckerState extends ConsumerState<UpdateChecker> {
         )) {
       return;
     }
+    // Know the iOS store before the dialog opens (no button swap).
+    await ref.read(sideloadStoreProvider.future);
     if (!mounted) return;
     // The navigator may not exist yet on the very first frame.
     var context = widget.navigatorKey.currentContext;
@@ -71,7 +73,8 @@ class _UpdateCheckerState extends ConsumerState<UpdateChecker> {
 enum _Phase { idle, downloading, installing, needsPermission, error }
 
 /// "Update available". On Android with an APK attached it can download and
-/// install the update itself ("Update now"); elsewhere it links to GitHub.
+/// install the update itself ("Update now"); on iOS with SideStore or
+/// AltStore installed it opens that store; elsewhere it links to GitHub.
 class UpdateDialog extends ConsumerStatefulWidget {
   const UpdateDialog({super.key, required this.current, required this.latest});
 
@@ -149,6 +152,11 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
     }
   }
 
+  void _openStore(SideloadStore store) {
+    Navigator.of(context).pop();
+    unawaited(ref.read(urlOpenerProvider)(store.uri));
+  }
+
   void _openGitHub() {
     Navigator.of(context).pop();
     unawaited(ref.read(urlOpenerProvider)(widget.latest.url));
@@ -158,6 +166,8 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final apk = _apk;
+    // iOS installed from our AltStore source: update there.
+    final store = apk == null ? ref.watch(sideloadStoreProvider).value : null;
     final busy = _phase == _Phase.downloading || _phase == _Phase.installing;
     return PopScope(
       canPop: _phase != _Phase.downloading,
@@ -174,7 +184,13 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
               'You have ${widget.current}.',
             ),
             const SizedBox(height: 12),
-            if (apk == null || _phase == _Phase.idle)
+            if (store != null)
+              Text(
+                'Open ${store.name} and update BetterBetterUntis there '
+                '(My Apps). It can take a few minutes to show up.',
+                key: const ValueKey('update-store-hint'),
+              )
+            else if (apk == null || _phase == _Phase.idle)
               SelectableText(
                 widget.latest.url.toString(),
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -229,7 +245,19 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(_phase == _Phase.installing ? 'Close' : 'Later'),
             ),
-          if (apk == null)
+          if (store != null) ...[
+            TextButton(
+              key: const ValueKey('update-open'),
+              onPressed: _openGitHub,
+              child: const Text('GitHub'),
+            ),
+            FilledButton.icon(
+              key: const ValueKey('update-store'),
+              onPressed: () => _openStore(store),
+              icon: const Icon(Icons.open_in_new),
+              label: Text('Open ${store.name}'),
+            ),
+          ] else if (apk == null)
             FilledButton.icon(
               key: const ValueKey('update-open'),
               onPressed: _openGitHub,

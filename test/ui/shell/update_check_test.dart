@@ -56,6 +56,7 @@ void main() {
     AppVersion? current = const AppVersion('0.4.4', '19'),
     ReleaseInfo? latest,
     bool inApp = true,
+    SideloadStore? store,
   }) async {
     final key = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
@@ -73,6 +74,7 @@ void main() {
           }),
           inAppUpdateSupportedProvider.overrideWithValue(inApp),
           apkUpdaterProvider.overrideWithValue(updater),
+          sideloadStoreProvider.overrideWith((ref) async => store),
         ],
         child: MaterialApp(
           navigatorKey: key,
@@ -169,6 +171,61 @@ void main() {
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     expect(find.text('Version 0.4.4 (19) · $buildChannel'), findsOneWidget);
+  });
+
+  group('sideload store (iOS)', () {
+    final latest = ReleaseInfo(tag: 'v0.4.5-beta', url: releaseUrl);
+    final sideStore = SideloadStore('SideStore', Uri.parse('sidestore://'));
+
+    testWidgets('store found: hint, Open SideStore opens it and closes', (
+      tester,
+    ) async {
+      await pump(tester, latest: latest, inApp: false, store: sideStore);
+      expect(find.byKey(const ValueKey('update-dialog')), findsOneWidget);
+      expect(find.byKey(const ValueKey('update-store-hint')), findsOneWidget);
+      expect(find.textContaining('Open SideStore and update'), findsOneWidget);
+      expect(find.text('GitHub'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('update-store')));
+      await tester.pumpAndSettle();
+      expect(opened, [Uri.parse('sidestore://')]);
+      expect(find.byKey(const ValueKey('update-dialog')), findsNothing);
+    });
+
+    testWidgets('store found: the GitHub button still opens the release', (
+      tester,
+    ) async {
+      await pump(tester, latest: latest, inApp: false, store: sideStore);
+      await tester.tap(find.byKey(const ValueKey('update-open')));
+      await tester.pumpAndSettle();
+      expect(opened, [releaseUrl]);
+    });
+
+    testWidgets('no store: the plain GitHub dialog', (tester) async {
+      await pump(tester, latest: latest, inApp: false);
+      expect(find.byKey(const ValueKey('update-store-hint')), findsNothing);
+      expect(find.byKey(const ValueKey('update-store')), findsNothing);
+      expect(find.text('Open GitHub'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('update-open')));
+      await tester.pumpAndSettle();
+      expect(opened, [releaseUrl]);
+    });
+
+    testWidgets('an APK to install wins over the store', (tester) async {
+      final withApk = ReleaseInfo(
+        tag: 'v0.4.5-beta',
+        url: releaseUrl,
+        apk: ReleaseAsset(
+          name: 'a.apk',
+          url: Uri.parse('https://github.com/a.apk'),
+          size: 1,
+        ),
+      );
+      await pump(tester, latest: withApk, store: sideStore);
+      expect(find.byKey(const ValueKey('update-now')), findsOneWidget);
+      expect(find.byKey(const ValueKey('update-store')), findsNothing);
+      expect(find.byKey(const ValueKey('update-store-hint')), findsNothing);
+    });
   });
 
   group('in-app update (Android)', () {
