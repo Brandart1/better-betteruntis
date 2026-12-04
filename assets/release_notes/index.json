@@ -1,6 +1,12 @@
 {
   "releases": [
     {
+      "version": "0.5.14-beta",
+      "tag": "v0.5.14-beta",
+      "channel": "beta",
+      "file": "v0.5.14-beta.md"
+    },
+    {
       "version": "0.5.13-beta",
       "tag": "v0.5.13-beta",
       "channel": "beta",
