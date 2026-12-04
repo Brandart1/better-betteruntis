@@ -638,6 +638,12 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
           child: Scaffold(
             drawer: widget.drawer,
             onDrawerChanged: (open) {
+              if (open) {
+                ref.read(browseDateProvider.notifier).set((
+                  date: _day ?? _weekStart(_page),
+                  day: _day != null,
+                ));
+              }
               setState(() => _drawerOpen = open);
               if (!open) _refocus();
             },
