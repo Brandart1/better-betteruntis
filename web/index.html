@@ -31,8 +31,65 @@
 
   <title>BetterBetterUntis</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    :root { --bg: #f7f8fc; --fg: #1b1c20; --muted: #5b5e6a; --accent: #3f6fd8; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #121318; --fg: #e4e5ec; --muted: #a4a7b4; --accent: #8fb0ff; }
+    }
+    html, body { margin: 0; height: 100%; background: var(--bg); }
+    #bbu-splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      padding: 16px; text-align: center; color: var(--fg);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #bbu-splash img { width: 72px; height: 72px; border-radius: 16px; }
+    #bbu-splash h1 { font-size: 20px; margin: 0; }
+    #bbu-splash p { margin: 0; max-width: 28em; color: var(--muted); }
+    #bbu-splash button {
+      margin-top: 8px; padding: 10px 20px; border: 0; border-radius: 20px;
+      background: var(--accent); color: var(--bg); font: inherit; cursor: pointer;
+    }
+    #bbu-splash[hidden], #bbu-splash .bbu-down { display: none; }
+    #bbu-splash.down .bbu-down { display: block; }
+    #bbu-splash.down .bbu-loading { display: none; }
+  </style>
 </head>
 <body>
+  <!--
+    Shown until Flutter draws its first frame. If the app doesn't start
+    (a script fails to load, or nothing after 20 s, e.g. while a new
+    version is being deployed), it says so instead of leaving a blank page.
+  -->
+  <div id="bbu-splash" role="status" aria-live="polite">
+    <img src="icons/Icon-192.png" alt="">
+    <h1>BetterBetterUntis</h1>
+    <p class="bbu-loading">Loading…</p>
+    <p class="bbu-down">BetterBetterUntis is currently being improved.
+      Please come back in about 15 minutes.</p>
+    <button class="bbu-down" type="button" onclick="location.reload()">Try again</button>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('bbu-splash');
+      var started = false;
+      function down() {
+        if (!started) splash.className = 'down';
+      }
+      var timer = setTimeout(down, 20000);
+      window.addEventListener('flutter-first-frame', function () {
+        started = true;
+        clearTimeout(timer);
+        splash.hidden = true;
+      });
+      // A script or wasm file that fails to load (resource errors don't
+      // bubble, hence capture).
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'SCRIPT') down();
+      }, true);
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
