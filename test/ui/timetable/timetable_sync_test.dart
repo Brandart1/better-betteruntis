@@ -31,6 +31,7 @@ void main() {
           builder: (_, s) => TimetableScreen(
             target: target,
             initialDate: parseElementDate(s.uri.queryParameters['date']),
+            initialDayView: s.uri.queryParameters['view'] == 'day',
           ),
         ),
       ],
@@ -116,5 +117,45 @@ void main() {
     router.go('/');
     await tester.pumpAndSettle();
     expect(labelText(), stepped);
+  });
+
+  Finder dayLabel() => find.byKey(const ValueKey('day-label'));
+
+  testWidgets('back from a browsed week view leaves the day view at home', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('day-header-2')));
+    await tester.pumpAndSettle();
+    expect(dayLabel(), findsOneWidget);
+
+    router.push(elementLocation(target, date: ahead, day: true));
+    await tester.pumpAndSettle();
+    expect(dayLabel(), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('day-title')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('timetable-next')));
+    await tester.pumpAndSettle();
+    final stepped = labelText();
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(dayLabel(), findsNothing);
+    expect(labelText(), stepped);
+  });
+
+  testWidgets('back from a browsed day view opens that day at home', (
+    tester,
+  ) async {
+    await pump(tester);
+    await openBrowsed(tester);
+    await tester.tap(find.byKey(const ValueKey('day-header-2')));
+    await tester.pumpAndSettle();
+    final day = tester.widget<Text>(dayLabel()).data;
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(label(), findsNothing);
+    expect(tester.widget<Text>(dayLabel()).data, day);
   });
 }

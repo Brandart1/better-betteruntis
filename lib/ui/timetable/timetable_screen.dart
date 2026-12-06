@@ -422,7 +422,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
         final shown = ref.read(browseDateProvider);
         if (shown != null && shown != _published) {
           _published = shown;
-          _goToDate(shown.date);
+          _showLike(shown);
         }
       });
       return;
@@ -433,6 +433,31 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(browseDateProvider.notifier).set(shown);
     });
+  }
+
+  /// Weekdays of the time grid as of the last build.
+  List<int> _gridWeekdays = const [1, 2, 3, 4, 5];
+
+  /// Moves to [shown]'s date and to its view (week or day), without the
+  /// zoom animation: this screen is only just becoming visible again.
+  void _showLike(({DateTime date, bool day}) shown) {
+    if (shown.day == (_day != null)) return _goToDate(shown.date);
+    _zoom.stop();
+    final date = dateOnly(shown.date);
+    final page = _pageOf(date);
+    if (shown.day) {
+      _zoom.value = 0;
+      _enterDay(date, _gridWeekdays);
+      _zoom.value = 1;
+      setState(() => _page = page);
+    } else {
+      if (_weekController.hasClients) _weekController.jumpToPage(page);
+      setState(() {
+        _page = page;
+        _day = null;
+      });
+      _zoom.value = 0;
+    }
   }
 
   @override
@@ -485,6 +510,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
       names?.timeGrid ?? TimeGrid.fallback(),
       const [],
     );
+    _gridWeekdays = weekdays;
     _maybeOpenDefaultDay(names, weekdays);
     final ws = _weekStart(_page);
     final element = widget.target == null
