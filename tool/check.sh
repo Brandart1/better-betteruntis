@@ -2,6 +2,10 @@
 # Format, analyze and test with short output (only failures and a summary),
 # so a check doesn't flood an agent's context.
 #
+# Output is streamed: every step announces itself when it starts and prints
+# failures as they happen, so a slow run and a hung one look different. The
+# last line is always "CHECK: ok" or "CHECK: FAILED".
+#
 #   tool/check.sh          changed files only: format them, analyze, then the
 #                          tests that import a changed lib file (plus changed
 #                          tests)
@@ -24,6 +28,7 @@ if [ -n "$changed" ]; then
   dart format $changed | grep -v '^Formatted [0-9]* files' | sed 's/^/format: /'
 fi
 
+echo "ANALYZE: running..."
 if ! out=$(flutter analyze 2>&1); then
   echo "$out" | grep -E '^\s*(error|warning|info) ' | head -40
   echo "ANALYZE: issues found"
@@ -32,14 +37,19 @@ else
   echo "ANALYZE: ok"
 fi
 
-# Prints failing tests (name, expectation, our stack line) and the summary.
+# Prints failing tests (name, expectation, our stack line) as they fail, then
+# the summary. Returns 0 only if all tests passed.
 run_tests() {
+  log=$(mktemp)
   flutter test -r expanded "$@" 2>&1 | awk '
-    /\[E\]$/ { print; fail=1; n=0; next }
-    fail && /(Expected|Actual|Which|Error|Exception|test\/[^ ]*\.dart [0-9]+:[0-9]+)/ { print "    " $0; if (++n > 12) fail=0; next }
-    /^[0-9:]+ \+[0-9]+.*: (Some tests failed|All tests passed)/ { print; fail=0 }
-    /No tests ran|Compilation failed/ { print }
-  '
+    /\[E\]$/ { print; fflush(); fail=1; n=0; next }
+    fail && /(Expected|Actual|Which|Error|Exception|test\/[^ ]*\.dart [0-9]+:[0-9]+)/ { print "    " $0; fflush(); if (++n > 12) fail=0; next }
+    /^[0-9:]+ \+[0-9]+.*: (Some tests failed|All tests passed)/ { print; fflush(); fail=0 }
+    /No tests ran|Compilation failed/ { print; fflush() }
+  ' | tee "$log"
+  grep -q 'All tests passed' "$log"; rc=$?
+  rm -f "$log"
+  return $rc
 }
 
 tests=$(echo "$changed" | grep '^test/.*_test\.dart$' || true)
@@ -53,14 +63,12 @@ tests=$(echo "$tests" | grep . | sort -u | while read -r t; do [ -f "$t" ] && ec
 if [ -n "$tests" ]; then
   echo "TESTS (affected, $(echo "$tests" | wc -l) files):"
   # shellcheck disable=SC2086
-  r=$(run_tests $tests); echo "$r"
-  echo "$r" | grep -q 'All tests passed' || status=1
+  run_tests $tests || status=1
 fi
 
 if [ "${1:-}" = full ]; then
   echo "TESTS (full suite):"
-  r=$(run_tests); echo "$r"
-  echo "$r" | grep -q 'All tests passed' || status=1
+  run_tests || status=1
 fi
 
 [ $status = 0 ] && echo "CHECK: ok" || echo "CHECK: FAILED"
