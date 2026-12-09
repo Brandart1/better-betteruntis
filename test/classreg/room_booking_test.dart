@@ -47,6 +47,27 @@ class NoFreeRoomsApi extends FakeUntisApi {
   }) async => throw const UntisException(UntisException.noRight, 'No right');
 }
 
+/// A demo API that also offers the website's rooms/form call.
+class _FormApi extends FakeUntisApi implements RoomFormApi {
+  _FormApi() : super(latency: Duration.zero);
+
+  /// What rooms/form answers; null = unusable (failed or all NONE).
+  FreeRooms? answer;
+  var formCalls = 0;
+
+  @override
+  Future<FreeRooms?> bookableRooms({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    formCalls++;
+    return answer;
+  }
+}
+
 void main() {
   group('params', () {
     test('room edits: orgRoomId is the current room, 0 = add / remove', () {
@@ -107,31 +128,39 @@ void main() {
         roomId: 34,
         start: DateTime(2026, 11, 10, 8),
         end: DateTime(2026, 11, 10, 8, 45),
-        text: ' Robotics ',
         teacherId: 11,
       );
+      // The website's body: plain id arrays, no subjectId when none, no text.
       expect(roomBookingCalendarPayload(b), {
         'startDateTime': '2026-11-10T08:00:00',
         'endDateTime': '2026-11-10T08:45:00',
-        'rooms': {
-          'value': [34],
+        'klassen': <int>[],
+        'teachers': [11],
+        'rooms': [34],
+      });
+      expect(
+        roomBookingCalendarPayload(
+          RoomBookingRequest(
+            roomId: 34,
+            start: DateTime(2026, 11, 10, 8),
+            end: DateTime(2026, 11, 10, 8, 45),
+            subjectId: 12,
+          ),
+        ),
+        {
+          'startDateTime': '2026-11-10T08:00:00',
+          'endDateTime': '2026-11-10T08:45:00',
+          'subjectId': 12,
+          'klassen': <int>[],
+          'teachers': <int>[],
+          'rooms': [34],
         },
-        'teachers': [
-          {'value': 11},
-        ],
-        'notesAll': {'value': 'Robotics'},
-      });
-      expect(roomBookingClassicPayload(b), {
-        'roomId': 34,
-        'roomIds': [34],
-        'date': 20261110,
-        'startTime': 800,
-        'endTime': 845,
-        'startDateTime': '2026-11-10T08:00',
-        'endDateTime': '2026-11-10T08:45',
-        'teacherId': 11,
-        'text': 'Robotics',
-      });
+      );
+      expect(
+        roomBookingErrorText('ERR_ROOM_NOT_AVAILABLE'),
+        contains('not free'),
+      );
+      expect(roomBookingErrorText('something else'), isNull);
       expect(
         parseRoomBookingResult({
           'data': {'id': 7},
@@ -155,6 +184,41 @@ void main() {
         formatAvailableRoomsDateTime(DateTime(2026, 1, 2, 3, 4)),
         '2026-01-02T03:04Z',
       );
+    });
+  });
+
+  group('rooms form', () {
+    Map<String, Object?> room(int id, String availability) => {
+      'id': id,
+      'shortName': 'R$id',
+      'displayName': 'Room $id',
+      'availability': availability,
+    };
+
+    test('BOOKABLE and RESERVABLE are offered, RESERVABLE marked', () {
+      final r = parseRoomsForm({
+        'rooms': [
+          room(1, 'BOOKABLE'),
+          room(2, 'NONE'),
+          room(3, 'RESERVABLE'),
+          room(1, 'BOOKABLE'),
+        ],
+        'buildings': [],
+      })!;
+      expect(r.roomIds, [1, 3]);
+      expect(r.reservable, {3});
+    });
+
+    test('every room NONE, no rooms list or junk: null (use the fallback)', () {
+      expect(
+        parseRoomsForm({
+          'rooms': [room(1, 'NONE'), room(2, 'NONE')],
+        }),
+        isNull,
+      );
+      expect(parseRoomsForm({'rooms': []}), isNull);
+      expect(parseRoomsForm({'x': 1}), isNull);
+      expect(parseRoomsForm('junk'), isNull);
     });
   });
 
@@ -200,60 +264,59 @@ void main() {
       }
     });
 
-    test('booking: calendar-entry, else api/bookings; bodies logged', () async {
-      handler = (r) {
-        if (r.json?['method'] == 'getAuthToken') return rpc({'token': 'jwt'});
-        if (r.uri.path == '/WebUntis/api/rest/view/v1/calendar-entry') {
+    test(
+      'booking: POST calendar-entry/additional-period/, body logged',
+      () async {
+        handler = (r) {
+          if (r.json?['method'] == 'getAuthToken') return rpc({'token': 'jwt'});
+          if (r.uri.path ==
+              '/WebUntis/api/rest/view/v1/calendar-entry/additional-period/') {
+            return ok({'id': 99});
+          }
           return (status: 404, body: '', headers: const {});
-        }
-        if (r.uri.path == '/WebUntis/api/bookings') return ok({'id': 99});
-        return rpc({});
-      };
-      final r = await api.createRoomBooking(
-        host: 'h',
-        school: 's',
-        auth: creds,
-        booking: booking,
-      );
-      expect(r.ok, isTrue);
-      expect(r.id, 99);
-      final posts = adapter.requests.where((r) => r.method == 'POST').toList();
-      expect(
-        posts.map((p) => p.uri.path),
-        containsAllInOrder([
-          '/WebUntis/api/rest/view/v1/calendar-entry',
-          '/WebUntis/api/bookings',
-        ]),
-      );
-      expect(posts.last.json, roomBookingClassicPayload(booking));
-      final logged = api.debugLog.where(
-        (e) => e.method.endsWith('request body'),
-      );
-      expect(
-        logged.map((e) => e.method),
-        containsAll([
-          'REST POST /WebUntis/api/rest/view/v1/calendar-entry request body',
-          'REST POST /WebUntis/api/bookings request body',
-        ]),
-      );
-      expect(
-        jsonDecode(logged.first.json),
-        roomBookingCalendarPayload(booking),
-      );
-      // The answers are logged too, never the token.
-      expect(
-        api.debugLog.map((e) => e.method),
-        contains(startsWith('REST POST /WebUntis/api/bookings [HTTP 200]')),
-      );
-      expect(api.debugLog.map((e) => e.json).join(), isNot(contains('jwt')));
-    });
+        };
+        final r = await api.createRoomBooking(
+          host: 'h',
+          school: 's',
+          auth: creds,
+          booking: booking,
+        );
+        expect(r.ok, isTrue);
+        expect(r.id, 99);
+        final posts = adapter.requests
+            .where((r) => r.method == 'POST')
+            .toList();
+        final post = posts.last;
+        expect(
+          post.uri.path,
+          '/WebUntis/api/rest/view/v1/calendar-entry/additional-period/',
+        );
+        expect(post.headers['Authorization'], 'Bearer jwt');
+        expect(post.json, roomBookingCalendarPayload(booking));
+        final logged = api.debugLog.where(
+          (e) => e.method.endsWith('request body'),
+        );
+        expect(
+          logged.map((e) => e.method),
+          contains(
+            'REST POST view/v1/calendar-entry/additional-period/ request body',
+          ),
+        );
+        expect(
+          jsonDecode(logged.first.json),
+          roomBookingCalendarPayload(booking),
+        );
+        expect(api.debugLog.map((e) => e.json).join(), isNot(contains('jwt')));
+      },
+    );
 
-    test('booking: no endpoint answers → a clear error', () async {
+    Resp refused(int status, Object body) =>
+        (status: status, body: body, headers: const <String, List<String>>{});
+
+    test('booking: ERR_ROOM_NOT_AVAILABLE → "not free" message', () async {
       handler = (r) => r.json?['method'] == 'getAuthToken'
           ? rpc({'token': 'jwt'})
-          : (r.uri.path.contains('/api/') && !r.uri.path.contains('jsonrpc')
-                ? (status: 404, body: '', headers: const {})
-                : rpc({}));
+          : refused(400, {'errorMessage': 'ERR_ROOM_NOT_AVAILABLE'});
       await expectLater(
         api.createRoomBooking(
           host: 'h',
@@ -265,10 +328,133 @@ void main() {
           isA<UntisException>().having(
             (e) => e.message,
             'message',
-            contains('book on the WebUntis website'),
+            contains('not free'),
           ),
         ),
       );
+    });
+
+    test(
+      'booking: 400 VALIDATION_ERROR shows the validation messages',
+      () async {
+        handler = (r) => r.json?['method'] == 'getAuthToken'
+            ? rpc({'token': 'jwt'})
+            : refused(400, {
+                'errorCode': 'VALIDATION_ERROR',
+                'validationErrors': [
+                  {'path': 'endDateTime', 'errorMessage': 'End before start'},
+                ],
+              });
+        await expectLater(
+          api.createRoomBooking(
+            host: 'h',
+            school: 's',
+            auth: creds,
+            booking: booking,
+          ),
+          throwsA(
+            isA<UntisException>().having(
+              (e) => e.message,
+              'message',
+              'End before start',
+            ),
+          ),
+        );
+      },
+    );
+
+    test('booking: 403 → only planners, book on the website', () async {
+      handler = (r) => r.json?['method'] == 'getAuthToken'
+          ? rpc({'token': 'jwt'})
+          : refused(403, {'errorMessage': 'Forbidden'});
+      await expectLater(
+        api.createRoomBooking(
+          host: 'h',
+          school: 's',
+          auth: creds,
+          booking: booking,
+        ),
+        throwsA(
+          isA<UntisException>()
+              .having((e) => e.code, 'code', UntisException.noRight)
+              .having(
+                (e) => e.message,
+                'message',
+                contains('book on the WebUntis website'),
+              ),
+        ),
+      );
+    });
+
+    test('booking across two days is refused before sending', () async {
+      await expectLater(
+        api.createRoomBooking(
+          host: 'h',
+          school: 's',
+          auth: creds,
+          booking: RoomBookingRequest(
+            roomId: 34,
+            start: DateTime(2026, 11, 10, 23),
+            end: DateTime(2026, 11, 11, 1),
+          ),
+        ),
+        throwsA(isA<UntisException>()),
+      );
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('rooms form: GET with both times, availability parsed', () async {
+      handler = (r) => r.json?['method'] == 'getAuthToken'
+          ? rpc({'token': 'jwt'})
+          : ok({
+              'rooms': [
+                {'id': 5, 'availability': 'BOOKABLE'},
+                {'id': 6, 'availability': 'RESERVABLE'},
+                {'id': 7, 'availability': 'NONE'},
+              ],
+            });
+      final r = await api.bookableRooms(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        start: DateTime(2026, 11, 10, 8),
+        end: DateTime(2026, 11, 10, 8, 45),
+      );
+      expect(r!.roomIds, [5, 6]);
+      expect(r.reservable, {6});
+      final get = adapter.requests.last;
+      expect(get.method, 'GET');
+      expect(
+        get.uri.toString(),
+        'https://h/WebUntis/api/rest/view/v1/calendar-entry/rooms/form'
+        '?startDateTime=2026-11-10T08:00:00&endDateTime=2026-11-10T08:45:00',
+      );
+    });
+
+    test('rooms form: every room NONE, 403 or 404 → null', () async {
+      for (final answer in [
+        ok({
+          'rooms': [
+            {'id': 5, 'availability': 'NONE'},
+          ],
+        }),
+        refused(403, {'errorMessage': 'Forbidden'}),
+        refused(404, ''),
+      ]) {
+        handler = (r) => r.json?['method'] == 'getAuthToken'
+            ? rpc({'token': 'jwt'})
+            : answer;
+        expect(
+          await api.bookableRooms(
+            host: 'h',
+            school: 's',
+            auth: creds,
+            start: DateTime(2026, 11, 10, 8),
+            end: DateTime(2026, 11, 10, 8, 45),
+          ),
+          isNull,
+        );
+      }
     });
 
     test('booking: errors in a 200 answer come back', () async {
@@ -398,12 +584,7 @@ void main() {
         final a = teacherAccount();
         final free = await repo.freeRoomsForSlots(a, [freeSlot]);
         final room = free.roomIds.first;
-        final out = await repo.bookRoom(
-          a,
-          roomId: room,
-          slots: [freeSlot],
-          text: 'Robotics',
-        );
+        final out = await repo.bookRoom(a, roomId: room, slots: [freeSlot]);
         expect(out.single.ok, isTrue);
         expect(timetables.refreshed, [DateTime(2026, 11, 9)]);
         expect(
@@ -413,7 +594,7 @@ void main() {
         final mine = (await ownDay(
           fake,
           freeSlot.start,
-        )).where((p) => p.isRoomBooking && p.lessonText == 'Robotics');
+        )).where((p) => p.isRoomBooking && p.lessonText == 'Room booking');
         expect(mine, hasLength(1));
         expect(currentRoomsOf(mine.single).single.id, room);
         final roomWeek = (await fake.timetable(
@@ -426,7 +607,9 @@ void main() {
           masterDataTimestamp: 0,
         )).periods;
         expect(
-          roomWeek.where((p) => p.isRoomBooking && p.lessonText == 'Robotics'),
+          roomWeek.where(
+            (p) => p.isRoomBooking && p.lessonText == 'Room booking',
+          ),
           hasLength(1),
         );
         // Now busy.
@@ -440,6 +623,40 @@ void main() {
         expect(again.single.error, contains('Room is occupied'));
       },
     );
+
+    test('book a room: rooms/form first, reservable marked; all NONE or '
+        'a failure falls back to getAvailableRooms2017', () async {
+      final form = _FormApi();
+      final r = TeacherToolsRepositoryImpl(
+        api: RoutingUntisApi(real: FakeUntisApi(), demo: form),
+        accounts: accounts,
+        timetables: timetables,
+        clock: () => DateTime(2026, 11, 9, 7),
+      );
+      final a = teacherAccount();
+      form.answer = const FreeRooms(roomIds: [31, 34], reservable: {34});
+      final viaForm = await r.freeRoomsForSlots(a, [freeSlot]);
+      expect(viaForm.roomIds, [31, 34]);
+      expect(viaForm.reservable, {34});
+      expect(form.formCalls, 1);
+
+      // Every room NONE (the api says null): the classic free rooms.
+      form.answer = null;
+      final classic = await r.freeRoomsForSlots(a, [freeSlot]);
+      expect(form.formCalls, 2);
+      expect(classic.roomIds, isNotEmpty);
+      expect(classic.reservable, isEmpty);
+      expect(
+        classic.roomIds,
+        (await fake.availableRooms(
+          host: 'h',
+          school: 's',
+          auth: creds,
+          start: freeSlot.start,
+          end: freeSlot.end,
+        )).roomIds,
+      );
+    });
 
     test('free rooms for Browse: any account', () async {
       accounts = InMemoryAccountRepository(

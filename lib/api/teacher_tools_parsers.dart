@@ -148,36 +148,51 @@ String formatAvailableRoomsDateTime(DateTime d) => '${formatUntisDateTime(d)}Z';
 /// `2026-11-16T08:00:00`.
 String formatRestDateTime(DateTime d) => '${formatUntisDateTime(d)}:00';
 
-/// Bodies of the room booking without a lesson (**guessed**), per URL of
-/// `UntisApiImpl.roomBookingUrls`: first the REST calendar API's entry
-/// shape (the official app's calendar-entry updates send
-/// `{rooms:{value:[ids]}, teachers:[{value:id}], notesAll:{value:text}}`,
-/// its room form takes `startDateTime` / `endDateTime`), then a classic-web
-/// shape.
+/// Body of the room booking without a lesson, as the WebUntis website sends
+/// it (`POST view/v1/calendar-entry/additional-period/`, read from its code):
+/// plain id arrays, `subjectId` only when set. The call has no text field.
 Map<String, Object?> roomBookingCalendarPayload(RoomBookingRequest b) => {
   'startDateTime': formatRestDateTime(b.start),
   'endDateTime': formatRestDateTime(b.end),
-  'rooms': {
-    'value': [b.roomId],
-  },
-  if (b.teacherId != null)
-    'teachers': [
-      {'value': b.teacherId},
-    ],
-  if (b.text.trim().isNotEmpty) 'notesAll': {'value': b.text.trim()},
+  'subjectId': ?b.subjectId,
+  'klassen': <int>[],
+  'teachers': [?b.teacherId],
+  'rooms': [b.roomId],
 };
 
-Map<String, Object?> roomBookingClassicPayload(RoomBookingRequest b) => {
-  'roomId': b.roomId,
-  'roomIds': [b.roomId],
-  'date': _yyyymmdd(b.start),
-  'startTime': _hhmm(b.start),
-  'endTime': _hhmm(b.end),
-  'startDateTime': formatUntisDateTime(b.start),
-  'endDateTime': formatUntisDateTime(b.end),
-  'teacherId': ?b.teacherId,
-  if (b.text.trim().isNotEmpty) 'text': b.text.trim(),
-};
+/// What to show for a refused room booking, or null when the server's message
+/// isn't a known code (callers then show the server's own text).
+/// `ERR_ROOM_NOT_AVAILABLE` is the website's "Room not available".
+String? roomBookingErrorText(String message) =>
+    message.contains('ERR_ROOM_NOT_AVAILABLE')
+    ? 'The room is not free at that time.'
+    : null;
+
+/// `GET view/v1/calendar-entry/rooms/form` → `{rooms: [{id, availability}]}`:
+/// the BOOKABLE and RESERVABLE rooms (RESERVABLE ones in
+/// [FreeRooms.reservable]). Null when the answer is unusable: no rooms list,
+/// or every room is NONE (one client saw that for its account), so the
+/// caller falls back to getAvailableRooms2017.
+FreeRooms? parseRoomsForm(Object? raw) {
+  final rooms = _map(raw)['rooms'];
+  if (rooms is! List) return null;
+  final ids = <int>[];
+  final reservable = <int>{};
+  for (final r in rooms) {
+    final m = _map(r);
+    final id = _int(m['id']);
+    if (id == null || id <= 0 || ids.contains(id)) continue;
+    switch (_str(m['availability']).toUpperCase()) {
+      case 'BOOKABLE':
+        ids.add(id);
+      case 'RESERVABLE':
+        ids.add(id);
+        reservable.add(id);
+    }
+  }
+  if (ids.isEmpty) return null;
+  return FreeRooms(roomIds: ids, reservable: reservable);
+}
 
 /// Answer of a room booking: the id (`{id}`, `{data:{id}}`, `{booking:{id}}`)
 /// and error lists / `success:false` like the exam answer.
@@ -192,9 +207,6 @@ RoomBookingResult parseRoomBookingResult(Object? raw) {
     id: id != null && id > 0 ? id : null,
   );
 }
-
-int _yyyymmdd(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
-int _hhmm(DateTime d) => d.hour * 100 + d.minute;
 
 /// The new exam's id from the answer (`{data:{id}}`, `{id}`, `{exam:{id}}`,
 /// `{data:{exam:{id}}}`), else null.
@@ -238,7 +250,7 @@ Map<String, Object?> staffNotesPayload(String text) => {
 /// {id}/detail`, or the PATCH answer): `notesStaff` as a string or
 /// `{value}` / `{text}`, also inside `{calendarEntries:[…]}` or `{data}`.
 /// `permissions` without WRITE_NOTES_STAFF make them read-only; no
-/// `permissions` list at all leaves them editable. Null when the answer has
+/// `permissions` list (or an empty one) leaves them editable. Null when the answer has
 /// neither `notesStaff` nor `permissions`.
 StaffNotes? parseStaffNotes(Object? raw) {
   bool known(Map<String, Object?> m) =>
@@ -259,8 +271,16 @@ StaffNotes? parseStaffNotes(Object? raw) {
   final text = notes is Map
       ? _firstStr(_map(notes), ['value', 'text'])
       : _str(notes).trim();
-  final editable =
-      perms is! List ||
-      perms.any((p) => '$p'.toUpperCase() == 'WRITE_NOTES_STAFF');
-  return StaffNotes(text: text, editable: editable);
+  final permissions = _permissions(perms);
+  final editable = permissions == null || permissions.writeNotesStaff;
+  return StaffNotes(text: text, editable: editable, permissions: permissions);
+}
+
+LessonPermissions? _permissions(Object? perms) {
+  if (perms is! List) return null;
+  final values = {
+    for (final p in perms)
+      if ('$p'.trim().isNotEmpty) '$p'.trim().toUpperCase(),
+  };
+  return values.isEmpty ? null : LessonPermissions(values);
 }

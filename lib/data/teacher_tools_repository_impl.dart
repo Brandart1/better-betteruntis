@@ -114,14 +114,29 @@ class TeacherToolsRepositoryImpl implements TeacherToolsRepository {
       final count = <int, int>{};
       final order = <int>[];
       final errors = <TeacherToolError>[];
+      final reservable = <int>{};
+      final Object a = api;
       for (final s in slots) {
-        final r = await _api.availableRooms(
-          host: account.host,
-          school: account.school.loginName,
-          auth: auth,
-          start: s.start,
-          end: s.end,
-        );
+        // The website's room list first (BOOKABLE / RESERVABLE); when it is
+        // no use (failed, or every room NONE) the classic free-room call.
+        final r =
+            (a is RoomFormApi
+                ? await a.bookableRooms(
+                    host: account.host,
+                    school: account.school.loginName,
+                    auth: auth,
+                    start: s.start,
+                    end: s.end,
+                  )
+                : null) ??
+            await _api.availableRooms(
+              host: account.host,
+              school: account.school.loginName,
+              auth: auth,
+              start: s.start,
+              end: s.end,
+            );
+        reservable.addAll(r.reservable);
         for (final e in r.errors) {
           if (!errors.any((x) => x.message == e.message)) errors.add(e);
         }
@@ -141,6 +156,7 @@ class TeacherToolsRepositoryImpl implements TeacherToolsRepository {
         },
         errors: errors,
         slotCount: slots.length,
+        reservable: reservable,
       );
     });
   }
@@ -170,7 +186,6 @@ class TeacherToolsRepositoryImpl implements TeacherToolsRepository {
     Account account, {
     required int roomId,
     required List<TimeSlot> slots,
-    String text = '',
   }) {
     _check(account);
     return _wrap(() async {
@@ -201,7 +216,6 @@ class TeacherToolsRepositoryImpl implements TeacherToolsRepository {
               roomId: roomId,
               start: s.start,
               end: s.end,
-              text: text.trim(),
               teacherId: account.elementType == ElementType.teacher
                   ? account.elementId
                   : null,

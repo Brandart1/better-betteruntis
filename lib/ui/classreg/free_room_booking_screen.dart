@@ -26,7 +26,6 @@ class _FreeRoomBookingScreenState extends ConsumerState<FreeRoomBookingScreen> {
   BookingRepeat _repeat = BookingRepeat.once;
   final _everyDays = TextEditingController(text: '2');
   DateTime? _until;
-  final _text = TextEditingController();
   bool _busy = false;
   String? _error;
   String? _done;
@@ -36,7 +35,6 @@ class _FreeRoomBookingScreenState extends ConsumerState<FreeRoomBookingScreen> {
   @override
   void dispose() {
     _everyDays.dispose();
-    _text.dispose();
     super.dispose();
   }
 
@@ -142,12 +140,7 @@ class _FreeRoomBookingScreenState extends ConsumerState<FreeRoomBookingScreen> {
       );
       if (ok != true || !mounted) return;
       setState(() => _busy = true);
-      final out = await repo.bookRoom(
-        account,
-        roomId: roomId,
-        slots: slots,
-        text: _text.text,
-      );
+      final out = await repo.bookRoom(account, roomId: roomId, slots: slots);
       if (!mounted) return;
       final booked = out.where((o) => o.ok).length;
       final failed = out.where((o) => !o.ok).toList();
@@ -278,15 +271,6 @@ class _FreeRoomBookingScreenState extends ConsumerState<FreeRoomBookingScreen> {
               },
             ),
           ],
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey('freebook-text'),
-            controller: _text,
-            decoration: const InputDecoration(
-              labelText: 'What for (optional)',
-              border: OutlineInputBorder(),
-            ),
-          ),
           const SizedBox(height: 16),
           FilledButton.icon(
             key: const ValueKey('freebook-find'),
@@ -318,7 +302,8 @@ class _FreeRoomBookingScreenState extends ConsumerState<FreeRoomBookingScreen> {
           const SizedBox(height: 16),
           Text(
             'Bookings without a lesson are new in the app: if the server '
-            'refuses, the Debug log has the request and the answer.',
+            'refuses, the Debug log has the request and the answer. The '
+            "WebUntis booking call can't carry a note.",
             style: theme.textTheme.bodySmall,
           ),
         ],

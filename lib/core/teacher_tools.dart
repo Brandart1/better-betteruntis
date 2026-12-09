@@ -41,6 +41,7 @@ class FreeRooms {
     this.errors = const [],
     this.partlyFree = const {},
     this.slotCount = 1,
+    this.reservable = const {},
   });
 
   /// Free room ids (names come from the master data).
@@ -55,6 +56,10 @@ class FreeRooms {
 
   /// How many dates (time slots) were asked.
   final int slotCount;
+
+  /// Ids in [roomIds] the school only lets teachers reserve (the website's
+  /// availability RESERVABLE): the booking needs confirmation.
+  final Set<int> reservable;
 }
 
 /// The server's answer to a room change.
@@ -81,12 +86,35 @@ class RoomChangeResult {
 /// `notesStaff`): only teachers see them, unlike the lesson info
 /// ([Period.infoText], "notes for pupils").
 class StaffNotes {
-  const StaffNotes({this.text = '', this.editable = true});
+  const StaffNotes({this.text = '', this.editable = true, this.permissions});
 
   final String text;
 
   /// False when the server's `permissions` lack WRITE_NOTES_STAFF.
   final bool editable;
+
+  /// What the server allows for this lesson (the same detail answer); null
+  /// when it sent none.
+  final LessonPermissions? permissions;
+}
+
+/// What the server allows the user to do with one lesson (the calendar
+/// entry's `permissions` list). Only built from a non-empty list: when the
+/// permissions are unknown (no list, empty list, call failed) callers hold
+/// null and offer everything.
+class LessonPermissions {
+  const LessonPermissions(this.values);
+
+  final Set<String> values;
+
+  bool has(String permission) => values.contains(permission);
+
+  bool get editRoom => has('EDIT_ROOM');
+  bool get createExam => has('CREATE_EXAM');
+  bool get writeNotesStaff => has('WRITE_NOTES_STAFF');
+  bool get writeNotesAll => has('WRITE_NOTES_ALL');
+  bool get writeHomework => has('WRITE_HOMEWORK');
+  bool get accessClassRegister => has('ACCESS_CLASS_REGISTER');
 }
 
 /// An element the exam wizard offers (exam type, room, pupil, invigilator).
@@ -267,7 +295,7 @@ abstract interface class TeacherToolsApi {
     required int periodId,
   });
 
-  /// `PATCH view/v1/calendar-entry/{periodId}` (or `…/block` with
+  /// `PATCH view/v2/calendar-entry/{periodId}` (or `…/block` with
   /// [wholeBlock]) `{"notesStaff": {"value": text}}`. Returns the notes the
   /// server sent back, or null when its answer has none.
   Future<StaffNotes?> submitStaffNotes({
@@ -280,9 +308,10 @@ abstract interface class TeacherToolsApi {
   });
 
   /// Books room [RoomBookingRequest.roomId] from start to end without a
-  /// lesson (**guessed** endpoint, docs/API.md "Room bookings without a
-  /// lesson (assumed)"). Errors in a 2xx answer come back in the result;
-  /// a failed call throws [UntisException].
+  /// lesson: `POST view/v1/calendar-entry/additional-period/` (from the
+  /// WebUntis website's code, docs/API.md "Room bookings without a lesson").
+  /// Errors in a 2xx answer come back in the result; a failed call throws
+  /// [UntisException].
   Future<RoomBookingResult> createRoomBooking({
     required String host,
     required String school,
@@ -339,7 +368,7 @@ abstract interface class TeacherToolsApi {
 /// uses it when the api implements it and falls back to
 /// [TeacherToolsApi.submitRoomChange] otherwise.
 abstract interface class RoomPatchApi {
-  /// `PATCH view/v1/calendar-entry/{periodId}` (or `…/block` with
+  /// `PATCH view/v2/calendar-entry/{periodId}` (or `…/block` with
   /// [wholeBlock]) `{"rooms": {"value": roomIds}}`: [roomIds] is the
   /// **complete** list of rooms the lesson shall have. Returns null when the
   /// server doesn't know the call (404/405: older servers) so the caller can
@@ -351,6 +380,22 @@ abstract interface class RoomPatchApi {
     required int periodId,
     required List<int> roomIds,
     bool wholeBlock = false,
+  });
+}
+
+/// Optional capability: the website's room list for a time range
+/// (`GET view/v1/calendar-entry/rooms/form`) with each room's availability.
+abstract interface class RoomFormApi {
+  /// Rooms the user may book ([FreeRooms.reservable]: needs confirmation)
+  /// from [start] to [end]. Null when the call is no use: it failed (403,
+  /// 404, any error) or every room says NONE (one client saw that for its
+  /// account), so the caller falls back to getAvailableRooms2017.
+  Future<FreeRooms?> bookableRooms({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
   });
 }
 
@@ -387,7 +432,6 @@ abstract interface class TeacherToolsRepository {
     Account account, {
     required int roomId,
     required List<TimeSlot> slots,
-    String text = '',
   });
 
   /// Puts room [roomId] in place of [orgRoomId] (the room the lesson has
@@ -654,25 +698,26 @@ List<TimeSlot> bookingSlots({
   return out.isEmpty ? [first] : out;
 }
 
-/// A room booking without a lesson, as sent to the server.
+/// A room booking without a lesson, as sent to the server. The website's
+/// call has no text field, so there is no note.
 class RoomBookingRequest {
   const RoomBookingRequest({
     required this.roomId,
     required this.start,
     required this.end,
-    this.text = '',
     this.teacherId,
+    this.subjectId,
   });
 
   final int roomId;
   final DateTime start;
   final DateTime end;
 
-  /// What the room is booked for (optional).
-  final String text;
-
   /// The booking teacher (their own element id).
   final int? teacherId;
+
+  /// Optional subject (sent only when set).
+  final int? subjectId;
 }
 
 /// The server's answer to a room booking.

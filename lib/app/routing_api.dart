@@ -22,6 +22,7 @@ class RoutingUntisApi
         FullUntisApi,
         TeacherToolsApi,
         RoomPatchApi,
+        RoomFormApi,
         ClassAbsencesApi,
         PupilPhotoApi,
         ExcuseApi,
@@ -473,6 +474,27 @@ class RoutingUntisApi
       periodId: periodId,
       roomIds: roomIds,
       wholeBlock: wholeBlock,
+    );
+  }
+
+  /// Null for the demo / older APIs: the repository then uses
+  /// [availableRooms].
+  @override
+  Future<FreeRooms?> bookableRooms({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final Object a = _for(host);
+    if (a is! RoomFormApi) return null;
+    return a.bookableRooms(
+      host: host,
+      school: school,
+      auth: auth,
+      start: start,
+      end: end,
     );
   }
 

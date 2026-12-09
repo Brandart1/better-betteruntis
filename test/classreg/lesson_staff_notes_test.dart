@@ -1,6 +1,7 @@
 // Notes for teachers ("Notizen für Lehrkräfte", REST notesStaff) and the
 // "Notes for pupils" section of a teacher's own lesson: parser, request
 // shape, routing, repository against the demo API and the lesson sheet.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:better_betteruntis/api/teacher_tools_parsers.dart';
@@ -68,10 +69,78 @@ void main() {
         'in data',
       );
       expect(parseStaffNotes({'id': 1}), isNull);
+      // An empty permissions list is "not sent": editable, none known.
+      final empty = parseStaffNotes({
+        'notesStaff': 'x',
+        'permissions': <String>[],
+      })!;
+      expect(empty.editable, isTrue);
+      expect(empty.permissions, isNull);
       expect(parseStaffNotes('junk'), isNull);
       expect(staffNotesPayload('x'), {
         'notesStaff': {'value': 'x'},
       });
+    });
+  });
+
+  group('lesson permissions', () {
+    test('parsed from the detail, upper-cased, with named getters', () {
+      final n = parseStaffNotes({
+        'notesStaff': 'x',
+        'permissions': ['EDIT_ROOM', 'create_exam', 'WRITE_NOTES_STAFF'],
+      })!;
+      final p = n.permissions!;
+      expect(p.editRoom, isTrue);
+      expect(p.createExam, isTrue);
+      expect(p.writeNotesStaff, isTrue);
+      expect(p.writeNotesAll, isFalse);
+      expect(p.writeHomework, isFalse);
+      expect(p.accessClassRegister, isFalse);
+      expect(p.has('EDIT_ROOM'), isTrue);
+    });
+
+    test('permissions alone (no notesStaff) still make an answer', () {
+      final n = parseStaffNotes({
+        'permissions': ['ACCESS_CLASS_REGISTER'],
+      })!;
+      expect(n.permissions!.accessClassRegister, isTrue);
+      expect(n.editable, isFalse);
+    });
+
+    test('no list at all: unknown (null), editable', () {
+      final n = parseStaffNotes({'notesStaff': 'x'})!;
+      expect(n.permissions, isNull);
+      expect(n.editable, isTrue);
+    });
+
+    test('PATCH falls back to v1 when v2 is missing (404)', () async {
+      final adapter = Adapter(
+        (r) => r.json?['method'] == 'getAuthToken'
+            ? rpc({'token': 'jwt-1'})
+            : r.uri.path.contains('/view/v2/')
+            ? (status: 404, body: '', headers: const {})
+            : ok({
+                'notesStaff': {'value': 'Saved'},
+              }),
+      );
+      final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
+      final saved = await api.submitStaffNotes(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        periodId: 7,
+        text: 'Saved',
+      );
+      expect(saved!.text, 'Saved');
+      expect(
+        adapter.requests
+            .where((r) => r.method == 'PATCH')
+            .map((r) => r.uri.path),
+        [
+          '/WebUntis/api/rest/view/v2/calendar-entry/7',
+          '/WebUntis/api/rest/view/v1/calendar-entry/7',
+        ],
+      );
     });
   });
 
@@ -131,7 +200,7 @@ void main() {
       expect(patch.method, 'PATCH');
       expect(
         patch.uri.toString(),
-        'https://h/WebUntis/api/rest/view/v1/calendar-entry/7',
+        'https://h/WebUntis/api/rest/view/v2/calendar-entry/7',
       );
       expect(patch.headers['Authorization'], 'Bearer jwt-1');
       expect(patch.json, {
@@ -151,13 +220,13 @@ void main() {
       patch = adapter.requests.last;
       expect(
         patch.uri.toString(),
-        'https://h/WebUntis/api/rest/view/v1/calendar-entry/7/block',
+        'https://h/WebUntis/api/rest/view/v2/calendar-entry/7/block',
       );
       expect(patch.json, {
         'notesStaff': {'value': ''},
       });
       final body = api.debugLog.firstWhere(
-        (e) => e.method == 'REST PATCH view/v1/calendar-entry/7 request body',
+        (e) => e.method == 'REST PATCH view/v2/calendar-entry/7 request body',
       );
       expect(jsonDecode(body.json), {
         'notesStaff': {'value': 'Saved'},
@@ -363,6 +432,129 @@ void main() {
         t.widget<Text>(find.byKey(const ValueKey('staff-notes-text'))).data,
         'Seating plan',
       );
+    });
+
+    Future<void> pumpActions(WidgetTester t, StaffNotesAccess access) {
+      // Tall, so the lazy list builds every section.
+      t.view.physicalSize = const Size(800, 4000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      return t.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: LessonDetailsSheet(
+                blocks: [
+                  LessonBlock([p]),
+                ],
+                names: demoSchoolNames(),
+                onEditLessonInfo: (_) {},
+                onCreateExam: (_) {},
+                onOpenClassRegister: (_) {},
+                onRoomAction: (_, _) {},
+                staffNotes: access,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final examButton = find.byKey(const ValueKey('lesson-exam-create'));
+    final registerButton = find.byKey(const ValueKey('details-classreg'));
+    final roomsEditable = find.byKey(const ValueKey('details-rooms'));
+    final pupilNotesEdit = find.byKey(const ValueKey('lesson-info-edit'));
+
+    testWidgets('unknown permissions (none sent, failed load) show every '
+        'teacher action', (t) async {
+      p = (await t.runAsync(() => maths(api)))!;
+      // The demo server sends no permissions: nothing is hidden.
+      await pumpActions(t, demoAccess());
+      await t.pumpAndSettle();
+      for (final f in [
+        examButton,
+        registerButton,
+        roomsEditable,
+        pupilNotesEdit,
+      ]) {
+        expect(f, findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('staff-notes-edit')), findsOneWidget);
+
+      // Before the detail has loaded: everything is shown too.
+      await t.pumpWidget(const SizedBox());
+      await pumpActions(
+        t,
+        StaffNotesAccess(
+          load: (_) => Completer<StaffNotes>().future,
+          save: (_, _) async => const StaffNotes(),
+        ),
+      );
+      await t.pump();
+      for (final f in [
+        examButton,
+        registerButton,
+        roomsEditable,
+        pupilNotesEdit,
+      ]) {
+        expect(f, findsOneWidget);
+      }
+
+      // The call failed (403 / 404): still everything.
+      await t.pumpWidget(const SizedBox());
+      await pumpActions(
+        t,
+        StaffNotesAccess(
+          load: (_) async => throw const UntisException(-1, 'HTTP 404'),
+          save: (_, _) async => const StaffNotes(),
+        ),
+      );
+      await t.pumpAndSettle();
+      for (final f in [
+        examButton,
+        registerButton,
+        roomsEditable,
+        pupilNotesEdit,
+      ]) {
+        expect(f, findsOneWidget);
+      }
+    });
+
+    testWidgets('known permissions hide what the server does not allow', (
+      t,
+    ) async {
+      p = (await t.runAsync(() => maths(api)))!;
+      api.lessonPermissions[p.id] = {'ACCESS_CLASS_REGISTER', 'EDIT_ROOM'};
+      await pumpActions(t, demoAccess());
+      await t.pumpAndSettle();
+      expect(registerButton, findsOneWidget);
+      expect(roomsEditable, findsOneWidget);
+      expect(examButton, findsNothing, reason: 'no CREATE_EXAM');
+      expect(find.text('Notes for pupils'), findsOneWidget);
+      expect(pupilNotesEdit, findsNothing, reason: 'no WRITE_NOTES_ALL');
+      expect(
+        find.byKey(const ValueKey('staff-notes-edit')),
+        findsNothing,
+        reason: 'no WRITE_NOTES_STAFF',
+      );
+      expect(
+        find.byKey(const ValueKey('staff-notes-readonly')),
+        findsOneWidget,
+      );
+
+      await t.pumpWidget(const SizedBox());
+      api.lessonPermissions[p.id] = {
+        'CREATE_EXAM',
+        'WRITE_NOTES_ALL',
+        'WRITE_NOTES_STAFF',
+      };
+      await pumpActions(t, demoAccess());
+      await t.pumpAndSettle();
+      expect(examButton, findsOneWidget);
+      expect(pupilNotesEdit, findsOneWidget);
+      expect(registerButton, findsNothing, reason: 'no ACCESS_CLASS_REGISTER');
+      expect(roomsEditable, findsNothing, reason: 'no EDIT_ROOM');
+      expect(find.byKey(const ValueKey('staff-notes-edit')), findsOneWidget);
     });
 
     testWidgets('load and save errors show the server message', (t) async {

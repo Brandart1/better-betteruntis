@@ -385,7 +385,7 @@ void main() {
       expect(patch.method, 'PATCH');
       expect(
         patch.uri.path,
-        '/WebUntis/api/rest/view/v1/calendar-entry/7/block',
+        '/WebUntis/api/rest/view/v2/calendar-entry/7/block',
       );
       expect(patch.json, {
         'rooms': {
@@ -400,6 +400,38 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    test('rooms: v2 missing (404) → the same PATCH on v1', () async {
+      handler = (r) {
+        if (r.json?['method'] == 'getAuthToken') return rpc({'token': 'jwt'});
+        if (r.uri.path.contains('/view/v2/')) {
+          return (status: 404, body: '', headers: const {});
+        }
+        return ok({
+          'rooms': [
+            {'id': 34},
+          ],
+        });
+      };
+      final r = await api.patchLessonRooms(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        periodId: 7,
+        roomIds: [34],
+      );
+      expect(r!.roomIds, [34]);
+      final patches = adapter.requests.where((r) => r.method == 'PATCH');
+      expect(patches.map((p) => p.uri.path), [
+        '/WebUntis/api/rest/view/v2/calendar-entry/7',
+        '/WebUntis/api/rest/view/v1/calendar-entry/7',
+      ]);
+      expect(patches.last.json, {
+        'rooms': {
+          'value': [34],
+        },
+      });
     });
 
     test('rooms: null on 404 so the caller falls back', () async {
@@ -435,7 +467,7 @@ void main() {
       expect(ok_, isTrue);
       final patch = adapter.requests.last;
       expect(patch.method, 'PATCH');
-      expect(patch.uri.path, '/WebUntis/api/rest/view/v1/calendar-entry/7');
+      expect(patch.uri.path, '/WebUntis/api/rest/view/v2/calendar-entry/7');
       // An empty text must not touch the notes for teachers.
       expect(patch.json, {
         'notesAll': {'value': ''},

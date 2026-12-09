@@ -310,187 +310,241 @@ class LessonDetailsPage extends ConsumerWidget {
         .map((q) => q.onlineLink)
         .firstWhereOrNull((l) => l != null && l.isNotEmpty);
 
-    return ListView(
-      shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                key: const ValueKey('details-accent'),
-                width: 6,
-                margin: const EdgeInsets.only(right: 12),
-                decoration: BoxDecoration(
-                  color: accent.background,
-                  border: accent.border == null
-                      ? null
-                      : Border.all(color: accent.border!, width: 1.5),
-                  borderRadius: BorderRadius.circular(3),
+    return _PermissionsHolder(
+      builder: (context, perms, onPermissions) {
+        // What the server allows for this lesson, once its detail is loaded;
+        // unknown permissions (not loaded, failed, none sent) offer everything.
+        final canRegister = perms == null || perms.accessClassRegister;
+        final canExam = perms == null || perms.createExam;
+        final canRoom = perms == null || perms.editRoom;
+        final canInfo = perms == null || perms.writeNotesAll;
+        return ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          children: [
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    key: const ValueKey('details-accent'),
+                    width: 6,
+                    margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(
+                      color: accent.background,
+                      border: accent.border == null
+                          ? null
+                          : Border.all(color: accent.border!, width: 1.5),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: theme.textTheme.headlineSmall),
+                        const SizedBox(height: 4),
+                        Text(
+                          when,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _StatusChips(block: block, settings: settings),
+            if (notOwn)
+              _NotOwnNote(period: p, names: names, colleague: colleague),
+            // No class register for supervisions or lessons without a class.
+            if (onOpenClassRegister != null &&
+                canRegister &&
+                !block.isCancelled &&
+                block.periods.any((q) => !q.isCancelled && q.canHoldExam))
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: FilledButton.tonalIcon(
+                  key: const ValueKey('details-classreg'),
+                  onPressed: () => onOpenClassRegister(this.block),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('Absences & lesson topic'),
                 ),
               ),
-              Expanded(
-                child: Column(
+            if (onCreateExam != null &&
+                canExam &&
+                !block.isCancelled &&
+                // Never in supervisions or anything without a class.
+                block.periods.any((q) => !q.isCancelled && q.canHoldExam) &&
+                !block.periods.any((q) => q.isSchoolExam))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('lesson-exam-create'),
+                  onPressed: started ? null : () => onCreateExam(this.block),
+                  icon: const Icon(Icons.assignment_add),
+                  label: const Text('Create exam'),
+                ),
+              ),
+            if (started &&
+                onCreateExam != null &&
+                canExam &&
+                !block.isCancelled &&
+                block.periods.any((q) => !q.isCancelled && q.canHoldExam) &&
+                !block.periods.any((q) => q.isSchoolExam))
+              Padding(
+                key: const ValueKey('lesson-exam-locked'),
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Exams can be created until the lesson starts.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            if (noteKeys.isNotEmpty || onEditLessonInfo != null)
+              _UserNoteSection(
+                block: block,
+                noteKeys: noteKeys,
+                serverExams: onCreateExam != null,
+                onEditLessonInfo: onEditLessonInfo == null
+                    ? null
+                    : () => onEditLessonInfo(this.block),
+              ),
+            if (onEditLessonInfo != null)
+              _NotesSection(
+                key: const ValueKey('pupil-notes'),
+                title: 'Notes for pupils',
+                text: {
+                  for (final q in block.periods)
+                    if (q.infoText.trim().isNotEmpty) q.infoText.trim(),
+                }.join('\n'),
+                editKey: const ValueKey('lesson-info-edit'),
+                showEdit: canInfo,
+                onEdit: () => onEditLessonInfo(this.block),
+              ),
+            if (staffNotes != null)
+              _StaffNotesSection(
+                key: ValueKey('staff-notes-${this.block.first.id}'),
+                block: this.block,
+                access: staffNotes,
+                onLoaded: onPermissions,
+              ),
+            for (final a in absences) _AbsenceNote(absence: a),
+            _ElementSection(
+              'Teachers',
+              ElementType.teacher,
+              p,
+              names,
+              onOpenElement,
+            ),
+            _ElementSection(
+              'Classes',
+              ElementType.klasse,
+              p,
+              names,
+              onOpenElement,
+            ),
+            if (onRoomAction != null && canRoom && !block.isCancelled)
+              _RoomSection(
+                period: p,
+                names: names,
+                onOpen: onOpenElement,
+                // Rooms can only change before the lesson starts.
+                editable: !started,
+                onAction: (a) => onRoomAction(this.block, a),
+              )
+            else
+              _ElementSection(
+                'Rooms',
+                ElementType.room,
+                p,
+                names,
+                onOpenElement,
+              ),
+            for (final t in texts)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 4),
-                    Text(
-                      when,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                    const Icon(Icons.info_outline, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(t, style: theme.textTheme.bodyMedium)),
                   ],
                 ),
               ),
+            if (homework.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text('Homework', style: theme.textTheme.titleSmall),
+              for (final h in homework)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    h.completed ? Icons.check_circle : Icons.menu_book_outlined,
+                  ),
+                  title: Text(h.text),
+                  subtitle: Text(
+                    [
+                      'Due ${dateFormat(context, 'EEE d MMM').format(h.endDate)}',
+                      if (h.remark.isNotEmpty) h.remark,
+                    ].join(' · '),
+                  ),
+                ),
             ],
-          ),
-        ),
-        _StatusChips(block: block, settings: settings),
-        if (notOwn) _NotOwnNote(period: p, names: names, colleague: colleague),
-        // No class register for supervisions or lessons without a class.
-        if (onOpenClassRegister != null &&
-            !block.isCancelled &&
-            block.periods.any((q) => !q.isCancelled && q.canHoldExam))
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: FilledButton.tonalIcon(
-              key: const ValueKey('details-classreg'),
-              onPressed: () => onOpenClassRegister(this.block),
-              icon: const Icon(Icons.fact_check_outlined),
-              label: const Text('Absences & lesson topic'),
-            ),
-          ),
-        if (onCreateExam != null &&
-            !block.isCancelled &&
-            // Never in supervisions or anything without a class.
-            block.periods.any((q) => !q.isCancelled && q.canHoldExam) &&
-            !block.periods.any((q) => q.isSchoolExam))
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: OutlinedButton.icon(
-              key: const ValueKey('lesson-exam-create'),
-              onPressed: started ? null : () => onCreateExam(this.block),
-              icon: const Icon(Icons.assignment_add),
-              label: const Text('Create exam'),
-            ),
-          ),
-        if (started &&
-            onCreateExam != null &&
-            !block.isCancelled &&
-            block.periods.any((q) => !q.isCancelled && q.canHoldExam) &&
-            !block.periods.any((q) => q.isSchoolExam))
-          Padding(
-            key: const ValueKey('lesson-exam-locked'),
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              'Exams can be created until the lesson starts.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        if (noteKeys.isNotEmpty || onEditLessonInfo != null)
-          _UserNoteSection(
-            block: block,
-            noteKeys: noteKeys,
-            serverExams: onCreateExam != null,
-            onEditLessonInfo: onEditLessonInfo == null
-                ? null
-                : () => onEditLessonInfo(this.block),
-          ),
-        if (onEditLessonInfo != null)
-          _NotesSection(
-            key: const ValueKey('pupil-notes'),
-            title: 'Notes for pupils',
-            text: {
-              for (final q in block.periods)
-                if (q.infoText.trim().isNotEmpty) q.infoText.trim(),
-            }.join('\n'),
-            editKey: const ValueKey('lesson-info-edit'),
-            onEdit: () => onEditLessonInfo(this.block),
-          ),
-        if (staffNotes != null)
-          _StaffNotesSection(
-            key: ValueKey('staff-notes-${this.block.first.id}'),
-            block: this.block,
-            access: staffNotes,
-          ),
-        for (final a in absences) _AbsenceNote(absence: a),
-        _ElementSection(
-          'Teachers',
-          ElementType.teacher,
-          p,
-          names,
-          onOpenElement,
-        ),
-        _ElementSection('Classes', ElementType.klasse, p, names, onOpenElement),
-        if (onRoomAction != null && !block.isCancelled)
-          _RoomSection(
-            period: p,
-            names: names,
-            onOpen: onOpenElement,
-            // Rooms can only change before the lesson starts.
-            editable: !started,
-            onAction: (a) => onRoomAction(this.block, a),
-          )
-        else
-          _ElementSection('Rooms', ElementType.room, p, names, onOpenElement),
-        for (final t in texts)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.info_outline, size: 20),
-                const SizedBox(width: 8),
-                Expanded(child: Text(t, style: theme.textTheme.bodyMedium)),
-              ],
-            ),
-          ),
-        if (homework.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Text('Homework', style: theme.textTheme.titleSmall),
-          for (final h in homework)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                h.completed ? Icons.check_circle : Icons.menu_book_outlined,
-              ),
-              title: Text(h.text),
-              subtitle: Text(
-                [
-                  'Due ${dateFormat(context, 'EEE d MMM').format(h.endDate)}',
-                  if (h.remark.isNotEmpty) h.remark,
-                ].join(' · '),
-              ),
-            ),
-        ],
-        if (p.isOnline || link != null) ...[
-          const SizedBox(height: 16),
-          if (link != null)
-            FilledButton.tonalIcon(
-              onPressed: () => launchUrl(
-                Uri.parse(link),
-                mode: LaunchMode.externalApplication,
-              ),
-              icon: const Icon(Icons.videocam_outlined),
-              label: const Text('Join online lesson'),
-            )
-          else
-            const Row(
-              children: [
-                Icon(Icons.wifi),
-                SizedBox(width: 8),
-                Text('Online lesson'),
-              ],
-            ),
-        ],
-      ],
+            if (p.isOnline || link != null) ...[
+              const SizedBox(height: 16),
+              if (link != null)
+                FilledButton.tonalIcon(
+                  onPressed: () => launchUrl(
+                    Uri.parse(link),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  icon: const Icon(Icons.videocam_outlined),
+                  label: const Text('Join online lesson'),
+                )
+              else
+                const Row(
+                  children: [
+                    Icon(Icons.wifi),
+                    SizedBox(width: 8),
+                    Text('Online lesson'),
+                  ],
+                ),
+            ],
+          ],
+        );
+      },
     );
   }
+}
+
+/// Holds the lesson's [LessonPermissions] once the staff-notes load (the
+/// calendar entry detail) reports them; null until then.
+class _PermissionsHolder extends StatefulWidget {
+  const _PermissionsHolder({required this.builder});
+
+  final Widget Function(
+    BuildContext context,
+    LessonPermissions? permissions,
+    ValueChanged<LessonPermissions?> onPermissions,
+  )
+  builder;
+
+  @override
+  State<_PermissionsHolder> createState() => _PermissionsHolderState();
+}
+
+class _PermissionsHolderState extends State<_PermissionsHolder> {
+  LessonPermissions? _permissions;
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _permissions, (p) {
+        if (mounted) setState(() => _permissions = p);
+      });
 }
 
 /// "Taught by …" on a lesson in a teacher's own timetable that someone else
@@ -1022,10 +1076,14 @@ class _StaffNotesSection extends StatefulWidget {
     super.key,
     required this.block,
     required this.access,
+    this.onLoaded,
   });
 
   final LessonBlock block;
   final StaffNotesAccess access;
+
+  /// Called with the lesson's permissions when its detail has loaded.
+  final ValueChanged<LessonPermissions?>? onLoaded;
 
   @override
   State<_StaffNotesSection> createState() => _StaffNotesSectionState();
@@ -1048,7 +1106,9 @@ class _StaffNotesSectionState extends State<_StaffNotesSection> {
   Future<void> _load() async {
     try {
       final notes = await widget.access.load(widget.block);
-      if (mounted) setState(() => _notes = notes);
+      if (!mounted) return;
+      setState(() => _notes = notes);
+      widget.onLoaded?.call(notes.permissions);
     } catch (e) {
       if (mounted) setState(() => _loadError = _message(e));
     }

@@ -1804,6 +1804,10 @@ class FakeUntisApi
   /// Notes for teachers ("Notizen für Lehrkräfte"), by period.
   final staffNotes = <int, String>{};
 
+  /// The `permissions` the demo server sends for a lesson's detail (by
+  /// period id); absent: none sent (everything is offered).
+  final lessonPermissions = <int, Set<String>>{};
+
   /// Every submitStaffNotes call, for test assertions.
   final staffNotesCalls = <({int periodId, String text, bool wholeBlock})>[];
 
@@ -1930,7 +1934,13 @@ class FakeUntisApi
     required int periodId,
   }) async {
     await _delay();
-    return StaffNotes(text: staffNotes[periodId] ?? '');
+    final permissions = lessonPermissions[periodId];
+    return StaffNotes(
+      text: staffNotes[periodId] ?? '',
+      editable:
+          permissions == null || permissions.contains('WRITE_NOTES_STAFF'),
+      permissions: permissions == null ? null : LessonPermissions(permissions),
+    );
   }
 
   @override
@@ -2113,7 +2123,7 @@ class FakeUntisApi
       start: booking.start,
       end: booking.end,
       teacherId: booking.teacherId,
-      text: booking.text,
+      text: '',
     ));
     return RoomBookingResult(id: id);
   }

@@ -47,6 +47,7 @@ class UntisApiImpl
         PupilPhotoApi,
         TeacherToolsApi,
         RoomPatchApi,
+        RoomFormApi,
         ClassAbsencesApi,
         ExcuseApi,
         ClassLeadApi,
@@ -2084,33 +2085,63 @@ class UntisApiImpl
     required List<int> roomIds,
     bool wholeBlock = false,
   }) async {
-    // The official app's room change (6.8.1): the complete room list in a
-    // calendar-entry PATCH; submitRoomChange2017 let the old room come back.
-    final path =
-        'view/v1/calendar-entry/$periodId${wholeBlock ? '/block' : ''}';
-    final body = roomsPayload(roomIds);
-    _rpc.record('REST PATCH $path request body', jsonEncode(body));
+    // The complete room list in a calendar-entry PATCH (the website's
+    // `{rooms: {value: [ids]}}`); submitRoomChange2017 let the old room come
+    // back. Null (older servers without the REST calendar API): JSON-RPC.
     try {
-      final answer = await _restSend(
+      final answer = await _patchCalendarEntry(
         host,
         school,
         auth,
-        'PATCH',
-        path,
-        'REST PATCH $path',
-        body: body,
+        periodId,
+        roomsPayload(roomIds),
+        wholeBlock: wholeBlock,
       );
       return RoomChangeResult(
         periodCount: 1,
         roomIds: parseCalendarRooms(answer),
       );
     } on UntisException catch (e) {
-      final missing =
-          e.code == -1 &&
-          (e.message.contains('HTTP 404') || e.message.contains('HTTP 405'));
-      if (missing) return null;
+      if (_restMissing(e)) return null;
       rethrow;
     }
+  }
+
+  static bool _restMissing(UntisException e) =>
+      e.code == -1 &&
+      (e.message.contains('HTTP 404') || e.message.contains('HTTP 405'));
+
+  /// `PATCH view/v2/calendar-entry/{id}` (`…/{id}/block` with [wholeBlock]),
+  /// one field per request as the WebUntis website sends it; the older v1
+  /// path when the server doesn't know v2 (404 / 405). Throws the v1 error
+  /// when both are missing.
+  Future<Object?> _patchCalendarEntry(
+    String host,
+    String school,
+    UntisCredentials auth,
+    int periodId,
+    Map<String, Object?> body, {
+    bool wholeBlock = false,
+  }) async {
+    for (final version in const ['v2', 'v1']) {
+      final path =
+          'view/$version/calendar-entry/$periodId${wholeBlock ? '/block' : ''}';
+      _rpc.record('REST PATCH $path request body', jsonEncode(body));
+      try {
+        return await _restSend(
+          host,
+          school,
+          auth,
+          'PATCH',
+          path,
+          'REST PATCH $path',
+          body: body,
+        );
+      } on UntisException catch (e) {
+        if (!_restMissing(e) || version == 'v1') rethrow;
+      }
+    }
+    return null;
   }
 
   @override
@@ -2125,27 +2156,13 @@ class UntisApiImpl
     // submitPeriodInfo2017 with an empty text also wiped the notes for
     // teachers (real teacher account, 2026-11-17). Older servers without the
     // REST calendar API get the JSON-RPC call.
-    final path = 'view/v1/calendar-entry/$periodId';
-    final body = {
-      'notesAll': {'value': text},
-    };
-    _rpc.record('REST PATCH $path request body', jsonEncode(body));
     try {
-      await _restSend(
-        host,
-        school,
-        auth,
-        'PATCH',
-        path,
-        'REST PATCH $path',
-        body: body,
-      );
+      await _patchCalendarEntry(host, school, auth, periodId, {
+        'notesAll': {'value': text},
+      });
       return true;
     } on UntisException catch (e) {
-      final missing =
-          e.code == -1 &&
-          (e.message.contains('HTTP 404') || e.message.contains('HTTP 405'));
-      if (!missing) rethrow;
+      if (!_restMissing(e)) rethrow;
     }
     final params = {'periodId': periodId, 'periodInfo': text};
     _recordRequest('submitPeriodInfo2017', params);
@@ -2190,18 +2207,13 @@ class UntisApiImpl
     required String text,
     bool wholeBlock = false,
   }) async {
-    final path =
-        'view/v1/calendar-entry/$periodId${wholeBlock ? '/block' : ''}';
-    final body = staffNotesPayload(text);
-    _rpc.record('REST PATCH $path request body', jsonEncode(body));
-    final answer = await _restSend(
+    final answer = await _patchCalendarEntry(
       host,
       school,
       auth,
-      'PATCH',
-      path,
-      'REST PATCH $path',
-      body: body,
+      periodId,
+      staffNotesPayload(text),
+      wholeBlock: wholeBlock,
     );
     return parseStaffNotes(answer);
   }
@@ -2250,15 +2262,11 @@ class UntisApiImpl
     return decoded;
   }
 
-  /// URLs tried in order for a room booking without a lesson (**guessed**;
-  /// the official app has no such call): the REST calendar API the
-  /// official app edits lesson rooms with (`PATCH view/v1/calendar-entry/
-  /// {id}`), then a classic web endpoint. A 404 / 405 tries the next one.
-  static List<String> roomBookingUrls(String host) => [
-    'https://$host/WebUntis/api/rest/view/v1/calendar-entry',
-    'https://$host/WebUntis/api/bookings',
-  ];
-
+  /// Books a room without a lesson: the WebUntis website's
+  /// `POST view/v1/calendar-entry/additional-period/` (read from its code,
+  /// not yet confirmed with a real teacher account). HTTP 403: the school
+  /// only lets planners do this; `ERR_ROOM_NOT_AVAILABLE`: the room isn't
+  /// free; HTTP 400 VALIDATION_ERROR: the validation messages.
   @override
   Future<RoomBookingResult> createRoomBooking({
     required String host,
@@ -2269,60 +2277,66 @@ class UntisApiImpl
     if (!booking.end.isAfter(booking.start)) {
       throw const UntisException(-1, 'The end must be after the start.');
     }
-    final urls = roomBookingUrls(host);
-    for (var i = 0; i < urls.length; i++) {
-      final url = urls[i];
-      final body = i == 0
-          ? roomBookingCalendarPayload(booking)
-          : roomBookingClassicPayload(booking);
-      final path = Uri.parse(url).path;
-      _rpc.record('REST POST $path request body', jsonEncode(body));
-      final Object? answer;
-      try {
-        answer = await _classic(
-          host,
-          school,
-          auth,
-          'POST',
-          url,
-          'REST POST $path',
-          body: body,
-        );
-      } on UntisException catch (e) {
-        final missing =
-            e.code == -1 &&
-            (e.message.contains('HTTP 404') || e.message.contains('HTTP 405'));
-        if (missing && i < urls.length - 1) continue;
-        if (missing) {
-          throw const UntisException(
-            -1,
-            "The app doesn't know yet how this school's WebUntis books rooms "
-            'without a lesson (no endpoint answered). Please book on the '
-            'WebUntis website for now, and send the Debug log so this can be '
-            'fixed.',
-          );
-        }
-        if (e.code == UntisException.noRight) {
-          throw UntisException(
-            e.code,
-            "Your school doesn't allow booking rooms for this account "
-            '(${e.message}).',
-          );
-        }
-        if (e.code == sessionRequired) {
-          throw const UntisException(
-            sessionRequired,
-            "The school's server didn't accept the app's sign-in for "
-            'booking rooms (it asked for a browser login). Please book on the '
-            'WebUntis website for now, and send the Debug log so this can be '
-            'fixed.',
-          );
-        }
-        rethrow;
-      }
-      return parseRoomBookingResult(answer);
+    if (booking.start.year != booking.end.year ||
+        booking.start.month != booking.end.month ||
+        booking.start.day != booking.end.day) {
+      throw const UntisException(-1, 'A booking must be on a single day.');
     }
-    return const RoomBookingResult();
+    const path = 'view/v1/calendar-entry/additional-period/';
+    final body = roomBookingCalendarPayload(booking);
+    _rpc.record('REST POST $path request body', jsonEncode(body));
+    final Object? answer;
+    try {
+      answer = await _examRest(
+        host,
+        school,
+        auth,
+        'POST',
+        path,
+        'REST POST $path',
+        body: body,
+        noRightText:
+            'Your school only lets planners book rooms without a lesson '
+            'from the app. Please book on the WebUntis website',
+      );
+    } on UntisException catch (e) {
+      final friendly = roomBookingErrorText(e.message);
+      if (friendly != null) throw UntisException(e.code, friendly);
+      rethrow;
+    }
+    return parseRoomBookingResult(answer);
+  }
+
+  /// The website's room list for the time range
+  /// (`GET view/v1/calendar-entry/rooms/form`): BOOKABLE and RESERVABLE
+  /// rooms. Null (use getAvailableRooms2017) when the call fails or every
+  /// room says NONE.
+  @override
+  Future<FreeRooms?> bookableRooms({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final path =
+        'view/v1/calendar-entry/rooms/form'
+        '?startDateTime=${formatRestDateTime(start)}'
+        '&endDateTime=${formatRestDateTime(end)}';
+    try {
+      final answer = await _examRest(
+        host,
+        school,
+        auth,
+        'GET',
+        path,
+        'REST GET $path',
+        noRightText: "Your school doesn't list rooms for this account",
+      );
+      return parseRoomsForm(answer);
+    } on UntisException {
+      return null;
+    }
   }
 
   // Exams: the WebUntis website's REST calls (read from its code, not yet

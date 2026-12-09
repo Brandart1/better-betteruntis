@@ -281,6 +281,8 @@ class _FreeRoomListState extends ConsumerState<FreeRoomList> {
           [
             if (s.isNotEmpty && s != l) s,
             if (current) 'Current',
+            if (!current && (_rooms?.reservable.contains(id) ?? false))
+              'Needs confirmation',
             if (!current && widget.pinned.contains(id)) widget.pinnedLabel,
             if (selected && large) 'Selected',
           ].join(' · '),
