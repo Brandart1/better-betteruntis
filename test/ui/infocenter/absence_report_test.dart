@@ -34,8 +34,58 @@ Account parentAccount({List<AccountChild> kids = children, int? selected}) {
   );
 }
 
+Account pupilAccount({bool anonymous = false}) {
+  final d = demoAccount();
+  return Account(
+    id: 'pupil',
+    school: d.school,
+    username: 'pupil',
+    anonymous: anonymous,
+    displayName: 'Demo Pupil',
+    elementType: ElementType.student,
+    elementId: 1001,
+  );
+}
+
 void main() {
   group('logic', () {
+    test('absenceRightsProvider: pupils ask, others never', () async {
+      Future<AbsenceRights> rights(FakeInfoCenterRepository r, Account a) {
+        final c = ProviderContainer(
+          overrides: [infoCenterRepositoryProvider.overrideWithValue(r)],
+        );
+        addTearDown(c.dispose);
+        return c.read(absenceRightsProvider(a).future);
+      }
+
+      final allowed = FakeInfoCenterRepository()
+        ..rights = const AbsenceRights(canReport: true, canDelete: true);
+      expect(
+        await rights(allowed, pupilAccount()),
+        const AbsenceRights(canReport: true, canDelete: true),
+      );
+      final no = FakeInfoCenterRepository();
+      expect(await rights(no, pupilAccount()), AbsenceRights.none);
+      // Parents, teachers, anonymous: none and no request from the provider.
+      expect(await rights(allowed, parentAccount()), AbsenceRights.none);
+      expect(await rights(allowed, demoAccount()), AbsenceRights.none);
+      expect(
+        await rights(allowed, pupilAccount(anonymous: true)),
+        AbsenceRights.none,
+      );
+      expect(allowed.rightsCalls, 1);
+    });
+
+    test('isPupilAccount / absenceStudentId', () {
+      expect(isPupilAccount(pupilAccount()), isTrue);
+      expect(isPupilAccount(pupilAccount(anonymous: true)), isFalse);
+      expect(isPupilAccount(parentAccount()), isFalse);
+      expect(isPupilAccount(demoAccount()), isFalse);
+      expect(absenceStudentId(pupilAccount()), 1001);
+      expect(absenceStudentId(parentAccount(selected: 1002)), 1002);
+      expect(absenceStudentId(demoAccount()), isNull);
+    });
+
     test('canReportAbsences: parents with children only', () {
       expect(canReportAbsences(parentAccount()), isTrue);
       expect(canReportAbsences(parentAccount(kids: const [])), isFalse);
@@ -161,6 +211,42 @@ void main() {
       await pump(tester, demoAccount());
       expect(find.text('Absences'), findsWidgets);
       expect(fab, findsNothing);
+    });
+
+    testWidgets('pupil whose school says no: no report button', (tester) async {
+      await pump(tester, pupilAccount());
+      expect(find.text('Absences'), findsWidgets);
+      expect(fab, findsNothing);
+      expect(repo.rightsCalls, 1);
+    });
+
+    testWidgets('pupil who may report: button, form without child picker', (
+      tester,
+    ) async {
+      repo.rights = const AbsenceRights(canReport: true, canDelete: true);
+      await pump(tester, pupilAccount());
+      expect(fab, findsOneWidget);
+      await tester.tap(fab);
+      await tester.pumpAndSettle();
+      expect(find.text('Demo Child One'), findsNothing);
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(repo.reports.single.studentId, 1001);
+    });
+
+    testWidgets('pull-to-refresh asks the school rights again', (tester) async {
+      repo.rights = const AbsenceRights(canReport: true);
+      await pump(tester, pupilAccount());
+      expect(repo.rightsCalls, 1);
+      expect(repo.forcedRightsCalls, 0);
+      await tester.fling(
+        find.byType(Scrollable).first,
+        const Offset(0, 500),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(repo.forcedRightsCalls, 1);
+      expect(fab, findsOneWidget);
     });
 
     testWidgets('parent: defaults, submit, list refreshes', (tester) async {

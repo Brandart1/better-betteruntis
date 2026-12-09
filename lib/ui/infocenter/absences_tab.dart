@@ -191,7 +191,16 @@ class AbsencesTab extends ConsumerWidget {
 
     return CachedListView<List<AbsenceItem>>(
       value: value,
-      onRefresh: () => forceRefresh(ref, #absences, p, q),
+      onRefresh: () async {
+        // Pupils and parents: ask the school's absence rights again too.
+        if (!account.anonymous && absenceStudentId(account) != null) {
+          await ref
+              .read(infoCenterRepositoryProvider)
+              .absenceRights(account, force: true);
+          ref.invalidate(absenceRightsProvider(account));
+        }
+        await forceRefresh(ref, #absences, p, q);
+      },
       errorTitle: 'Could not load absences',
       header: header,
       isEmpty: (l) => l.isEmpty,
@@ -233,8 +242,8 @@ class AbsencesTab extends ConsumerWidget {
                   ),
               ],
             ),
-          // Room for the "Report absence" button of parent accounts.
-          if (canReportAbsences(account))
+          // Room for the "Report absence" button.
+          if (showsReportAbsence(ref, account))
             const SliverToBoxAdapter(child: SizedBox(height: 72)),
         ];
       },
@@ -346,11 +355,23 @@ class AbsenceDetailsSheet extends ConsumerStatefulWidget {
 }
 
 class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
-  late final Future<AbsenceRecord?>? _record = canReportAbsences(widget.account)
-      ? ref
-            .read(infoCenterRepositoryProvider)
-            .absenceRecord(widget.account, widget.absence)
-      : null;
+  late final Future<AbsenceRecord?>? _record = _lookUpRecord();
+
+  /// Parents: always. Pupils: only when the school lets them report or
+  /// delete (one `absences/meta` request, cached). Others: not at all.
+  Future<AbsenceRecord?>? _lookUpRecord() {
+    final repo = ref.read(infoCenterRepositoryProvider);
+    final account = widget.account;
+    if (canReportAbsences(account)) {
+      return repo.absenceRecord(account, widget.absence);
+    }
+    if (!isPupilAccount(account)) return null;
+    return ref.read(absenceRightsProvider(account).future).then((r) async {
+      if (!r.canReport && !r.canDelete) return null;
+      return repo.absenceRecord(account, widget.absence);
+    });
+  }
+
   bool _deleting = false;
   String? _deleteError;
 

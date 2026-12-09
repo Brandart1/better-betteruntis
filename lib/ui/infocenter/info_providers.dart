@@ -200,3 +200,19 @@ String describeInfoError(Object? e) {
   }
   return 'Something went wrong: $e';
 }
+
+/// What the school lets a pupil account do with absences (one
+/// `absences/meta` request per account and session, cached by the
+/// repository). Nothing is asked for other accounts; "none" while loading
+/// and on errors.
+final absenceRightsProvider = FutureProvider.autoDispose
+    .family<AbsenceRights, Account>((ref, account) async {
+      if (!isPupilAccount(account)) return AbsenceRights.none;
+      try {
+        return await ref
+            .watch(infoCenterRepositoryProvider)
+            .absenceRights(account);
+      } catch (_) {
+        return AbsenceRights.none;
+      }
+    });

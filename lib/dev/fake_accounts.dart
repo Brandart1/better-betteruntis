@@ -42,6 +42,8 @@ import 'fake_pupil_photos.dart';
 ///   reporting absences
 /// * username `teacher` -> a teacher account (teacher 11, "Anna Müller" in
 ///   the demo master data) with a demo class register
+/// * username `pupil-adult` -> a pupil whose school lets them report and
+///   delete their own absences; any other pupil (e.g. `demo`) may not
 /// * anything else (e.g. `demo`/`demo`) succeeds.
 ///
 /// Search rules: queries shorter than 3 chars or matching more than
@@ -867,12 +869,24 @@ class FakeUntisApi
     ];
   }
 
+  /// Parents may delete (and report unless `parent-noreport`); of the pupils
+  /// only `pupil-adult` may do either.
   @override
-  Future<bool> canDeleteAbsences({
+  Future<AbsenceRights> absenceRights({
     required String host,
     required String school,
     required UntisCredentials auth,
-  }) async => true;
+  }) async {
+    await _delay();
+    final name = auth.username.toLowerCase();
+    if (name == 'pupil-adult') {
+      return const AbsenceRights(canReport: true, canDelete: true);
+    }
+    if (name.startsWith('parent')) {
+      return AbsenceRights(canReport: _mayReport(auth), canDelete: true);
+    }
+    return AbsenceRights.none;
+  }
 
   @override
   Future<void> deleteAbsences({

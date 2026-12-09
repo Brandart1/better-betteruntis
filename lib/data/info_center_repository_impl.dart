@@ -15,6 +15,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart' as pc;
 import 'package:drift/drift.dart';
 
 import '../core/absence_details.dart';
@@ -383,8 +384,8 @@ class InfoCenterRepositoryImpl implements InfoCenterRepository {
 
   @override
   Future<AbsenceRecord?> absenceRecord(Account a, AbsenceItem item) async {
-    final child = a.activeChild;
-    if (a.anonymous || child == null) return null;
+    final studentId = absenceStudentId(a);
+    if (a.anonymous || studentId == null) return null;
     final reportApi = _reportApi();
     final List<AbsenceRecord> records;
     try {
@@ -392,7 +393,7 @@ class InfoCenterRepositoryImpl implements InfoCenterRepository {
         host: a.host,
         school: a.school.loginName,
         auth: await accounts.credentials(a.id),
-        studentId: child.id,
+        studentId: studentId,
         start: item.start,
         end: item.end,
       );
@@ -401,7 +402,7 @@ class InfoCenterRepositoryImpl implements InfoCenterRepository {
     }
     final r = matchAbsenceRecord(records, item);
     if (r == null || !r.canEdit) return r;
-    final canDelete = await _canDelete(a, reportApi);
+    final canDelete = (await _rights(a, reportApi)).canDelete;
     return AbsenceRecord(
       id: r.id,
       start: r.start,
@@ -415,22 +416,42 @@ class InfoCenterRepositoryImpl implements InfoCenterRepository {
     );
   }
 
-  /// `canDelete` of `absences/meta` per account, fetched once per session.
-  /// Any failure counts as "no" (and is not cached).
-  final _canDeleteCache = <String, bool>{};
+  /// `absences/meta` rights per account with when they were asked (memory
+  /// only). People age, so an answer is trusted for [rightsMaxAge] only.
+  final _rightsCache = <String, ({AbsenceRights rights, DateTime at})>{};
 
-  Future<bool> _canDelete(Account a, AbsenceReportApi reportApi) async {
-    if (_canDeleteCache[a.id] case final known?) return known;
+  static const rightsMaxAge = Duration(hours: 24);
+
+  /// Cached while younger than [rightsMaxAge] (unless [force]); else asks
+  /// once. A failed call keeps the last known answer if it is still younger
+  /// than [rightsMaxAge], else "none"; failures are not cached and never
+  /// retried here.
+  Future<AbsenceRights> _rights(
+    Account a,
+    AbsenceReportApi reportApi, {
+    bool force = false,
+  }) async {
+    final known = _rightsCache[a.id];
+    final now = pc.clock.now();
+    final fresh = known != null && now.difference(known.at) < rightsMaxAge;
+    if (fresh && !force) return known.rights;
     try {
-      final v = await reportApi.canDeleteAbsences(
+      final v = await reportApi.absenceRights(
         host: a.host,
         school: a.school.loginName,
         auth: await accounts.credentials(a.id),
       );
-      return _canDeleteCache[a.id] = v;
+      _rightsCache[a.id] = (rights: v, at: pc.clock.now());
+      return v;
     } catch (_) {
-      return false;
+      return fresh ? known.rights : AbsenceRights.none;
     }
+  }
+
+  @override
+  Future<AbsenceRights> absenceRights(Account a, {bool force = false}) async {
+    if (a.anonymous || absenceStudentId(a) == null) return AbsenceRights.none;
+    return _rights(a, _reportApi(), force: force);
   }
 
   /// The record with [item]'s id, else the one with the same start and end

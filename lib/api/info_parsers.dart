@@ -761,10 +761,15 @@ List<AbsenceRecord> parseAbsenceRecords(Object? raw) {
   ];
 }
 
-/// `canDelete` of `GET /WebUntis/api/classreg/absences/meta` (false when
-/// missing: deleting is then not offered).
-bool parseAbsenceCanDelete(Object? raw) =>
-    _classicData(raw)['canDelete'] == true;
+/// `canReportAbsence` and `canDelete` of `absences/meta` (false when
+/// missing).
+AbsenceRights parseAbsenceRights(Object? raw) {
+  final d = _classicData(raw);
+  return AbsenceRights(
+    canReport: d['canReportAbsence'] == true,
+    canDelete: d['canDelete'] == true,
+  );
+}
 
 /// Body of `DELETE /WebUntis/api/classreg/absences/students`.
 Map<String, Object?> absenceDeletePayload(List<int> ids) => {'absenceIds': ids};

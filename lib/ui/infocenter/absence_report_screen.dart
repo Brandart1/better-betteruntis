@@ -11,6 +11,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../timetable/timetable_utils.dart';
 import 'info_common.dart';
+import 'info_providers.dart';
 import '../common/large_text.dart';
 
 /// Whether [a] may plausibly report absences: a signed-in parent account with
@@ -18,6 +19,14 @@ import '../common/large_text.dart';
 /// asking the server; the form says so.)
 bool canReportAbsences(Account a) =>
     !a.anonymous && !a.hasOwnTimetable && a.children.isNotEmpty;
+
+/// Whether the "Report absence" button is offered: parents with children
+/// (see [canReportAbsences]) and pupils whose school allows it (asked once
+/// via `absences/meta`; false while that is loading or failed).
+bool showsReportAbsence(WidgetRef ref, Account a) =>
+    canReportAbsences(a) ||
+    (isPupilAccount(a) &&
+        (ref.watch(absenceRightsProvider(a)).value?.canReport ?? false));
 
 /// Default times when neither the time grid nor the server suggest any.
 const kDefaultSchoolDay = (start: 8 * 60, end: 16 * 60);
@@ -148,7 +157,8 @@ class AbsenceReportScreen extends ConsumerStatefulWidget {
 
 class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
   late int? _studentId =
-      widget.account.activeChild?.id ?? widget.account.children.firstOrNull?.id;
+      absenceStudentId(widget.account) ??
+      widget.account.children.firstOrNull?.id;
   late DateTime _startDay;
   late DateTime _endDay;
   int? _startMinutes;

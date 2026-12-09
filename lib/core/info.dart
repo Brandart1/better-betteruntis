@@ -249,8 +249,39 @@ class AbsenceReport {
   final String text;
 }
 
+/// Whether [a] is a signed-in pupil with their own timetable (not a parent,
+/// not anonymous). Such an account may report absences for itself where the
+/// school's `absences/meta` allows it.
+bool isPupilAccount(Account a) =>
+    !a.anonymous && a.hasOwnTimetable && a.elementType == ElementType.student;
+
+/// The student id the classreg absence calls take for [a]: the selected
+/// child of a parent, a pupil's own element id, else null.
+int? absenceStudentId(Account a) =>
+    a.activeChild?.id ?? (isPupilAccount(a) ? a.elementId : null);
+
+/// What the school lets an account do with absences (`canReportAbsence` and
+/// `canDelete` of `absences/meta`).
+class AbsenceRights {
+  const AbsenceRights({this.canReport = false, this.canDelete = false});
+
+  static const none = AbsenceRights();
+
+  final bool canReport;
+  final bool canDelete;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AbsenceRights &&
+      other.canReport == canReport &&
+      other.canDelete == canDelete;
+
+  @override
+  int get hashCode => Object.hash(canReport, canDelete);
+}
+
 /// Server-side view of one absence from the classreg absence list (parent
-/// accounts): who entered it and whether this account may still delete it.
+/// and pupil accounts): who entered it and whether this account may still delete it.
 class AbsenceRecord {
   const AbsenceRecord({
     required this.id,
@@ -427,9 +458,16 @@ abstract interface class InfoCenterRepository {
   /// Throws [UntisException].
   Future<void> reportAbsence(Account a, AbsenceReport report);
 
+  /// What the school allows [a] (a pupil or parent account): one
+  /// `absences/meta` request per account, trusted for 24 hours (memory only)
+  /// unless [force]. A failed request keeps a known answer younger than 24
+  /// hours, else [AbsenceRights.none]. [AbsenceRights.none] without a
+  /// request for anonymous and other accounts.
+  Future<AbsenceRights> absenceRights(Account a, {bool force = false});
+
   /// The classreg record of [item] (who entered it, whether it may be
-  /// deleted) for the selected child of parent account [a]. Null when the
-  /// account has no child or the school's list doesn't contain it. Throws
+  /// deleted) for the selected child of parent account [a], or for pupil
+  /// account [a] itself. Null when the account has no child or the school's list doesn't contain it. Throws
   /// [UntisException].
   Future<AbsenceRecord?> absenceRecord(Account a, AbsenceItem item);
 

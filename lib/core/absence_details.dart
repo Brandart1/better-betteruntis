@@ -174,9 +174,9 @@ abstract interface class AbsenceReportApi {
     required DateTime end,
   });
 
-  /// `canDelete` of `absences/meta`: whether the school lets this account
-  /// delete absences it entered.
-  Future<bool> canDeleteAbsences({
+  /// `canReportAbsence` and `canDelete` of `absences/meta`: what the school
+  /// lets this account do with absences.
+  Future<AbsenceRights> absenceRights({
     required String host,
     required String school,
     required UntisCredentials auth,
