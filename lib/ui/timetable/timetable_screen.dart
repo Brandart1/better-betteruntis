@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/favourites.dart';
 import '../../core/accessibility.dart';
 import '../../core/class_register.dart';
+import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
@@ -17,12 +19,15 @@ import '../classreg/class_register_overview_screen.dart';
 import '../classreg/exam_editor_screen.dart';
 import '../classreg/room_booking_screen.dart';
 import '../export/export_sheet.dart';
+import '../infocenter/absences_tab.dart' show showAbsenceDetails;
+import '../infocenter/info_providers.dart';
 import '../shell/app_drawer.dart' show isWebProvider;
 import 'day_speech.dart';
 import 'day_timeline.dart';
 import 'lesson_details_sheet.dart';
 import 'lesson_layout.dart';
 import 'open_element.dart';
+import 'timetable_absences.dart';
 import 'timetable_providers.dart';
 import 'timetable_utils.dart';
 import 'viewing_target.dart';
@@ -48,9 +53,18 @@ class TimetableScreen extends ConsumerStatefulWidget {
     this.target,
     this.onOpenElement,
     this.drawer,
+    this.initialDate,
+    this.initialDayView = false,
   });
 
   final TimetableTarget? target;
+
+  /// Date to show first (null = today): another timetable opened from a
+  /// lesson starts on the date the user was looking at.
+  final DateTime? initialDate;
+
+  /// Open [initialDate] in day view (the opener was in day view).
+  final bool initialDayView;
 
   /// Navigation drawer (provided by the app shell for the home route).
   final Widget? drawer;
@@ -61,15 +75,15 @@ class TimetableScreen extends ConsumerStatefulWidget {
 }
 
 class _TimetableScreenState extends ConsumerState<TimetableScreen>
-    with SingleTickerProviderStateMixin {
-  final _weekController = PageController(initialPage: kPagerOrigin);
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final _weekController = PageController(initialPage: _page);
 
   /// Week page; in day mode the week containing [_day].
-  int _page = kPagerOrigin;
+  late int _page = _pageOf(widget.initialDate ?? _thisWeek());
 
   /// Monday of the current week, fixed for the lifetime of the screen so page
   /// indices stay stable.
-  final DateTime _origin = mondayOf(DateTime.now());
+  final DateTime _origin = mondayOf(clock.now());
 
   /// Day mode: the displayed day (null = week mode).
   DateTime? _day;
@@ -87,6 +101,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   int _zoomColumns = 5;
 
   DateTime _weekStart(int page) => addDays(_origin, 7 * (page - kPagerOrigin));
+
+  /// A day of the week shown as "this week": today, or next week's Monday
+  /// once this school week is over (see [weekShownOn]).
+  DateTime _thisWeek() => weekShownOn(clock.now(), _gridWeekdays);
+
+  /// Week page of [date].
+  int _pageOf(DateTime date) => kPagerOrigin + weekOffset(_origin, date);
 
   DateTime _dateForDayPage(int page) {
     final n = _days.length;
@@ -121,7 +142,15 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _jumpRequested());
+  }
+
+  /// Back from the background (maybe days later): rebuild so "today" (the
+  /// Today button, the today column) is the real today again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) setState(() {});
   }
 
   /// Opened from a notification: show the changed day ([timetableJumpProvider]).
@@ -145,6 +174,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _keyFocus.dispose();
     _weekController.dispose();
     _dayController?.dispose();
@@ -215,7 +245,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     if (event is KeyRepeatEvent) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.keyT) {
       if (kb.isShiftPressed) return KeyEventResult.ignored;
-      _goToDate(DateTime.now());
+      _goToToday();
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.escape && _day != null) {
@@ -225,11 +255,14 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     return KeyEventResult.ignored;
   }
 
+  /// Today button / T: today's day in day mode, "this week" in week mode.
+  void _goToToday() => _goToDate(_day != null ? clock.now() : _thisWeek());
+
   void _goToDate(DateTime date) {
     if (_day != null) {
       _animate(_dayController!, _dayPageFor(_day!), _dayPageFor(date));
     } else {
-      _goToWeek(kPagerOrigin + weekOffset(_origin, date));
+      _goToWeek(_pageOf(date));
     }
   }
 
@@ -250,7 +283,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   void _exitDay() {
     final day = _day;
     if (day == null || _zoom.isAnimating) return;
-    final page = kPagerOrigin + weekOffset(_origin, day);
+    final page = _pageOf(day);
     if (_weekController.hasClients && page != _weekController.page?.round()) {
       _weekController.jumpToPage(page);
     }
@@ -267,14 +300,17 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     final d = _dateForDayPage(p);
     setState(() {
       _day = d;
-      _page = kPagerOrigin + weekOffset(_origin, d);
+      _page = _pageOf(d);
     });
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final now = clock.now();
     final initial =
-        _day ?? (_page == kPagerOrigin ? dateOnly(now) : _weekStart(_page));
+        _day ??
+        (_page == _pageOf(_thisWeek())
+            ? weekShownOn(now, _gridWeekdays)
+            : _weekStart(_page));
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -299,7 +335,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     }
     final names = ref.read(nameResolverProvider).value;
     if (names == null) return;
-    final today = dateOnly(DateTime.now());
+    final today = dateOnly(clock.now());
     final weekdays = visibleWeekdays(names.timeGrid, const []);
     final date =
         _day ??
@@ -338,21 +374,40 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
 
   bool _defaultDayChecked = false;
 
-  /// Accessibility "day view by default": once the time grid is known, jump
-  /// (without animation) to today's day view, or the next school day.
+  /// Accessibility "day view by default" (or [TimetableScreen.initialDayView]):
+  /// once the time grid is known, jump (without animation) to the start
+  /// date's day view, or the next school day.
   void _maybeOpenDefaultDay(NameResolver? names, List<int> weekdays) {
     if (_defaultDayChecked || names == null) return;
     _defaultDayChecked = true;
-    if (!ref.read(accessibilityProvider).dayViewByDefault) return;
+    // The start week was picked before the time grid was known (as if
+    // school ended on Friday); a school with Saturday lessons stays on the
+    // current week on Saturday.
+    if (widget.initialDate == null && _day == null) {
+      final now = clock.now();
+      final guessed = _pageOf(weekShownOn(now, const [1, 2, 3, 4, 5]));
+      final actual = _pageOf(weekShownOn(now, weekdays));
+      if (_page == guessed && actual != guessed) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _day != null || _page != guessed) return;
+          if (_weekController.hasClients) _weekController.jumpToPage(actual);
+          setState(() => _page = actual);
+        });
+      }
+    }
+    if (!widget.initialDayView &&
+        !ref.read(accessibilityProvider).dayViewByDefault) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _day != null) return;
-      var d = dateOnly(DateTime.now());
+      var d = dateOnly(widget.initialDate ?? clock.now());
       for (var i = 0; i < 7 && !weekdays.contains(d.weekday); i++) {
         d = addDays(d, 1);
       }
       _enterDay(d, weekdays);
       _zoom.value = 1;
-      setState(() => _page = kPagerOrigin + weekOffset(_origin, d));
+      setState(() => _page = _pageOf(d));
     });
   }
 
@@ -363,14 +418,24 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     return held.isEmpty ? block.periods : held;
   }
 
-  void _openElement(TimetableTarget t) =>
-      (widget.onOpenElement ?? defaultOpenElement)(context, t);
+  /// Opens [t]'s timetable on the date shown here (day view stays day view).
+  void _openElement(TimetableTarget t) {
+    final open = widget.onOpenElement;
+    if (open != null) return open(context, t);
+    openElementAt(
+      context,
+      t,
+      date: _day ?? _weekStart(_page),
+      day: _day != null,
+    );
+  }
 
   Future<void> _showDetails(
     List<LessonBlock> blocks,
     int index,
-    NameResolver names,
-  ) async {
+    NameResolver names, [
+    List<AbsenceItem> absences = const [],
+  ]) async {
     final account = ref.read(activeAccountProvider).value;
     final target = widget.target ?? account?.personalTarget;
     // Teachers: class register of lessons in their own timetable.
@@ -512,12 +577,95 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                   .read(teacherToolsRepositoryProvider)
                   .setStaffNotes(account, _notesPeriods(block), text),
             ),
+      absences: absences,
     );
     _refocus();
   }
 
+  /// Opens the Info center's details of [a] (tapped absence strip).
+  Future<void> _showAbsence(Account account, AbsenceItem a) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final deleted = await showAbsenceDetails(context, account, a, clock.now());
+    if (deleted) {
+      ref.invalidate(absencesProvider);
+      messenger.showSnackBar(const SnackBar(content: Text('Absence deleted')));
+    }
+    _refocus();
+  }
+
+  /// Pull-to-refresh of "My timetable" also reloads the absences shown in
+  /// the week starting [weekStart]; null for other timetables.
+  Future<void> Function()? _absenceRefresh(
+    Account account,
+    DateTime weekStart,
+  ) {
+    if (widget.target != null) return null;
+    final q = absenceQueryFor(account, weekStart, clock.now());
+    if (q == null) return null;
+    return () => forceRefresh(ref, #absences, absencesProvider(q), q);
+  }
+
+  /// What this screen last published to [browseDateProvider].
+  ({DateTime date, bool day})? _published;
+
+  /// Whether this screen's route was on top at the last build.
+  bool? _wasCurrent;
+
+  /// Keeps all timetable screens on one date: the visible screen publishes
+  /// the date it shows; a screen that becomes visible again (back button,
+  /// "My timetable" in the drawer) moves to the date published meanwhile.
+  void _syncShownDate() {
+    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    final wasCurrent = _wasCurrent;
+    _wasCurrent = current;
+    if (!current) return;
+    if (wasCurrent == false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final shown = ref.read(browseDateProvider);
+        if (shown != null && shown != _published) {
+          _published = shown;
+          _showLike(shown);
+        }
+      });
+      return;
+    }
+    final shown = (date: _day ?? _weekStart(_page), day: _day != null);
+    if (shown == _published) return;
+    _published = shown;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(browseDateProvider.notifier).set(shown);
+    });
+  }
+
+  /// Weekdays of the time grid as of the last build.
+  List<int> _gridWeekdays = const [1, 2, 3, 4, 5];
+
+  /// Moves to [shown]'s date and to its view (week or day), without the
+  /// zoom animation: this screen is only just becoming visible again.
+  void _showLike(({DateTime date, bool day}) shown) {
+    if (shown.day == (_day != null)) return _goToDate(shown.date);
+    _zoom.stop();
+    final date = dateOnly(shown.date);
+    final page = _pageOf(date);
+    if (shown.day) {
+      _zoom.value = 0;
+      _enterDay(date, _gridWeekdays);
+      _zoom.value = 1;
+      setState(() => _page = page);
+    } else {
+      if (_weekController.hasClients) _weekController.jumpToPage(page);
+      setState(() {
+        _page = page;
+        _day = null;
+      });
+      _zoom.value = 0;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    _syncShownDate();
     final accountAsync = ref.watch(activeAccountProvider);
     final account = accountAsync.value;
     final names = ref.watch(nameResolverProvider).value;
@@ -565,6 +713,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
       names?.timeGrid ?? TimeGrid.fallback(),
       const [],
     );
+    _gridWeekdays = weekdays;
     _maybeOpenDefaultDay(names, weekdays);
     final ws = _weekStart(_page);
     final element = widget.target == null
@@ -575,7 +724,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     final Widget title;
     final bool atToday;
     if (day != null) {
-      atToday = _dayPageFor(day) == _dayPageFor(DateTime.now());
+      atToday = _dayPageFor(day) == _dayPageFor(clock.now());
       title = Semantics(
         button: true,
         hint: 'Back to week overview',
@@ -614,7 +763,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
         ),
       );
     } else {
-      atToday = _page == kPagerOrigin;
+      atToday = _page == _pageOf(_thisWeek());
       final first = addDays(ws, weekdays.first - 1);
       final last = addDays(ws, weekdays.last - 1);
       title = _FittingLabel(
@@ -637,21 +786,32 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
           account: account,
           target: target,
           weekStart: weekStart,
-          builder: (context, periods, names) {
-            final model = WeekModel.build(
-              weekStart,
-              periods,
-              names,
-              showCancelled: showCancelled,
-            );
-            return WeekGrid(
-              model: model,
-              names: names,
-              onDayTap: (date) => _enterDay(date, model.weekdays),
-              onLessonTap: (blocks, index) =>
-                  _showDetails(blocks, index, names),
-            );
-          },
+          alsoRefresh: _absenceRefresh(account, weekStart),
+          builder: (context, periods, names) => Consumer(
+            builder: (context, ref, _) {
+              // Own absences, in "My timetable" only.
+              final absences = widget.target != null
+                  ? const <AbsenceItem>[]
+                  : ref.watch(
+                      weekAbsencesProvider(WeekAbsences(account, weekStart)),
+                    );
+              final model = WeekModel.build(
+                weekStart,
+                periods,
+                names,
+                showCancelled: showCancelled,
+                absences: absences,
+              );
+              return WeekGrid(
+                model: model,
+                names: names,
+                onDayTap: (date) => _enterDay(date, model.weekdays),
+                onLessonTap: (blocks, index) =>
+                    _showDetails(blocks, index, names, absences),
+                onAbsenceTap: (a) => _showAbsence(account, a),
+              );
+            },
+          ),
         );
       },
     );
@@ -672,14 +832,28 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                   account: account,
                   target: target,
                   weekStart: mondayOf(d),
-                  builder: (context, periods, names) => DayTimeline(
-                    date: d,
-                    periods: periods,
-                    names: names,
-                    showCancelled: showCancelled,
-                    onHeaderTap: _exitDay,
-                    onLessonTap: (blocks, index) =>
-                        _showDetails(blocks, index, names),
+                  alsoRefresh: _absenceRefresh(account, mondayOf(d)),
+                  builder: (context, periods, names) => Consumer(
+                    builder: (context, ref, _) {
+                      final absences = widget.target != null
+                          ? const <AbsenceItem>[]
+                          : ref.watch(
+                              weekAbsencesProvider(
+                                WeekAbsences(account, mondayOf(d)),
+                              ),
+                            );
+                      return DayTimeline(
+                        date: d,
+                        periods: periods,
+                        names: names,
+                        showCancelled: showCancelled,
+                        absences: absences,
+                        onHeaderTap: _exitDay,
+                        onLessonTap: (blocks, index) =>
+                            _showDetails(blocks, index, names, absences),
+                        onAbsenceTap: (a) => _showAbsence(account, a),
+                      );
+                    },
                   ),
                 );
               },
@@ -755,6 +929,12 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
           child: Scaffold(
             drawer: widget.drawer,
             onDrawerChanged: (open) {
+              if (open) {
+                ref.read(browseDateProvider.notifier).set((
+                  date: _day ?? _weekStart(_page),
+                  day: _day != null,
+                ));
+              }
               setState(() => _drawerOpen = open);
               if (!open) _refocus();
             },
@@ -797,7 +977,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                   _FavouriteButton(account: account, target: t),
                 IconButton(
                   tooltip: 'Today (T)',
-                  onPressed: atToday ? null : () => _goToDate(DateTime.now()),
+                  onPressed: atToday ? null : _goToToday,
                   icon: const Icon(Icons.today),
                 ),
                 if (ref.watch(isWebProvider))

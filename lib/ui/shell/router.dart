@@ -26,6 +26,7 @@ import '../login/id_austria_screen.dart';
 import '../login/qr_scan_screen.dart';
 import '../settings/timetable_settings_screen.dart';
 import '../sync/sync_screen.dart';
+import '../timetable/open_element.dart';
 import '../timetable/timetable_screen.dart';
 import 'app_drawer.dart';
 import 'debug_screen.dart';
@@ -34,7 +35,8 @@ import 'whats_new.dart';
 
 /// Routes:
 ///   /                      own timetable (active account)
-///   /timetable/:type/:id   any element's timetable
+///   /timetable/:type/:id   any element's timetable (?date=yyyy-MM-dd[&view=day]
+///                          starts on that date, e.g. from a lesson sheet)
 ///   /browse                pick a class / teacher / room / subject
 ///   /info                  info center (messages, homework, exams, …)
 ///   /rooms/book            teachers: book a room without a lesson
@@ -87,6 +89,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             ElementType.parse(s.pathParameters['type']),
             int.tryParse(s.pathParameters['id'] ?? '') ?? 0,
           ),
+          initialDate: parseElementDate(s.uri.queryParameters['date']),
+          initialDayView: s.uri.queryParameters['view'] == 'day',
         ),
       ),
       GoRoute(

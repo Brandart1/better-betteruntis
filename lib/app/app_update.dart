@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/build_channel.dart';
 
@@ -281,3 +282,33 @@ final latestReleaseFetcherProvider = Provider<Future<ReleaseInfo?> Function()>(
 final updateCheckEnabledProvider = Provider<bool>(
   (ref) => !kIsWeb && buildChannel != 'dev',
 );
+
+/// A sideloading store the iOS app can be updated in (our AltStore source,
+/// see tool/altstore_source.py).
+class SideloadStore {
+  const SideloadStore(this.name, this.uri);
+
+  /// "SideStore" or "AltStore".
+  final String name;
+
+  /// Opens the store app (its URL scheme, declared in Info.plist under
+  /// LSApplicationQueriesSchemes so it can be detected).
+  final Uri uri;
+}
+
+final sideloadStores = [
+  SideloadStore('SideStore', Uri.parse('sidestore://')),
+  SideloadStore('AltStore', Uri.parse('altstore://')),
+];
+
+/// On iOS: the installed store the update dialog offers to open (SideStore
+/// first), null elsewhere or when neither is installed (then GitHub).
+final sideloadStoreProvider = FutureProvider<SideloadStore?>((ref) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return null;
+  for (final s in sideloadStores) {
+    try {
+      if (await canLaunchUrl(s.uri)) return s;
+    } catch (_) {}
+  }
+  return null;
+});

@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../calendar/calendar_sync_service.dart';
 import '../../core/accessibility.dart';
 import '../../core/colleague_lessons.dart';
+import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
@@ -15,6 +16,7 @@ import '../../core/settings.dart';
 import '../../core/teacher_tools.dart';
 import 'lesson_layout.dart';
 import 'lesson_style.dart';
+import 'timetable_absences.dart';
 import 'timetable_utils.dart';
 
 /// The lesson sheet's room row: [action] on [block].
@@ -37,6 +39,7 @@ Future<void> showLessonDetails(
   ValueChanged<LessonBlock>? onEditLessonInfo,
   StaffNotesAccess? staffNotes,
   int? ownTeacherId,
+  List<AbsenceItem> absences = const [],
 }) {
   ValueChanged<LessonBlock>? closing(
     BuildContext sheetContext,
@@ -57,6 +60,7 @@ Future<void> showLessonDetails(
       blocks: blocks,
       initialIndex: index,
       names: names,
+      absences: absences,
       onOpenElement: onOpenElement == null
           ? null
           : (t) {
@@ -109,11 +113,15 @@ class LessonDetailsSheet extends StatefulWidget {
     this.onEditLessonInfo,
     this.staffNotes,
     this.ownTeacherId,
+    this.absences = const [],
   });
 
   final List<LessonBlock> blocks;
   final NameResolver names;
   final int initialIndex;
+
+  /// The viewer's own absences; those during a lesson are listed with it.
+  final List<AbsenceItem> absences;
   final ValueChanged<TimetableTarget>? onOpenElement;
 
   /// Teachers' own timetable: opens the class register of a block.
@@ -168,6 +176,7 @@ class _LessonDetailsSheetState extends State<LessonDetailsSheet> {
           onEditLessonInfo: widget.onEditLessonInfo,
           staffNotes: widget.staffNotes,
           ownTeacherId: widget.ownTeacherId,
+          absences: absencesDuring(widget.absences, b.start, b.end),
         ),
     ];
     if (pages.length == 1) {
@@ -210,6 +219,7 @@ class LessonDetailsPage extends ConsumerWidget {
     this.onEditLessonInfo,
     this.staffNotes,
     this.ownTeacherId,
+    this.absences = const [],
   });
 
   final LessonBlock block;
@@ -223,6 +233,9 @@ class LessonDetailsPage extends ConsumerWidget {
 
   /// See [LessonDetailsSheet.ownTeacherId].
   final int? ownTeacherId;
+
+  /// The viewer's own absences during this lesson.
+  final List<AbsenceItem> absences;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -405,6 +418,7 @@ class LessonDetailsPage extends ConsumerWidget {
             block: this.block,
             access: staffNotes,
           ),
+        for (final a in absences) _AbsenceNote(absence: a),
         _ElementSection(
           'Teachers',
           ElementType.teacher,
@@ -529,6 +543,62 @@ class _NotOwnNote extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Absent · reason" with the excuse state and the absence's own text.
+class _AbsenceNote extends StatelessWidget {
+  const _AbsenceNote({required this.absence});
+  final AbsenceItem absence;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = absence;
+    final theme = Theme.of(context);
+    final colors = absenceColors(context, a);
+    final status = a.excuseStatus.trim();
+    final sub = [
+      '${hhmm(minuteOfDay(a.start))} – ${hhmm(minuteOfDay(a.end))}',
+      if (status.isNotEmpty) status else a.excused ? 'Excused' : 'Unexcused',
+      if (a.text.trim().isNotEmpty) a.text.trim(),
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Material(
+        key: ValueKey('details-absence-${a.id}'),
+        color: colors.bg,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.person_off_outlined, size: 20, color: colors.fg),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      absenceLabel(a),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colors.fg,
+                      ),
+                    ),
+                    Text(
+                      sub,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.fg,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

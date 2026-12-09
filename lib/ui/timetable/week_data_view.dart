@@ -28,12 +28,17 @@ class WeekDataView extends ConsumerStatefulWidget {
     required this.target,
     required this.weekStart,
     required this.builder,
+    this.alsoRefresh,
   });
 
   final Account account;
   final TimetableTarget target;
   final DateTime weekStart;
   final WeekContentBuilder builder;
+
+  /// Extra data shown with the week (the own absences), reloaded on
+  /// pull-to-refresh. Its errors are the callee's business.
+  final Future<void> Function()? alsoRefresh;
 
   @override
   ConsumerState<WeekDataView> createState() => _WeekDataViewState();
@@ -46,10 +51,12 @@ class _WeekDataViewState extends ConsumerState<WeekDataView> {
       WeekRequest(widget.account, widget.target, widget.weekStart);
 
   Future<void> _refresh() async {
+    final extra = widget.alsoRefresh?.call().catchError((_) {});
     try {
       await ref
           .read(timetableRepositoryProvider)
           .refresh(widget.account, widget.target, widget.weekStart);
+      await extra;
       if (mounted) setState(() => _refreshError = null);
     } catch (e) {
       if (mounted) setState(() => _refreshError = e);

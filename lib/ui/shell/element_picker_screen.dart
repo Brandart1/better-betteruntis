@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/favourites.dart';
 import '../../core/interfaces.dart';
@@ -11,6 +10,8 @@ import '../classreg/room_booking_screen.dart'
     show ErrorBox, teacherToolErrorText;
 import '../classreg/time_range_field.dart';
 import '../common/search_field.dart';
+import '../timetable/open_element.dart';
+import '../timetable/timetable_providers.dart';
 import '../common/large_text.dart';
 import '../timetable/timetable_utils.dart';
 import 'teacher_timetable_notice.dart';
@@ -528,7 +529,16 @@ class _ElementList extends ConsumerWidget {
     key: ValueKey('browse-${copy ? 'fav-' : ''}${e.type.name}-${e.id}'),
     title: Text(e.longName),
     subtitle: e.longName == e.name ? null : Text(e.name),
-    onTap: () => context.push('/timetable/${e.type.apiName}/${e.id}'),
+    // Starts on the date the timetable showed when Browse was opened.
+    onTap: () {
+      final shown = ref.read(browseDateProvider);
+      openElementAt(
+        context,
+        TimetableTarget(e.type, e.id),
+        date: shown?.date,
+        day: shown?.day ?? false,
+      );
+    },
     trailing: starrable
         ? IconButton(
             key: ValueKey(

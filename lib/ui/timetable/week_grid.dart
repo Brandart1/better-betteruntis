@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import 'day_header.dart';
 import 'lesson_layout.dart';
+import 'timetable_absences.dart';
 import 'timetable_canvas.dart';
 import 'timetable_utils.dart';
 
@@ -19,6 +21,7 @@ class WeekModel {
     List<Period> allPeriods,
     NameResolver names, {
     bool showCancelled = true,
+    List<AbsenceItem> absences = const [],
   }) {
     final periods = showCancelled
         ? allPeriods
@@ -34,6 +37,7 @@ class WeekModel {
             date,
             layoutDay(periods.where((p) => sameDay(p.start, date))),
             holidayOn(holidays, date),
+            absences: absenceSpansOn(absences, date),
           );
         }(),
     ];
@@ -56,12 +60,14 @@ class WeekGrid extends StatelessWidget {
     required this.names,
     this.onDayTap,
     this.onLessonTap,
+    this.onAbsenceTap,
   });
 
   final WeekModel model;
   final NameResolver names;
   final ValueChanged<DateTime>? onDayTap;
   final LessonTapCallback? onLessonTap;
+  final ValueChanged<AbsenceItem>? onAbsenceTap;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +98,7 @@ class WeekGrid extends StatelessWidget {
               endMinute: model.endMinute,
               timeColumnWidth: kTimeColumnWidth,
               onLessonTap: onLessonTap,
+              onAbsenceTap: onAbsenceTap,
             ),
           ),
         ),

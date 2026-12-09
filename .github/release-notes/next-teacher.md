@@ -3,6 +3,11 @@
 Teacher test build (branch `teacher`). Absences, lesson topic, previous topics and class register entries are confirmed with real teacher accounts. Room booking and creating exams are still guesses at the server calls (the official app can't do either); most other teacher calls now follow the official Untis app 6.8.1 — if something fails, please send the entries from the Debug screen.
 
 ### New
+- **From Saturday on, your timetable opens on the next week** (from v0.5.17-beta), and the Today button takes you there. Schools with Saturday lessons switch on Sunday.
+- **Your absences in your own timetable** (from v0.5.16-beta): a coloured strip beside the lessons you missed, with the reason written on it (green = excused, red = unexcused). Tap the strip for the absence's details; the details of a lesson you missed list the absence too. Parents see the absences of the selected child.
+- "What's new" has a GitHub button that opens the page with all releases (from v0.5.16-beta).
+- iPhone / iPad: the update notice offers to open SideStore or AltStore (if you installed the app from our source) instead of linking to GitHub (from v0.5.14-beta).
+- Web: while the app loads it shows a loading screen, and if it can't start (for example during an update) a message to come back in a few minutes, instead of a blank page (from v0.5.14-beta).
 - **iPhone / iPad: AltStore and SideStore source** (from v0.5.12-beta): the beta app can be installed and updated from our source; the link is in the README.
 - **Daily summary and reminders** (from v0.5.11-beta): at a time you choose, today's changes and tests in one notification (changes after that come right away; Android checks every 15 min in school hours); reminders N days before tests and homework; notification options sync per account.
 - **Rooms can be favourites** too (from v0.5.10-beta): star a room in Browse timetables or on its timetable; synced like class and teacher favourites.
@@ -47,6 +52,10 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - Demo school: log in as `teacher` to try the teacher features.
 
 ### Fixed
+- High contrast: excused absences and other "done" marks are black and white like everything else, no longer green (from v0.5.17-beta).
+- Going back from another timetable (or choosing My timetable) shows the week you were just looking at, and keeps day view or week view (from v0.5.14-beta and v0.5.15-beta).
+- Opening a teacher's, class's or room's timetable (from a lesson or from Browse) shows the date you were looking at (and stays in day view), not today (from v0.5.13-beta).
+- The Today button no longer stays greyed out on the wrong week when the app has been open for more than a week (from v0.5.13-beta).
 - Web version: **reporting an absence** works (from v0.5.9-beta): the relay now carries the WebUntis website login, keeps nothing and logs nothing.
 - Absences: "Partial · n of m lessons" no longer counts a lesson twice when the timetable lists it more than once at the same time (from v0.5.9-beta).
 - Teachers: **Create exam** offers the school's own exam types again when the server gives them to the app, and then sends the type's id like the WebUntis website does (the server may refuse an exam with only a type name). Otherwise the types of existing exams are offered as before.

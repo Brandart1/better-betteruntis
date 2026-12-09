@@ -6,6 +6,7 @@ import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/timetable/lesson_card.dart';
 import 'package:better_betteruntis/ui/timetable/timetable_screen.dart';
+import 'package:better_betteruntis/ui/timetable/timetable_providers.dart';
 import 'package:better_betteruntis/ui/timetable/timetable_utils.dart';
 import 'package:better_betteruntis/ui/shell/app_drawer.dart' show isWebProvider;
 import 'package:flutter/material.dart';
@@ -16,7 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late FakeTimetableRepository repo;
   late List<TimetableTarget> opened;
-  final weekStart = mondayOf(DateTime.now());
+  // The week shown at start (next week's on weekends).
+  final weekStart = demoShownMonday(DateTime.now());
   final week = buildDemoWeek(weekStart, holidayFriday: true);
 
   setUp(() {
@@ -168,6 +170,33 @@ void main() {
       dateFormat(ctx, 'EEE, d MMM').format(addDays(weekStart, 1)),
     );
     expect(rich('Maria Becker'), findsWidgets);
+  });
+
+  testWidgets('opening the drawer remembers the shown week / day for Browse', (
+    tester,
+  ) async {
+    await pumpScreen(tester, drawer: const Drawer(child: Text('dc')));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TimetableScreen)),
+    );
+    // The visible screen publishes the date it shows right away.
+    expect(container.read(browseDateProvider), (date: weekStart, day: false));
+
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    final week = container.read(browseDateProvider)!;
+    expect(week.day, isFalse);
+    expect(week.date.weekday, DateTime.monday);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('day-header-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DrawerButton));
+    await tester.pumpAndSettle();
+    final day = container.read(browseDateProvider)!;
+    expect(day.day, isTrue);
+    expect(day.date, week.date.add(const Duration(days: 1)));
   });
 
   testWidgets('day mode keeps the drawer button of the week view', (

@@ -163,6 +163,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('of v0.4.9-beta'), findsOneWidget);
 
+      // The GitHub button opens the releases page and keeps the dialog.
+      await tester.tap(find.byKey(const ValueKey('whats-new-github')));
+      await tester.pumpAndSettle();
+      expect(opened.last.toString(), releasesUrl);
+      expect(dialog, findsOneWidget);
+
       await tester.tap(find.byKey(const ValueKey('whats-new-close')));
       await tester.pumpAndSettle();
       expect(dialog, findsNothing);
@@ -299,6 +305,11 @@ void main() {
       expect(find.textContaining('of v0.4.8-alpha.2'), findsOneWidget);
       // The automatic check never runs in alpha builds.
       expect(store.values.containsKey(lastVersionOpenedKey), isFalse);
+
+      // The app bar links to all releases on GitHub.
+      await tester.tap(find.byKey(const ValueKey('whats-new-github')));
+      await tester.pumpAndSettle();
+      expect(opened.last.toString(), releasesUrl);
     });
 
     testWidgets('beta channel: no alpha notes', (tester) async {

@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:better_betteruntis/core/accessibility.dart';
 import 'package:better_betteruntis/core/info.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
+import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
@@ -242,10 +243,18 @@ void main() {
               FakeTimetableRepository(),
             ),
             infoCenterRepositoryProvider.overrideWithValue(
-              FakeInfoCenterRepository(),
+              FakeInfoCenterRepository(
+                absences: [..._weekAbsences(), ...demoAbsences(_today())],
+              ),
             ),
+            // A pupil's account, so "My timetable" shows the own absences.
             activeAccountProvider.overrideWith(
-              (ref) => Stream.value(demoAccount()),
+              (ref) => Stream.value(
+                demoAccount().copyWith(
+                  elementType: ElementType.student,
+                  elementId: 1001,
+                ),
+              ),
             ),
             nameResolverProvider.overrideWith(
               (ref) => Stream<NameResolver>.value(demoNames()),
@@ -414,3 +423,35 @@ void main() {
 }
 
 AccessibilitySettings _noA11y(Brightness _) => const AccessibilitySettings();
+
+DateTime _today() {
+  final n = DateTime.now();
+  return DateTime(n.year, n.month, n.day);
+}
+
+/// Two absences in the shown week: an unexcused late arrival on Monday and
+/// an excused doctor's appointment on Tuesday (the day view's day).
+List<AbsenceItem> _weekAbsences() {
+  final t = _today();
+  final mon = demoShownMonday(t);
+  DateTime at(int day, int h, int m) =>
+      DateTime(mon.year, mon.month, mon.day + day, h, m);
+  return [
+    AbsenceItem(
+      id: 101,
+      start: at(0, 7, 45),
+      end: at(0, 9, 20),
+      excused: false,
+      reason: 'Verspätung',
+      text: 'Bus ausgefallen',
+    ),
+    AbsenceItem(
+      id: 102,
+      start: at(1, 11, 30),
+      end: at(1, 13, 5),
+      excused: true,
+      reason: 'Arzttermin',
+      excuseStatus: 'entschuldigt',
+    ),
+  ];
+}

@@ -6,10 +6,18 @@ import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/shell/element_picker_screen.dart';
 import 'package:better_betteruntis/ui/shell/teacher_timetable_notice.dart';
+import 'package:better_betteruntis/ui/timetable/timetable_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+class BrowseDateStub extends BrowseDate {
+  BrowseDateStub(this.initial);
+  final ({DateTime date, bool day}) initial;
+  @override
+  ({DateTime date, bool day})? build() => initial;
+}
 
 void main() {
   late MemorySettingsStore store;
@@ -23,7 +31,10 @@ void main() {
 
   Finder key(String k) => find.byKey(ValueKey(k));
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    ({DateTime date, bool day})? shown,
+  }) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -40,6 +51,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          if (shown != null)
+            browseDateProvider.overrideWith(() => BrowseDateStub(shown)),
           settingsStoreProvider.overrideWithValue(store),
           accountRepositoryProvider.overrideWithValue(
             InMemoryAccountRepository(initial: [demoAccount()]),
@@ -128,5 +141,36 @@ void main() {
     expect(find.text('Favourites'), findsNothing);
     expect(key('browse-teacher-1'), findsOneWidget);
     expect(key('browse-teacher-2'), findsNothing);
+  });
+
+  testWidgets('browse opens on the date the timetable showed (day view too)', (
+    tester,
+  ) async {
+    await pump(tester, shown: (date: DateTime(2026, 12, 14), day: true));
+    await tap(tester, find.widgetWithText(Tab, 'Teachers'));
+    await tap(tester, key('browse-teacher-1'));
+    expect(
+      find.text('timetable /timetable/TEACHER/1?date=2026-12-14&view=day'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('browse shows a week without view=day', (tester) async {
+    await pump(tester, shown: (date: DateTime(2026, 12, 14), day: false));
+    await tap(tester, find.widgetWithText(Tab, 'Teachers'));
+    await tap(tester, key('browse-teacher-1'));
+    expect(
+      find.text('timetable /timetable/TEACHER/1?date=2026-12-14'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('browse without a remembered date opens the bare path', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tap(tester, find.widgetWithText(Tab, 'Teachers'));
+    await tap(tester, key('browse-teacher-1'));
+    expect(find.text('timetable /timetable/TEACHER/1'), findsOneWidget);
   });
 }
