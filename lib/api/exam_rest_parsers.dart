@@ -3,6 +3,7 @@
 /// real teacher account; docs/API.md "Exams (teachers)").
 library;
 
+import '../core/exam_grades.dart';
 import '../core/teacher_tools.dart';
 import 'parsers.dart' show parseRestErrorMessage;
 import 'teacher_tools_parsers.dart' show formatRestDateTime;
@@ -206,6 +207,9 @@ List<TeacherExam> parseTeacherExams(Object? raw) {
         end: _dateTime(m['examEnd']),
         canEdit: m['canEdit'] == true,
         canDelete: m['canDelete'] == true,
+        canReadGrades: m['canReadGrades'] == true,
+        canWriteGrades: m['canWriteGrades'] == true,
+        gradingScaleId: _int(_map(m['gradingScale'])['id']),
       ),
     );
   }
@@ -215,4 +219,172 @@ List<TeacherExam> parseTeacherExams(Object? raw) {
     return x.compareTo(y);
   });
   return out;
+}
+
+/// `GET view/v1/exams/{id}/form`: the wizard's keys plus `users` and
+/// `gradingScales`.
+ExamEditForm parseExamEditForm(Object? raw) {
+  final j = _map(raw);
+  return ExamEditForm(
+    wizard: parseExamWizard(raw),
+    users: _refs(j['users']),
+    gradingScales: _refs(j['gradingScales']),
+  );
+}
+
+/// Body of `PUT view/v1/exams`: the form's exam, verbatim, with the
+/// overrides of the website's form for what the editor changes (name, text,
+/// time, type, rooms). `examId` stays the real id; `exported`, `examReturned`,
+/// `examReturnedUser`, `gradingScale`, the pupils and every other field stay
+/// as received. The invigilator segments are only rebuilt when the time
+/// changed.
+Map<String, Object?> examUpdateBody(ExamEditForm form, ExamEdit e) {
+  final w = form.wizard;
+  final start = formatRestDateTime(e.start);
+  final end = formatRestDateTime(e.end);
+  final type = w.examTypes.where((t) => t.id == e.examTypeId).firstOrNull;
+  final name = e.name.trim().isNotEmpty
+      ? e.name.trim()
+      : _str(w.exam['examName']);
+  final roomIds = e.roomIds;
+  final timeChanged =
+      _str(w.exam['examStart']) != start || _str(w.exam['examEnd']) != end;
+  return {
+    ...w.exam,
+    'examName': name,
+    'examText': e.text.trim(),
+    'examStart': start,
+    'examEnd': end,
+    'examType': ?type?.raw,
+    if (roomIds != null) 'rooms': _chosen(roomIds, w.rooms, w.exam['rooms']),
+    if (timeChanged) 'invigilators': _invigilators(w.exam, start, end),
+  };
+}
+
+Map<String, Object?> _gradeRef(ExamGradeOption o) => {
+  'id': o.id,
+  'displayName': o.displayName,
+  'shortName': _str(o.raw['shortName']).isNotEmpty
+      ? o.raw['shortName']
+      : o.displayName,
+  'longName': _str(o.raw['longName']).isNotEmpty
+      ? o.raw['longName']
+      : o.displayName,
+};
+
+String _refName(Map<String, Object?> m) => _str(m['displayName']).isNotEmpty
+    ? _str(m['displayName'])
+    : (_str(m['longName']).isNotEmpty
+          ? _str(m['longName'])
+          : _str(m['shortName']));
+
+/// `GET view/v1/exam-grades?exam=`: `{studentGrades: [{student, grade?, note}],
+/// examStatistics: {grades: [{id, displayName, weight}], …}}`. A pupil without
+/// a name there is named from [examStudents] (the exam's own `students`), and
+/// pupils of [examStudents] the answer lacks are added without a grade, so
+/// every pupil of the exam is listed.
+ExamGrades parseExamGrades(Object? raw, {Object? examStudents}) {
+  final j = _map(raw);
+  final stats = _map(j['examStatistics']);
+  final options = <ExamGradeOption>[];
+  final gradeList = stats['grades'];
+  for (final g in gradeList is List ? gradeList : const []) {
+    final m = _map(g);
+    final id = _int(m['id']);
+    if (id == null || id < 1) continue;
+    final w = m['weight'];
+    options.add(
+      ExamGradeOption(
+        id: id,
+        displayName: _str(m['displayName']).isNotEmpty
+            ? _str(m['displayName'])
+            : _str(m['shortName']),
+        weight: w is num ? w.toDouble() : double.tryParse(_str(w)),
+        raw: m,
+      ),
+    );
+  }
+  final names = <int, Map<String, Object?>>{};
+  for (final s in examStudents is List ? examStudents : const []) {
+    final m = _map(s);
+    final id = _int(m['id']);
+    if (id != null) names[id] = m;
+  }
+  final known = {for (final o in options) o.id};
+  final entries = <ExamGradeEntry>[];
+  final seen = <int>{};
+  final rows = j['studentGrades'];
+  for (final e in rows is List ? rows : const []) {
+    final m = _map(e);
+    final student = _map(m['student']);
+    final id = _int(student['id']);
+    if (id == null || !seen.add(id)) continue;
+    final grade = _int(_map(m['grade'])['id']);
+    final name = _refName(student).isNotEmpty
+        ? _refName(student)
+        : _refName(names[id] ?? const {});
+    entries.add(
+      ExamGradeEntry(
+        studentId: id,
+        name: name,
+        gradeId: grade != null && known.contains(grade) ? grade : null,
+        note: _str(m['note']),
+        student: student,
+      ),
+    );
+  }
+  for (final e in names.entries) {
+    if (!seen.add(e.key)) continue;
+    entries.add(
+      ExamGradeEntry(
+        studentId: e.key,
+        name: _refName(e.value),
+        student: _simpleRef(e.value, e.key),
+      ),
+    );
+  }
+  return ExamGrades(entries: entries, options: options, statistics: stats);
+}
+
+/// Body of `PATCH view/v1/exam-grades?exam=`: every pupil of [entries] with
+/// grade ("no grade": the placeholder with id -1) and note, and the GET's
+/// `examStatistics` with `averageGrade` (sum of count x weight / pupils with a
+/// grade, 2 decimals), `numParticipantsWithGrade` and `countPerGrade`
+/// recomputed. With no grade at all `averageGrade` is left out.
+Map<String, Object?> examGradesBody(
+  ExamGrades base,
+  List<ExamGradeEntry> entries,
+) {
+  final byId = {for (final o in base.options) o.id: o};
+  final counts = <int, int>{};
+  final rows = <Object?>[];
+  for (final e in entries) {
+    final grade = byId[e.gradeId];
+    if (grade != null) counts[grade.id] = (counts[grade.id] ?? 0) + 1;
+    rows.add({
+      'student': e.student.isNotEmpty
+          ? e.student
+          : {'id': e.studentId, 'displayName': e.name},
+      'grade': grade == null ? _none() : _gradeRef(grade),
+      'note': e.note,
+    });
+  }
+  final graded = counts.values.fold(0, (a, b) => a + b);
+  var sum = 0.0;
+  final perGrade = <Object?>[];
+  for (final o in base.options) {
+    final c = counts[o.id];
+    if (c == null) continue;
+    sum += c * (o.weight ?? 0);
+    perGrade.add({'count': c, 'grade': _gradeRef(o)});
+  }
+  final stats = {...base.statistics};
+  if (graded > 0) {
+    stats['averageGrade'] = (sum / graded * 100).round() / 100;
+  } else {
+    stats.remove('averageGrade');
+  }
+  stats['numParticipantsWithGrade'] = graded;
+  stats['countPerGrade'] = perGrade;
+  return {'studentGrades': rows, 'examStatistics': stats};
 }

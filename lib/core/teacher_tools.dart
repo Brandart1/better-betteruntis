@@ -10,6 +10,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'exam_grades.dart';
 import 'interfaces.dart';
 import 'models.dart';
 
@@ -177,6 +178,9 @@ class TeacherExam {
     this.end,
     this.canEdit = false,
     this.canDelete = false,
+    this.canReadGrades = false,
+    this.canWriteGrades = false,
+    this.gradingScaleId,
   });
 
   final int examId;
@@ -188,6 +192,13 @@ class TeacherExam {
   final DateTime? end;
   final bool canEdit;
   final bool canDelete;
+  final bool canReadGrades;
+  final bool canWriteGrades;
+
+  /// `gradingScale.id`; null or below 1: the exam has no grading scale.
+  final int? gradingScaleId;
+
+  bool get hasGradingScale => (gradingScaleId ?? 0) >= 1;
 }
 
 /// An exam as entered in the exam editor.
@@ -361,6 +372,45 @@ abstract interface class TeacherToolsApi {
     required UntisCredentials auth,
     required int examId,
   });
+
+  /// `GET view/v1/exams/{examId}/form` (from the website's code, not yet
+  /// confirmed with a real account). Throws [UntisException].
+  Future<ExamEditForm> examForm({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  });
+
+  /// `PUT view/v1/exams`: [form]'s exam with [edit]'s changes. Throws
+  /// [UntisException] with the server's messages when it refuses.
+  Future<void> updateExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required ExamEditForm form,
+    required ExamEdit edit,
+  });
+
+  /// `GET view/v1/exam-grades?exam=` (and the exam's pupils where the answer
+  /// has no names). Throws [UntisException].
+  Future<ExamGrades> examGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  });
+
+  /// `PATCH view/v1/exam-grades?exam=`: every pupil of [entries] with grade
+  /// and note, and [grades]' statistics recomputed. Throws [UntisException].
+  Future<void> saveExamGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+    required ExamGrades grades,
+    required List<ExamGradeEntry> entries,
+  });
 }
 
 /// The REST room change of the official app, kept apart from
@@ -493,6 +543,26 @@ abstract interface class TeacherToolsRepository {
   /// Deletes the exam [examId] (held on [day]: that timetable week is
   /// refreshed). Throws [UntisException].
   Future<void> deleteExam(Account account, int examId, {DateTime? day});
+
+  /// The form of the existing exam [examId] (to edit it). Throws
+  /// [UntisException].
+  Future<ExamEditForm> examForm(Account account, int examId);
+
+  /// Saves [edit] on the exam of [form] and refreshes the teacher's own
+  /// timetable weeks of the old and the new date. Throws [UntisException].
+  Future<void> updateExam(Account account, ExamEditForm form, ExamEdit edit);
+
+  /// The pupils of the exam [examId] with grades and notes. Throws
+  /// [UntisException].
+  Future<ExamGrades> examGrades(Account account, int examId);
+
+  /// Saves the grades [entries]. Throws [UntisException].
+  Future<void> saveExamGrades(
+    Account account,
+    int examId,
+    ExamGrades grades,
+    List<ExamGradeEntry> entries,
+  );
 
   /// Subjects the teacher teaches and the classes per subject, from their
   /// own timetable (last 2 to next 3 weeks; cached weeks first). Kept for

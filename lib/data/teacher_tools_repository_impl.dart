@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../core/class_register.dart';
+import '../core/exam_grades.dart';
 import '../core/interfaces.dart';
 import '../core/models.dart';
 import '../core/teacher_tools.dart';
@@ -469,6 +470,88 @@ class TeacherToolsRepositoryImpl implements TeacherToolsRepository {
         examId: examId,
       );
       if (day != null) await _refresh(account, [day]);
+    });
+  }
+
+  @override
+  Future<ExamEditForm> examForm(Account account, int examId) {
+    _check(account);
+    return _wrap(() async {
+      final auth = await accounts.credentials(account.id);
+      return _api.examForm(
+        host: account.host,
+        school: account.school.loginName,
+        auth: auth,
+        examId: examId,
+      );
+    });
+  }
+
+  @override
+  Future<void> updateExam(Account account, ExamEditForm form, ExamEdit edit) {
+    _check(account);
+    return _wrap(() async {
+      if (form.examId == null) {
+        throw const UntisException(-1, 'The exam has no id.');
+      }
+      if (edit.name.trim().isEmpty &&
+          (form.exam['examName'] as String? ?? '').trim().isEmpty) {
+        throw const UntisException(-1, 'Enter a name.');
+      }
+      if (!edit.end.isAfter(edit.start)) {
+        throw const UntisException(-1, 'The end must be after the start.');
+      }
+      final auth = await accounts.credentials(account.id);
+      await _api.updateExam(
+        host: account.host,
+        school: account.school.loginName,
+        auth: auth,
+        form: form,
+        edit: edit,
+      );
+      final old = DateTime.tryParse('${form.exam['examStart']}');
+      await _refresh(account, [edit.start, ?old]);
+    });
+  }
+
+  @override
+  Future<ExamGrades> examGrades(Account account, int examId) {
+    _check(account);
+    return _wrap(() async {
+      final auth = await accounts.credentials(account.id);
+      return _api.examGrades(
+        host: account.host,
+        school: account.school.loginName,
+        auth: auth,
+        examId: examId,
+      );
+    });
+  }
+
+  @override
+  Future<void> saveExamGrades(
+    Account account,
+    int examId,
+    ExamGrades grades,
+    List<ExamGradeEntry> entries,
+  ) {
+    _check(account);
+    return _wrap(() async {
+      if (!grades.hasScale) {
+        throw const UntisException(
+          -1,
+          'This exam has no grading scale. Set one on the WebUntis website.',
+        );
+      }
+      final auth = await accounts.credentials(account.id);
+      await _api.saveExamGrades(
+        host: account.host,
+        school: account.school.loginName,
+        auth: auth,
+        examId: examId,
+        grades: grades,
+        entries: entries,
+      );
     });
   }
 

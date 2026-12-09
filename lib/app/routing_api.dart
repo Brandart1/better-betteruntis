@@ -4,6 +4,7 @@ import '../core/absence_details.dart';
 import '../core/absence_summary.dart';
 import '../core/class_lead.dart';
 import '../core/class_register.dart';
+import '../core/exam_grades.dart';
 import '../core/excuses.dart';
 import '../core/info.dart';
 import '../core/interfaces.dart';
@@ -611,6 +612,54 @@ class RoutingUntisApi
   }) =>
       _tools(host)
           .deleteExam(host: host, school: school, auth: auth, examId: examId);
+
+  @override
+  Future<ExamEditForm> examForm({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) =>
+      _tools(host)
+          .examForm(host: host, school: school, auth: auth, examId: examId);
+
+  @override
+  Future<void> updateExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required ExamEditForm form,
+    required ExamEdit edit,
+  }) => _tools(
+    host,
+  ).updateExam(host: host, school: school, auth: auth, form: form, edit: edit);
+
+  @override
+  Future<ExamGrades> examGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) =>
+      _tools(host)
+          .examGrades(host: host, school: school, auth: auth, examId: examId);
+
+  @override
+  Future<void> saveExamGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+    required ExamGrades grades,
+    required List<ExamGradeEntry> entries,
+  }) => _tools(host).saveExamGrades(
+    host: host,
+    school: school,
+    auth: auth,
+    examId: examId,
+    grades: grades,
+    entries: entries,
+  );
 
   @override
   Future<List<ClassAbsenceRecord>> classAbsences({

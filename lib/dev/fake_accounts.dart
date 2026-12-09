@@ -13,6 +13,7 @@ import '../core/absence_details.dart';
 import '../core/absence_summary.dart';
 import '../core/class_lead.dart';
 import '../core/class_register.dart';
+import '../core/exam_grades.dart';
 import '../core/excuses.dart';
 import '../core/info.dart';
 import '../core/interfaces.dart';
@@ -2217,6 +2218,9 @@ class FakeUntisApi
           end: e.end,
           canEdit: true,
           canDelete: true,
+          canReadGrades: true,
+          canWriteGrades: true,
+          gradingScaleId: 1,
         ),
     ];
   }
@@ -2234,6 +2238,201 @@ class FakeUntisApi
     await _delay();
     deleteExamCalls.add(examId);
     createdExams.removeWhere((e) => e.id == examId);
+  }
+
+  /// Pupils of every demo exam (the grades screen).
+  static const demoExamPupils = [
+    'Anna Müller',
+    'Jonas Schmidt',
+    'Lena Huber',
+    'Paul Bauer',
+  ];
+
+  /// The Austrian grades 1–5 of the demo grading scale.
+  static const demoGrades = [
+    ExamGradeOption(
+      id: 1,
+      displayName: 'Sehr gut',
+      weight: 1,
+      raw: {'id': 1, 'displayName': 'Sehr gut', 'weight': 1},
+    ),
+    ExamGradeOption(
+      id: 2,
+      displayName: 'Gut',
+      weight: 2,
+      raw: {'id': 2, 'displayName': 'Gut', 'weight': 2},
+    ),
+    ExamGradeOption(
+      id: 3,
+      displayName: 'Befriedigend',
+      weight: 3,
+      raw: {'id': 3, 'displayName': 'Befriedigend', 'weight': 3},
+    ),
+    ExamGradeOption(
+      id: 4,
+      displayName: 'Genügend',
+      weight: 4,
+      raw: {'id': 4, 'displayName': 'Genügend', 'weight': 4},
+    ),
+    ExamGradeOption(
+      id: 5,
+      displayName: 'Nicht genügend',
+      weight: 5,
+      raw: {'id': 5, 'displayName': 'Nicht genügend', 'weight': 5},
+    ),
+  ];
+
+  /// Every examForm call's exam id.
+  final examFormCalls = <int>[];
+
+  /// Every updateExam call.
+  final updateExamCalls = <ExamEdit>[];
+
+  /// Every examGrades call's exam id.
+  final examGradesCalls = <int>[];
+
+  /// Every saveExamGrades call (the pupils as sent).
+  final saveExamGradesCalls = <({int examId, List<ExamGradeEntry> entries})>[];
+
+  /// Grades entered in the demo: exam id → pupil id → grade id and note.
+  final examGradeStore = <int, Map<int, ({int? gradeId, String note})>>{};
+
+  static String _restTime(DateTime d) => d.toIso8601String().substring(0, 19);
+
+  @override
+  Future<ExamEditForm> examForm({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) async {
+    await _delay();
+    examFormCalls.add(examId);
+    final e = createdExams.where((x) => x.id == examId).firstOrNull;
+    if (e == null) throw const UntisException(-1, 'Exam not found (HTTP 404).');
+    final type = demoExamTypes
+        .where((t) => t.displayName == e.examType)
+        .firstOrNull;
+    return ExamEditForm(
+      wizard: ExamWizard(
+        exam: {
+          'examId': examId,
+          'examName': e.name,
+          'examText': e.text,
+          'examStart': _restTime(e.start),
+          'examEnd': _restTime(e.end),
+          'examType': type?.raw ?? {'id': -1, 'displayName': e.examType},
+          'rooms': [
+            for (final r in e.roomIds)
+              {'id': r, 'displayName': 'R$r', 'shortName': 'R$r'},
+          ],
+          'students': [
+            for (var i = 0; i < demoExamPupils.length; i++)
+              {
+                'id': 500 + i,
+                'displayName': demoExamPupils[i],
+                'shortName': demoExamPupils[i],
+                'longName': demoExamPupils[i],
+              },
+          ],
+          'gradingScale': {'id': 1, 'displayName': 'Noten 1–5'},
+          'exported': false,
+        },
+        examTypes: demoExamTypes,
+        rooms: const [
+          ExamRef(id: 31, displayName: 'Raum 101'),
+          ExamRef(id: 34, displayName: 'Informatikraum'),
+        ],
+        selectRoom: true,
+      ),
+      gradingScales: const [ExamRef(id: 1, displayName: 'Noten 1–5')],
+    );
+  }
+
+  @override
+  Future<void> updateExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required ExamEditForm form,
+    required ExamEdit edit,
+  }) async {
+    await _delay();
+    updateExamCalls.add(edit);
+    if (!edit.end.isAfter(edit.start)) {
+      throw const UntisException(-1, 'The end must be after the start.');
+    }
+    final i = createdExams.indexWhere((x) => x.id == form.examId);
+    if (i < 0) throw const UntisException(-1, 'Exam not found (HTTP 404).');
+    final old = createdExams[i];
+    final type = form.wizard.examTypes
+        .where((t) => t.id == edit.examTypeId)
+        .firstOrNull;
+    createdExams[i] = ExamItem(
+      id: old.id,
+      start: edit.start,
+      end: edit.end,
+      examType: type?.displayName ?? old.examType,
+      name: edit.name.trim().isEmpty ? old.name : edit.name.trim(),
+      text: edit.text.trim(),
+      subjectId: old.subjectId,
+      klassenIds: old.klassenIds,
+      roomIds: edit.roomIds ?? old.roomIds,
+      teacherIds: old.teacherIds,
+    );
+  }
+
+  @override
+  Future<ExamGrades> examGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) async {
+    await _delay();
+    examGradesCalls.add(examId);
+    if (!createdExams.any((x) => x.id == examId)) {
+      throw const UntisException(-1, 'Exam not found (HTTP 404).');
+    }
+    final saved = examGradeStore[examId] ?? const {};
+    return ExamGrades(
+      options: demoGrades,
+      statistics: {
+        'grades': [for (final g in demoGrades) g.raw],
+        'numParticipants': demoExamPupils.length,
+      },
+      entries: [
+        for (var i = 0; i < demoExamPupils.length; i++)
+          ExamGradeEntry(
+            studentId: 500 + i,
+            name: demoExamPupils[i],
+            gradeId: saved[500 + i]?.gradeId,
+            note: saved[500 + i]?.note ?? '',
+            student: {
+              'id': 500 + i,
+              'displayName': demoExamPupils[i],
+              'shortName': demoExamPupils[i],
+              'longName': demoExamPupils[i],
+            },
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> saveExamGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+    required ExamGrades grades,
+    required List<ExamGradeEntry> entries,
+  }) async {
+    await _delay();
+    saveExamGradesCalls.add((examId: examId, entries: entries));
+    examGradeStore[examId] = {
+      for (final e in entries) e.studentId: (gradeId: e.gradeId, note: e.note),
+    };
   }
 
   @override

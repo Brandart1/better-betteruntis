@@ -8,7 +8,9 @@ import '../../core/teacher_tools.dart';
 import '../infocenter/exams_tab.dart';
 import '../infocenter/info_providers.dart';
 import '../timetable/timetable_utils.dart';
+import 'exam_edit_screen.dart';
 import 'exam_editor_screen.dart';
+import 'exam_grades_screen.dart';
 import 'room_booking_screen.dart' show teacherToolErrorText;
 
 /// "Exams" in the drawer for teachers with the class register: their
@@ -93,6 +95,18 @@ class _TeacherExamsScreenState extends ConsumerState<TeacherExamsScreen> {
     if (mounted) await _reload(account);
   }
 
+  Future<void> _edit(Account account, TeacherExam e) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await openExamEdit(
+      context,
+      account: account,
+      examId: e.examId,
+    );
+    if (!saved || !mounted) return;
+    messenger.showSnackBar(const SnackBar(content: Text('Exam saved.')));
+    await _reload(account);
+  }
+
   static String _title(TeacherExam e) => e.name.isNotEmpty
       ? e.name
       : (e.typeName.isNotEmpty ? e.typeName : 'Exam');
@@ -123,14 +137,39 @@ class _TeacherExamsScreenState extends ConsumerState<TeacherExamsScreen> {
                 if (e.classNames.isNotEmpty) e.classNames.join(', '),
               ].where((x) => x.isNotEmpty).join(' · '),
             ),
-            trailing: e.canDelete
-                ? IconButton(
-                    key: ValueKey('exam-delete-${e.examId}'),
-                    tooltip: 'Delete exam',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _delete(account, e),
-                  )
-                : null,
+            trailing: !(e.canEdit || e.canReadGrades || e.canDelete)
+                ? null
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (e.canReadGrades)
+                        IconButton(
+                          key: ValueKey('exam-grades-${e.examId}'),
+                          tooltip: 'Grades',
+                          icon: const Icon(Icons.grade_outlined),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  ExamGradesScreen(account: account, exam: e),
+                            ),
+                          ),
+                        ),
+                      if (e.canEdit)
+                        IconButton(
+                          key: ValueKey('exam-edit-${e.examId}'),
+                          tooltip: 'Edit exam',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => _edit(account, e),
+                        ),
+                      if (e.canDelete)
+                        IconButton(
+                          key: ValueKey('exam-delete-${e.examId}'),
+                          tooltip: 'Delete exam',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _delete(account, e),
+                        ),
+                    ],
+                  ),
           ),
       ],
     );

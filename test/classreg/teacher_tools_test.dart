@@ -18,6 +18,7 @@ import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/classreg/exam_editor_screen.dart';
+import 'package:better_betteruntis/ui/classreg/exam_grades_screen.dart';
 import 'package:better_betteruntis/ui/classreg/room_booking_screen.dart';
 import 'package:better_betteruntis/ui/classreg/teacher_exams_screen.dart';
 import 'package:better_betteruntis/ui/timetable/lesson_details_sheet.dart';
@@ -192,6 +193,31 @@ class FailingExamApi extends FakeUntisApi {
     -1,
     "This school's WebUntis doesn't offer this function (HTTP 404).",
   );
+}
+
+/// The exam list says the exams have no grading scale.
+class NoScaleExamApi extends FakeUntisApi {
+  NoScaleExamApi() : super(latency: Duration.zero);
+
+  @override
+  Future<List<TeacherExam>> teacherExams({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+    int? teacherId,
+  }) async => [
+    for (final e in createdExams)
+      TeacherExam(
+        examId: e.id,
+        name: e.name,
+        start: e.start,
+        end: e.end,
+        canReadGrades: true,
+        canWriteGrades: true,
+      ),
+  ];
 }
 
 /// A tall test view, so the whole (lazy) form is built.
@@ -1440,6 +1466,115 @@ void main() {
       expect(fake.deleteExamCalls, [8001]);
       expect(find.text('Exam deleted.'), findsOneWidget);
       expect(find.byKey(const ValueKey('exam-delete-8001')), findsNothing);
+    });
+
+    FakeUntisApi withExam({FakeUntisApi? base}) {
+      final fake = base ?? FakeUntisApi(latency: Duration.zero);
+      final day = DateTime.now().add(const Duration(days: 7));
+      fake.createdExams.add(
+        ExamItem(
+          id: 8001,
+          start: DateTime(day.year, day.month, day.day, 8),
+          end: DateTime(day.year, day.month, day.day, 9),
+          examType: 'Test',
+          name: 'Fractions',
+          text: 'Chapter 1',
+        ),
+      );
+      return fake;
+    }
+
+    testWidgets('teachers: edit an exam, prefilled, saved', (t) async {
+      final fake = withExam();
+      await pump(t, teacherAccount(), fake: fake);
+      await t.tap(find.byKey(const ValueKey('exam-edit-8001')));
+      await t.pumpAndSettle();
+      expect(fake.examFormCalls, [8001]);
+      expect(find.text('Edit exam'), findsOneWidget);
+      expect(
+        t
+            .widget<TextField>(find.byKey(const ValueKey('exam-name')))
+            .controller!
+            .text,
+        'Fractions',
+      );
+      expect(
+        t
+            .widget<TextField>(find.byKey(const ValueKey('exam-text')))
+            .controller!
+            .text,
+        'Chapter 1',
+      );
+      // The type of the exam is not preselected by name; pick another one.
+      await t.enterText(find.byKey(const ValueKey('exam-name')), 'Fractions 2');
+      await t.tap(find.byKey(const ValueKey('exam-type-3')));
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('exam-send')));
+      await t.pumpAndSettle();
+      final e = fake.updateExamCalls.single;
+      expect(e.name, 'Fractions 2');
+      expect(e.examTypeId, 3);
+      expect(e.start.hour, 8);
+      expect(e.end.hour, 9);
+      expect(e.roomIds, isNull);
+      expect(find.text('Exam saved.'), findsOneWidget);
+      expect(find.text('Fractions 2'), findsOneWidget);
+      expect(fake.createdExams.single.examType, 'Mündliche Prüfung');
+    });
+
+    testWidgets('teachers: grades, unsaved changes asked, saved', (t) async {
+      final fake = withExam();
+      await pump(t, teacherAccount(), fake: fake);
+      await t.tap(find.byKey(const ValueKey('exam-grades-8001')));
+      await t.pumpAndSettle();
+      expect(fake.examGradesCalls, [8001]);
+      expect(find.text('Anna Müller'), findsOneWidget);
+      expect(find.text('Paul Bauer'), findsOneWidget);
+      final save = find.byKey(const ValueKey('grades-save'));
+      expect(t.widget<FilledButton>(save).onPressed, isNull);
+
+      await t.tap(find.byKey(const ValueKey('grade-500')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Gut').last);
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const ValueKey('note-501')), 'late');
+      await t.pump();
+      expect(find.text('Average: 2.0'), findsOneWidget);
+
+      // Leaving asks first; "Keep editing" stays.
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('grades-keep')));
+      await t.pumpAndSettle();
+      expect(find.byType(ExamGradesScreen), findsOneWidget);
+
+      await t.tap(save);
+      await t.pumpAndSettle();
+      final call = fake.saveExamGradesCalls.single;
+      expect(call.examId, 8001);
+      expect(call.entries, hasLength(4));
+      expect(call.entries.first.gradeId, 2);
+      expect(call.entries[1].note, 'late');
+      expect(call.entries.last.gradeId, isNull);
+      expect(find.text('Grades saved.'), findsOneWidget);
+      expect(t.widget<FilledButton>(save).onPressed, isNull);
+
+      // Saved: leaving doesn't ask.
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
+      expect(find.byType(ExamGradesScreen), findsNothing);
+      expect(find.text('Fractions'), findsOneWidget);
+    });
+
+    testWidgets('teachers: grades need a grading scale on the exam', (t) async {
+      final fake = withExam(base: NoScaleExamApi());
+      await pump(t, teacherAccount(), fake: fake);
+      await t.tap(find.byKey(const ValueKey('exam-grades-8001')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('grades-no-scale')), findsOneWidget);
+      expect(find.textContaining('WebUntis website'), findsOneWidget);
+      expect(fake.examGradesCalls, isEmpty);
     });
 
     testWidgets('others: a hint, no button', (t) async {

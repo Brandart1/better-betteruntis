@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:better_betteruntis/api/exam_rest_parsers.dart';
 import 'package:better_betteruntis/api/untis_api_impl.dart';
+import 'package:better_betteruntis/core/exam_grades.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/teacher_tools.dart';
 import 'package:dio/dio.dart';
@@ -68,6 +69,43 @@ Map<String, Object?> wizardJson() => {
   'selectExaminationTeacher': false,
   'hasGrades': false,
   'destroysIndividualAssignments': false,
+};
+
+Map<String, Object?> formJson() {
+  final w = wizardJson();
+  return {
+    ...w,
+    'exam': {
+      ...(w['exam']! as Map<String, Object?>),
+      'examId': 77,
+      'examType': {'id': 3, 'displayName': 'Test', 'gradingScaleId': 1},
+      'exported': true,
+      'isUntisExam': false,
+      'examReturned': '2026-12-20T10:00:00',
+      'examReturnedUser': ref(5, 'Teach'),
+      'gradingScale': ref(1, 'Noten'),
+    },
+    'users': [ref(5, 'Teach'), ref(6, 'Other')],
+    'gradingScales': [ref(1, 'Noten'), ref(2, 'Punkte')],
+  };
+}
+
+Map<String, Object?> gradesJson() => {
+  'studentGrades': [
+    {'student': ref(345, 'Doe J'), 'grade': ref(2, '2'), 'note': 'good'},
+    {
+      'student': {'id': 346},
+    },
+  ],
+  'examStatistics': {
+    'grades': [
+      {'id': 1, 'displayName': '1', 'weight': 1},
+      {'id': 2, 'displayName': '2', 'weight': 2},
+      {'id': 3, 'displayName': '3', 'weight': 3},
+    ],
+    'numParticipants': 2,
+    'someStat': 'kept',
+  },
 };
 
 NewExam draft({
@@ -194,6 +232,181 @@ void main() {
       );
       expect((b['examType'] as Map)['id'], -1);
       expect((b['examType'] as Map)['displayName'], 'Test');
+    });
+  });
+
+  group('edit body', () {
+    final form = parseExamEditForm(formJson());
+
+    ExamEdit edit({
+      int? typeId,
+      String name = ' Fractions 2 ',
+      DateTime? end,
+      List<int>? roomIds,
+    }) => ExamEdit(
+      examTypeId: typeId,
+      name: name,
+      text: ' New text ',
+      start: DateTime(2026, 12, 14, 8),
+      end: end ?? DateTime(2026, 12, 14, 8, 50),
+      roomIds: roomIds,
+    );
+
+    test('the form: users, scales, exam id, raw exam', () {
+      expect(form.examId, 77);
+      expect([for (final u in form.users) u.id], [5, 6]);
+      expect([for (final s in form.gradingScales) s.id], [1, 2]);
+      expect(form.wizard.examTypes, hasLength(2));
+      expect(parseExamEditForm(null).examId, isNull);
+    });
+
+    test('real id and untouched fields stay as received', () {
+      final b = examUpdateBody(form, edit());
+      expect(b['examId'], 77);
+      expect(b['examName'], 'Fractions 2');
+      expect(b['examText'], 'New text');
+      expect(b['examStart'], '2026-12-14T08:00:00');
+      expect(b['examEnd'], '2026-12-14T08:50:00');
+      expect(b['exported'], true);
+      expect(b['examReturned'], '2026-12-20T10:00:00');
+      expect(b['examReturnedUser'], ref(5, 'Teach'));
+      expect(b['gradingScale'], ref(1, 'Noten'));
+      expect(b['someFutureField'], {'keep': 'me'});
+      expect(b['students'], form.exam['students']);
+      // No type chosen / no rooms chosen / same time: as received.
+      expect(b['examType'], form.exam['examType']);
+      expect(b['rooms'], form.exam['rooms']);
+      expect(b['invigilators'], form.exam['invigilators']);
+      expect(b['isUntisExam'], form.exam['isUntisExam']);
+      expect(jsonEncode(b), isNot(contains('null')));
+    });
+
+    test('type, rooms and a changed time', () {
+      final b = examUpdateBody(
+        form,
+        edit(
+          typeId: 4,
+          roomIds: const [34],
+          end: DateTime(2026, 12, 14, 9, 40),
+        ),
+      );
+      expect((b['examType'] as Map)['gradingScaleId'], 2);
+      expect(b['rooms'], [ref(34, 'R2')]);
+      expect(b['invigilators'], [
+        {
+          'start': '2026-12-14T08:00:00',
+          'end': '2026-12-14T09:40:00',
+          'teachers': [ref(11, 'ABC')],
+        },
+      ]);
+      // The form's exam itself is not changed.
+      expect(form.exam['examName'], 'Maths');
+      expect(examUpdateBody(form, edit(name: ''))['examName'], 'Maths');
+    });
+  });
+
+  group('exam grades', () {
+    final grades = parseExamGrades(gradesJson());
+
+    test('parser: pupils, grades, notes; names from the exam', () {
+      expect([for (final o in grades.options) o.displayName], ['1', '2', '3']);
+      expect(grades.options.last.weight, 3);
+      expect([for (final e in grades.entries) e.studentId], [345, 346]);
+      expect(grades.entries.first.gradeId, 2);
+      expect(grades.entries.first.note, 'good');
+      expect(grades.entries.last.gradeId, isNull);
+      expect(grades.entries.first.name, 'Doe J');
+      // The second pupil has no name in the answer: from the exam's list.
+      expect(grades.entries.last.name, '');
+      final named = parseExamGrades(
+        gradesJson(),
+        examStudents: [ref(346, 'Roe R'), ref(347, 'Poe P')],
+      );
+      expect(
+        [for (final e in named.entries) e.name],
+        ['Doe J', 'Roe R', 'Poe P'],
+      );
+      // A pupil the answer lacks is listed without a grade.
+      expect(named.entries.last.gradeId, isNull);
+      expect(named.entries.last.student['id'], 347);
+      expect(grades.statistics['numParticipants'], 2);
+      expect(grades.hasScale, isTrue);
+      expect(parseExamGrades(null).hasScale, isFalse);
+      expect(parseExamGrades({'studentGrades': 'x'}).entries, isEmpty);
+    });
+
+    test('body: every pupil, placeholder, statistics recomputed', () {
+      final entries = [
+        grades.entries.first.withGrade(1).withNote('very good'),
+        grades.entries.last.withGrade(3),
+        const ExamGradeEntry(studentId: 348, name: 'No P'),
+      ];
+      final b = examGradesBody(grades, entries);
+      final rows = b['studentGrades'] as List;
+      expect(rows, hasLength(3));
+      expect(rows[0], {
+        'student': ref(345, 'Doe J'),
+        'grade': ref(1, '1'),
+        'note': 'very good',
+      });
+      expect((rows[1] as Map)['grade'], ref(3, '3'));
+      expect((rows[2] as Map)['grade'], {
+        'id': -1,
+        'displayName': '',
+        'shortName': '',
+        'longName': '',
+      });
+      expect((rows[2] as Map)['student'], {'id': 348, 'displayName': 'No P'});
+      final s = b['examStatistics'] as Map;
+      // (1 + 3) / 2
+      expect(s['averageGrade'], 2.0);
+      expect(s['numParticipantsWithGrade'], 2);
+      expect(s['numParticipants'], 2);
+      expect(s['someStat'], 'kept');
+      expect(s['countPerGrade'], [
+        {'count': 1, 'grade': ref(1, '1')},
+        {'count': 1, 'grade': ref(3, '3')},
+      ]);
+    });
+
+    test('statistics: rounded to 2 decimals, none without grades', () {
+      final three = examGradesBody(grades, [
+        grades.entries.first.withGrade(1),
+        grades.entries.first.withGrade(1),
+        grades.entries.last.withGrade(2),
+      ]);
+      expect((three['examStatistics'] as Map)['averageGrade'], 1.33);
+      final none = examGradesBody(grades, [
+        grades.entries.first.withGrade(null),
+      ]);
+      final s = none['examStatistics'] as Map;
+      expect(s.containsKey('averageGrade'), isFalse);
+      expect(s['numParticipantsWithGrade'], 0);
+      expect(s['countPerGrade'], isEmpty);
+    });
+
+    test('list: rights and grading scale', () {
+      final list = parseTeacherExams({
+        'exams': [
+          {
+            'examId': 1,
+            'canReadGrades': true,
+            'canWriteGrades': true,
+            'gradingScale': {'id': 2},
+          },
+          {
+            'examId': 2,
+            'gradingScale': {'id': -1},
+          },
+          {'examId': 3},
+        ],
+      });
+      expect(list[0].canReadGrades, isTrue);
+      expect(list[0].canWriteGrades, isTrue);
+      expect(list[0].hasGradingScale, isTrue);
+      expect(list[1].hasGradingScale, isFalse);
+      expect(list[2].canReadGrades, isFalse);
+      expect(list[2].gradingScaleId, isNull);
     });
   });
 
@@ -423,6 +636,136 @@ void main() {
         'end': '2027-01-31',
         'teacher': '11',
       });
+    });
+
+    test('form: GET exams/{id}/form, logged', () async {
+      handler = (r) => withToken(r, () => ok(formJson()));
+      final f = await api.examForm(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        examId: 77,
+      );
+      expect(f.examId, 77);
+      expect(f.gradingScales, hasLength(2));
+      expect(last().method, 'GET');
+      expect(last().uri.path, '/WebUntis/api/rest/view/v1/exams/77/form');
+      expect(
+        api.debugLog.map((e) => e.method),
+        contains('REST exams form [HTTP 200]'),
+      );
+    });
+
+    test('update: PUT the body with the real id; 400 messages shown', () async {
+      handler = (r) =>
+          withToken(r, () => (status: 204, body: '', headers: const {}));
+      final form = parseExamEditForm(formJson());
+      final edit = ExamEdit(
+        name: 'Fractions 2',
+        start: DateTime(2026, 12, 14, 8),
+        end: DateTime(2026, 12, 14, 9, 40),
+        roomIds: const [34],
+      );
+      await api.updateExam(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        form: form,
+        edit: edit,
+      );
+      expect(last().method, 'PUT');
+      expect(last().uri.path, '/WebUntis/api/rest/view/v1/exams');
+      expect(last().json, examUpdateBody(form, edit));
+      expect(last().json!['examId'], 77);
+      expect(
+        api.debugLog.map((e) => e.method),
+        containsAll([
+          'REST exams update request body',
+          'REST exams update [HTTP 204]',
+        ]),
+      );
+      expect(api.debugLog.map((e) => e.json).join(), isNot(contains('jwt')));
+      handler = (r) => withToken(
+        r,
+        () => (
+          status: 400,
+          body: {
+            'validationErrors': [
+              {'path': 'exam', 'errorMessage': 'Room is taken'},
+            ],
+          },
+          headers: const <String, List<String>>{},
+        ),
+      );
+      await expectLater(
+        api.updateExam(
+          host: 'h',
+          school: 's',
+          auth: creds,
+          form: form,
+          edit: edit,
+        ),
+        throwsA(
+          isA<UntisException>().having(
+            (e) => e.message,
+            'message',
+            'Room is taken',
+          ),
+        ),
+      );
+    });
+
+    test('grades: GET exam-grades, names from the exam', () async {
+      handler = (r) => withToken(r, () {
+        if (r.uri.path.endsWith('/exams/77')) {
+          return ok({
+            'students': [ref(345, 'Doe J'), ref(346, 'Roe R')],
+          });
+        }
+        return ok(gradesJson());
+      });
+      final g = await api.examGrades(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        examId: 77,
+      );
+      expect([for (final e in g.entries) e.name], ['Doe J', 'Roe R']);
+      final grades = adapter.requests.firstWhere(
+        (r) => r.uri.path.endsWith('/exam-grades'),
+      );
+      expect(grades.method, 'GET');
+      expect(grades.uri.queryParameters, {'exam': '77'});
+      expect(
+        api.debugLog.map((e) => e.method),
+        contains('REST exam grades [HTTP 200]'),
+      );
+    });
+
+    test('grades: PATCH exam-grades with the statistics', () async {
+      handler = (r) =>
+          withToken(r, () => (status: 204, body: '', headers: const {}));
+      final g = parseExamGrades(gradesJson());
+      final entries = [g.entries.first.withGrade(1), g.entries.last];
+      await api.saveExamGrades(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        examId: 77,
+        grades: g,
+        entries: entries,
+      );
+      expect(last().method, 'PATCH');
+      expect(last().uri.path, '/WebUntis/api/rest/view/v1/exam-grades');
+      expect(last().uri.queryParameters, {'exam': '77'});
+      expect(last().json, examGradesBody(g, entries));
+      expect(
+        api.debugLog.map((e) => e.method),
+        containsAll([
+          'REST exam grades save request body',
+          'REST exam grades save [HTTP 204]',
+        ]),
+      );
     });
 
     test('delete: DELETE view/v1/exams/{id}', () async {

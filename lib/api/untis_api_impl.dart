@@ -11,6 +11,7 @@ import '../core/absence_details.dart';
 import '../core/absence_summary.dart';
 import '../core/class_lead.dart';
 import '../core/class_register.dart';
+import '../core/exam_grades.dart';
 import '../core/excuses.dart';
 import '../core/info.dart';
 import '../core/interfaces.dart';
@@ -2472,6 +2473,109 @@ class UntisApiImpl
       'view/v1/exams/$examId',
       'REST exams delete',
       noRightText: "Your school doesn't allow deleting this exam",
+    );
+  }
+
+  @override
+  Future<ExamEditForm> examForm({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) async => parseExamEditForm(
+    await _examRest(
+      host,
+      school,
+      auth,
+      'GET',
+      'view/v1/exams/$examId/form',
+      'REST exams form',
+      noRightText: "Your school doesn't allow editing this exam",
+    ),
+  );
+
+  @override
+  Future<void> updateExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required ExamEditForm form,
+    required ExamEdit edit,
+  }) async {
+    if (!edit.end.isAfter(edit.start)) {
+      throw const UntisException(-1, 'The end must be after the start.');
+    }
+    final body = examUpdateBody(form, edit);
+    _rpc.record('REST exams update request body', jsonEncode(body));
+    await _examRest(
+      host,
+      school,
+      auth,
+      'PUT',
+      'view/v1/exams',
+      'REST exams update',
+      body: body,
+      noRightText: "Your school doesn't allow editing this exam",
+    );
+  }
+
+  @override
+  Future<ExamGrades> examGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) async {
+    final answer = await _examRest(
+      host,
+      school,
+      auth,
+      'GET',
+      'view/v1/exam-grades?exam=$examId',
+      'REST exam grades',
+      noRightText: "Your school doesn't show the grades of this exam",
+    );
+    // The pupils' names come with the exam when the grades lack them.
+    Object? students;
+    try {
+      students = switch (await _examRest(
+        host,
+        school,
+        auth,
+        'GET',
+        'view/v1/exams/$examId',
+        'REST exam grades students',
+        noRightText: "Your school doesn't show this exam",
+      )) {
+        Map<Object?, Object?> m => m['students'],
+        _ => null,
+      };
+    } on UntisException {
+      students = null;
+    }
+    return parseExamGrades(answer, examStudents: students);
+  }
+
+  @override
+  Future<void> saveExamGrades({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+    required ExamGrades grades,
+    required List<ExamGradeEntry> entries,
+  }) async {
+    final body = examGradesBody(grades, entries);
+    _rpc.record('REST exam grades save request body', jsonEncode(body));
+    await _examRest(
+      host,
+      school,
+      auth,
+      'PATCH',
+      'view/v1/exam-grades?exam=$examId',
+      'REST exam grades save',
+      body: body,
+      noRightText: "Your school doesn't allow entering grades for this exam",
     );
   }
 
