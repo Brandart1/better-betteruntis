@@ -14,7 +14,14 @@ import '../core/interfaces.dart';
 import '../core/models.dart';
 import 'fake_timetable.dart' show DemoIds;
 
-enum FakeInfoKind { messagesOfDay, inbox, homework, exams, absences, officeHours }
+enum FakeInfoKind {
+  messagesOfDay,
+  inbox,
+  homework,
+  exams,
+  absences,
+  officeHours,
+}
 
 /// Teacher id that no resolver knows (schools hiding teachers from students).
 const fakeHiddenTeacherId = 77;
@@ -68,16 +75,29 @@ class FakeInfoCenterRepository implements InfoCenterRepository {
   /// Every subscription: kind and whether it was forced.
   final calls = <({FakeInfoKind kind, bool force})>[];
 
-  bool _fails(FakeInfoKind k) => error != null && (failing == null || failing!.contains(k));
+  bool _fails(FakeInfoKind k) =>
+      error != null && (failing == null || failing!.contains(k));
 
-  Stream<Cached<T>> _stream<T>(FakeInfoKind kind, bool force, T Function() data) async* {
+  Stream<Cached<T>> _stream<T>(
+    FakeInfoKind kind,
+    bool force,
+    T Function() data,
+  ) async* {
     calls.add((kind: kind, force: force));
     final cachedAt = DateTime.now().subtract(cacheAge);
     final cached = hasCache ? data() : null;
-    yield Cached(data: cached, fetchedAt: hasCache ? cachedAt : null, refreshing: true);
+    yield Cached(
+      data: cached,
+      fetchedAt: hasCache ? cachedAt : null,
+      refreshing: true,
+    );
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     if (_fails(kind)) {
-      yield Cached(data: cached, fetchedAt: hasCache ? cachedAt : null, error: error);
+      yield Cached(
+        data: cached,
+        fetchedAt: hasCache ? cachedAt : null,
+        error: error,
+      );
     } else {
       yield Cached(data: data(), fetchedAt: DateTime.now());
     }
@@ -90,8 +110,11 @@ class FakeInfoCenterRepository implements InfoCenterRepository {
   }
 
   @override
-  Stream<Cached<List<Message>>> messagesOfDay(Account a, DateTime day, {bool force = false}) =>
-      _stream(FakeInfoKind.messagesOfDay, force, () => messagesOfDayFor(day));
+  Stream<Cached<List<Message>>> messagesOfDay(
+    Account a,
+    DateTime day, {
+    bool force = false,
+  }) => _stream(FakeInfoKind.messagesOfDay, force, () => messagesOfDayFor(day));
 
   @override
   Stream<Cached<List<InboxMessage>>> inbox(Account a, {bool force = false}) =>
@@ -107,25 +130,50 @@ class FakeInfoCenterRepository implements InfoCenterRepository {
   }
 
   @override
-  Stream<Cached<List<HomeworkItem>>> homework(Account a, DateTime start, DateTime end, {bool force = false}) =>
-      _stream(FakeInfoKind.homework, force, () => [
-        for (final h in homeworkItems)
-          if (_inRange(h.dueOn, start, end) || _inRange(h.assignedOn, start, end)) h,
-      ]);
+  Stream<Cached<List<HomeworkItem>>> homework(
+    Account a,
+    DateTime start,
+    DateTime end, {
+    bool force = false,
+  }) => _stream(
+    FakeInfoKind.homework,
+    force,
+    () => [
+      for (final h in homeworkItems)
+        if (_inRange(h.dueOn, start, end) || _inRange(h.assignedOn, start, end))
+          h,
+    ],
+  );
 
   @override
-  Stream<Cached<List<ExamItem>>> exams(Account a, DateTime start, DateTime end, {bool force = false}) =>
-      _stream(FakeInfoKind.exams, force, () => [
-        for (final e in examItems)
-          if (_inRange(e.start, start, end)) e,
-      ]);
+  Stream<Cached<List<ExamItem>>> exams(
+    Account a,
+    DateTime start,
+    DateTime end, {
+    bool force = false,
+  }) => _stream(
+    FakeInfoKind.exams,
+    force,
+    () => [
+      for (final e in examItems)
+        if (_inRange(e.start, start, end)) e,
+    ],
+  );
 
   @override
-  Stream<Cached<List<AbsenceItem>>> absences(Account a, DateTime start, DateTime end, {bool force = false}) =>
-      _stream(FakeInfoKind.absences, force, () => [
-        for (final x in absenceItems)
-          if (_inRange(x.start, start, end)) x,
-      ]);
+  Stream<Cached<List<AbsenceItem>>> absences(
+    Account a,
+    DateTime start,
+    DateTime end, {
+    bool force = false,
+  }) => _stream(
+    FakeInfoKind.absences,
+    force,
+    () => [
+      for (final x in absenceItems)
+        if (_inRange(x.start, start, end)) x,
+    ],
+  );
 
   @override
   Stream<Cached<List<OfficeHourItem>>> officeHours(
@@ -135,10 +183,15 @@ class FakeInfoCenterRepository implements InfoCenterRepository {
     bool onlyMyClass = false,
   }) {
     lastOfficeHoursOnlyMyClass = onlyMyClass;
-    return _stream(FakeInfoKind.officeHours, force, () => [
+    return _stream(
+      FakeInfoKind.officeHours,
+      force,
+      () => [
         for (final o in officeHourItems)
-          if (!o.start.isBefore(DateTime(start.year, start.month, start.day))) o,
-      ]);
+          if (!o.start.isBefore(DateTime(start.year, start.month, start.day)))
+            o,
+      ],
+    );
   }
 
   /// `onlyMyClass` of the most recent [officeHours] call.
@@ -168,7 +221,10 @@ class FakeInfoCenterRepository implements InfoCenterRepository {
   Completer<void>? reportGate;
 
   @override
-  Future<AbsenceReportOptions> absenceReportOptions(Account a, int studentId) async {
+  Future<AbsenceReportOptions> absenceReportOptions(
+    Account a,
+    int studentId,
+  ) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     if (reportOptionsError case final e?) throw e;
     return reportOptions;
@@ -230,11 +286,14 @@ class FakeInfoCenterRepository implements InfoCenterRepository {
 // ---------------------------------------------------------------------------
 // Demo data (made up)
 
-DateTime _at(DateTime day, int h, int m) => DateTime(day.year, day.month, day.day, h, m);
-DateTime _d(DateTime today, int days) => DateTime(today.year, today.month, today.day + days);
+DateTime _at(DateTime day, int h, int m) =>
+    DateTime(day.year, day.month, day.day, h, m);
+DateTime _d(DateTime today, int days) =>
+    DateTime(today.year, today.month, today.day + days);
 
 List<Message> demoMessagesOfDay(DateTime today, DateTime day) {
-  final offset = DateTime(day.year, day.month, day.day).difference(today).inHours ~/ 24;
+  final offset =
+      DateTime(day.year, day.month, day.day).difference(today).inHours ~/ 24;
   return switch (offset) {
     0 => const [
       Message(
@@ -245,7 +304,12 @@ List<Message> demoMessagesOfDay(DateTime today, DateTime day) {
             'Wandertag statt. Treffpunkt ist um 08:00 Uhr am Haupteingang.</p>'
             '<ul><li>festes Schuhwerk</li><li>Regenjacke</li><li>Verpflegung &amp; Getränke</li></ul>'
             '<p>Weitere Infos: <a href="https://example.org/wandertag">Elternbrief</a></p>',
-        attachments: [(name: 'Elternbrief_Wandertag.pdf', url: 'https://example.org/wandertag.pdf')],
+        attachments: [
+          (
+            name: 'Elternbrief_Wandertag.pdf',
+            url: 'https://example.org/wandertag.pdf',
+          ),
+        ],
       ),
       Message(
         id: 502,
@@ -285,7 +349,8 @@ List<InboxMessage> demoInbox(DateTime now) => [
   InboxMessage(
     id: 3,
     subject: 'AG-Angebote im zweiten Halbjahr',
-    preview: 'Ab Februar starten neue Arbeitsgemeinschaften: Robotik, Theater, …',
+    preview:
+        'Ab Februar starten neue Arbeitsgemeinschaften: Robotik, Theater, …',
     sender: 'Peter Schmidt',
     sentAt: now.subtract(const Duration(days: 4)),
     isRead: true,
@@ -302,15 +367,18 @@ List<InboxMessage> demoInbox(DateTime now) => [
 
 Map<int, InboxMessageDetail> demoInboxDetails(DateTime now) {
   final list = demoInbox(now);
-  InboxMessageDetail detail(int i, String html, [List<({String name, String url})> att = const []]) =>
-      InboxMessageDetail(
-        id: list[i].id,
-        subject: list[i].subject,
-        bodyHtml: html,
-        sender: list[i].sender,
-        sentAt: list[i].sentAt,
-        attachments: att,
-      );
+  InboxMessageDetail detail(
+    int i,
+    String html, [
+    List<({String name, String url})> att = const [],
+  ]) => InboxMessageDetail(
+    id: list[i].id,
+    subject: list[i].subject,
+    bodyHtml: html,
+    sender: list[i].sender,
+    sentAt: list[i].sentAt,
+    attachments: att,
+  );
   return {
     1: detail(
       0,
@@ -320,7 +388,12 @@ Map<int, InboxMessageDetail> demoInboxDetails(DateTime now) {
       '<p>Anmeldung: <a href="https://example.org/sprechtag">example.org/sprechtag</a><br>'
       'Fragen gerne an <a href="mailto:sekretariat@example.org">das Sekretariat</a>.</p>'
       '<script>alert("x")</script><p><em>Mit freundlichen Gr&uuml;&szlig;en</em><br>Ihre Schulleitung</p>',
-      [(name: 'Raumplan_Sprechtag.pdf', url: 'https://example.org/raumplan.pdf')],
+      [
+        (
+          name: 'Raumplan_Sprechtag.pdf',
+          url: 'https://example.org/raumplan.pdf',
+        ),
+      ],
     ),
     2: detail(
       1,
@@ -332,7 +405,10 @@ Map<int, InboxMessageDetail> demoInboxDetails(DateTime now) {
       '<p>Ab Februar starten neue AGs:</p><ul><li><b>Robotik</b> (Di, 7./8. Stunde)</li>'
       '<li><b>Theater</b> (Do, Aula)</li><li>Schulgarten</li></ul>',
     ),
-    4: detail(3, 'Die Rückgabe der ausgeliehenen Bücher erfolgt in der letzten Schulwoche.\nDanke!'),
+    4: detail(
+      3,
+      'Die Rückgabe der ausgeliehenen Bücher erfolgt in der letzten Schulwoche.\nDanke!',
+    ),
   };
 }
 
@@ -374,7 +450,9 @@ List<HomeworkItem> demoHomework(DateTime today) => [
     text: 'Versuchsprotokoll „Freier Fall“ abgeben',
     subjectId: DemoIds.ph,
     teacherIds: const [DemoIds.fis],
-    attachments: const [(name: 'Vorlage_Protokoll.pdf', url: 'https://example.org/protokoll.pdf')],
+    attachments: const [
+      (name: 'Vorlage_Protokoll.pdf', url: 'https://example.org/protokoll.pdf'),
+    ],
   ),
   HomeworkItem(
     id: 5,
@@ -449,6 +527,7 @@ List<ExamItem> demoExams(DateTime today) => [
     subjectId: DemoIds.bio,
     roomIds: const [DemoIds.r204],
     teacherIds: const [DemoIds.web],
+    grade: 'Gut',
   ),
 ];
 

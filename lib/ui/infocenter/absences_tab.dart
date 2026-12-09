@@ -453,7 +453,7 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
                       ),
                     if (changed != null)
                       row(Icons.edit_outlined, 'Last changed by', changed),
-                    if (r.canEdit) ...[
+                    if (r.canEdit && r.canDelete) ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
                         child: OutlinedButton.icon(

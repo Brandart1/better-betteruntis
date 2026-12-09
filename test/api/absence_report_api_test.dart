@@ -635,6 +635,83 @@ void main() {
       },
     );
 
+    test('delete: sends the CSRF header and tenant of the session', () async {
+      handler = (r) {
+        if (isToken(r)) return rpc({'token': 't'});
+        if (isSession(r)) return session('S');
+        if (r.uri.path == '/WebUntis/api/app/config') {
+          return ok({
+            'data': {
+              'tenant': {'id': 4711},
+              'csrfHeader': 'X-CSRF-TOKEN',
+              'csrfToken': 'CSRF-SECRET',
+            },
+          });
+        }
+        return ok({
+          'data': {'success': true},
+        });
+      };
+      await api.deleteAbsences(
+        host: host,
+        school: schoolName,
+        auth: creds,
+        ids: [5],
+      );
+      final del = adapter.requests.last;
+      expect(del.method, 'DELETE');
+      expect(del.headers['X-CSRF-TOKEN'], 'CSRF-SECRET');
+      expect(del.headers['Tenant-Id'], '4711');
+      expect(del.json, {
+        'absenceIds': [5],
+      });
+    });
+
+    test('delete: an errors answer throws', () {
+      expect(
+        () => checkAbsenceDeleteResult({
+          'errors': [
+            {'code': 'x', 'title': 'Not allowed'},
+          ],
+        }),
+        throwsA(isA<UntisException>()),
+      );
+      checkAbsenceDeleteResult({
+        'data': {'success': true},
+      });
+    });
+
+    test('canDelete: read from absences/meta, false when missing', () async {
+      expect(
+        parseAbsenceCanDelete({
+          'data': {'canDelete': true, 'canReportAbsence': false},
+        }),
+        isTrue,
+      );
+      expect(
+        parseAbsenceCanDelete({
+          'data': {'canDelete': false},
+        }),
+        isFalse,
+      );
+      expect(parseAbsenceCanDelete({'data': {}}), isFalse);
+      expect(parseAbsenceCanDelete('nonsense'), isFalse);
+      handler = (r) {
+        if (isToken(r)) return rpc({'token': 't'});
+        if (isSession(r)) return session('S');
+        return ok({
+          'data': {'canDelete': true},
+        });
+      };
+      final v = await api.canDeleteAbsences(
+        host: host,
+        school: schoolName,
+        auth: creds,
+      );
+      expect(v, isTrue);
+      expect(adapter.requests.last.uri.path, endsWith('/absences/meta'));
+    });
+
     test(
       'records: GET absences/students for the days of the absence',
       () async {

@@ -291,6 +291,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Deutsch · Erörterung'), findsOneWidget);
     expect(find.text('Biologie · Zellbiologie'), findsOneWidget);
+    expect(find.text('Grade: Gut'), findsOneWidget);
+  });
+
+  testWidgets('exams: names from the website list when ids do not resolve', (
+    tester,
+  ) async {
+    final soon = DateTime.now().add(const Duration(days: 2));
+    repo.examItems = [
+      ExamItem(
+        id: 90,
+        start: DateTime(soon.year, soon.month, soon.day, 9),
+        end: DateTime(soon.year, soon.month, soon.day, 10),
+        examType: 'Schularbeit',
+        subjectName: 'Chemie',
+        roomNames: const ['Labor 2'],
+        teacherNames: const ['Frau Muster'],
+      ),
+    ];
+    await pump(tester);
+    await openTab(tester, 'Exams');
+    expect(find.text('Chemie'), findsOneWidget);
+    expect(find.text('Schularbeit'), findsOneWidget);
+    expect(find.text('Labor 2'), findsOneWidget);
+    expect(find.text('Frau Muster'), findsOneWidget);
   });
 
   testWidgets('absences: summary and only-unexcused filter', (tester) async {

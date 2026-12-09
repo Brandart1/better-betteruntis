@@ -488,6 +488,10 @@ class UntisApiImpl
     ),
   );
 
+  /// Exams of the JSON-RPC list, enriched with the website's own list
+  /// (`view/v1/exams/for-student`, parents: `for-guardian`), which also has
+  /// type, text, rooms, teachers and the grade. The REST list is best effort:
+  /// any failure keeps the JSON-RPC list as it is.
   @override
   Future<List<ExamItem>> exams({
     required String host,
@@ -496,13 +500,68 @@ class UntisApiImpl
     required TimetableTarget target,
     required DateTime start,
     required DateTime end,
-  }) async => parseExamItems(
-    await _rpc.call(
+  }) async {
+    final rpc = _rpc.call(
       rpcUrl(host, school),
       'getExams2017',
       _rangeParams(target, start, end, auth),
-    ),
-  );
+    );
+    final rest = target.type == ElementType.student
+        ? _restExams(host, school, auth, start, end)
+        : Future.value(const <ExamItem>[]);
+    final old = parseExamItems(await rpc);
+    final extra = await rest;
+    if (extra.isEmpty) return old;
+    final from = DateTime(start.year, start.month, start.day);
+    final to = DateTime(end.year, end.month, end.day + 1);
+    return mergeExams(old, [
+      for (final e in extra)
+        if (e.start.isBefore(to) && !e.end.isBefore(from)) e,
+    ]);
+  }
+
+  /// Which exam endpoint answered per `host|school|user` ('for-student',
+  /// 'for-guardian', or 'none' once both failed: not asked again this
+  /// session).
+  final _restExamMode = <String, String>{};
+
+  Future<List<ExamItem>> _restExams(
+    String host,
+    String school,
+    UntisCredentials auth,
+    DateTime start,
+    DateTime end,
+  ) async {
+    final key = '$host|$school|${auth.username}';
+    final mode = _restExamMode[key];
+    if (mode == 'none') return const [];
+    final query = '?start=${_ymd(start)}&end=${_ymd(end)}';
+    for (final kind
+        in mode == null ? const ['for-student', 'for-guardian'] : [mode]) {
+      try {
+        final items = parseRestExams(
+          await _restGet(
+            host,
+            school,
+            auth,
+            'view/v1/exams/$kind$query',
+            'REST exams/$kind',
+          ),
+        );
+        _restExamMode[key] = kind;
+        return items;
+      } on UntisException catch (e) {
+        if (e.isNetwork || e.isTimeout) return const [];
+      } catch (_) {}
+    }
+    _restExamMode[key] = 'none';
+    return const [];
+  }
+
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
   /// [studentId] (parent accounts) is sent as `studentId`. That parameter is
   /// a guess (docs/API.md): if the server rejects the call with it, the call
@@ -1195,6 +1254,22 @@ class UntisApiImpl
       ),
       'REST classreg absences/students studentId=$studentId '
           '${ymdNumber(start)}..${ymdNumber(end)}',
+    ),
+  );
+
+  @override
+  Future<bool> canDeleteAbsences({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+  }) async => parseAbsenceCanDelete(
+    await _classic(
+      host,
+      school,
+      auth,
+      'GET',
+      classregUrl(host, 'absences/meta'),
+      'REST classreg absences/meta (canDelete)',
     ),
   );
 

@@ -135,6 +135,11 @@ class ExamItem {
     this.klassenIds = const [],
     this.roomIds = const [],
     this.teacherIds = const [],
+    this.subjectName = '',
+    this.klassenNames = const [],
+    this.roomNames = const [],
+    this.teacherNames = const [],
+    this.grade = '',
     this.custom,
   });
 
@@ -148,6 +153,16 @@ class ExamItem {
   final List<int> klassenIds;
   final List<int> roomIds;
   final List<int> teacherIds;
+
+  /// Names sent inline by the website's exam list (REST); shown when the ids
+  /// cannot be resolved from master data.
+  final String subjectName;
+  final List<String> klassenNames;
+  final List<String> roomNames;
+  final List<String> teacherNames;
+
+  /// The pupil's grade for this exam as the school shows it, '' when none.
+  final String grade;
 
   /// Set for an exam the user marked themselves.
   final CustomSource? custom;
@@ -242,6 +257,7 @@ class AbsenceRecord {
     required this.start,
     required this.end,
     this.canEdit = false,
+    this.canDelete = false,
     this.createdUser = '',
     this.updatedUser = '',
     this.created,
@@ -254,6 +270,10 @@ class AbsenceRecord {
 
   /// The school's `canEdit`: this account may still delete it.
   final bool canEdit;
+
+  /// The school's `canDelete` of `absences/meta` (false when unknown): only
+  /// then is deleting offered.
+  final bool canDelete;
 
   /// Teacher short name (e.g. "Fch") or a parent's login (an email).
   final String createdUser;

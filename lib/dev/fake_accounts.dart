@@ -868,6 +868,13 @@ class FakeUntisApi
   }
 
   @override
+  Future<bool> canDeleteAbsences({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+  }) async => true;
+
+  @override
   Future<void> deleteAbsences({
     required String host,
     required String school,

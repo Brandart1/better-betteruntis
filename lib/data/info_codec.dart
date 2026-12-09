@@ -50,6 +50,12 @@ String? _d(DateTime? d) => d?.toIso8601String();
 DateTime _dt(Object? v) => DateTime.parse(v! as String);
 DateTime? _dtOrNull(Object? v) => v is String ? DateTime.tryParse(v) : null;
 String _s(Object? v) => v is String ? v : '';
+List<String> _strs(Object? v) => v is List
+    ? [
+        for (final x in v)
+          if (x is String) x,
+      ]
+    : const [];
 bool _b(Object? v) => v == true;
 int _i(Object? v) => v is num ? v.toInt() : 0;
 List<int> _ints(Object? v) =>
@@ -172,6 +178,11 @@ final examsCodec = InfoCodec.list<ExamItem>(
     'klassenIds': e.klassenIds,
     'roomIds': e.roomIds,
     'teacherIds': e.teacherIds,
+    'subjectName': e.subjectName,
+    'klassenNames': e.klassenNames,
+    'roomNames': e.roomNames,
+    'teacherNames': e.teacherNames,
+    'grade': e.grade,
   },
   (j) => ExamItem(
     id: _i(j['id']),
@@ -184,6 +195,11 @@ final examsCodec = InfoCodec.list<ExamItem>(
     klassenIds: _ints(j['klassenIds']),
     roomIds: _ints(j['roomIds']),
     teacherIds: _ints(j['teacherIds']),
+    subjectName: _s(j['subjectName']),
+    klassenNames: _strs(j['klassenNames']),
+    roomNames: _strs(j['roomNames']),
+    teacherNames: _strs(j['teacherNames']),
+    grade: _s(j['grade']),
   ),
 );
 

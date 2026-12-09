@@ -399,7 +399,38 @@ class InfoCenterRepositoryImpl implements InfoCenterRepository {
     } catch (e) {
       throw _wrap(e);
     }
-    return matchAbsenceRecord(records, item);
+    final r = matchAbsenceRecord(records, item);
+    if (r == null || !r.canEdit) return r;
+    final canDelete = await _canDelete(a, reportApi);
+    return AbsenceRecord(
+      id: r.id,
+      start: r.start,
+      end: r.end,
+      canEdit: r.canEdit,
+      canDelete: canDelete,
+      createdUser: r.createdUser,
+      updatedUser: r.updatedUser,
+      created: r.created,
+      updated: r.updated,
+    );
+  }
+
+  /// `canDelete` of `absences/meta` per account, fetched once per session.
+  /// Any failure counts as "no" (and is not cached).
+  final _canDeleteCache = <String, bool>{};
+
+  Future<bool> _canDelete(Account a, AbsenceReportApi reportApi) async {
+    if (_canDeleteCache[a.id] case final known?) return known;
+    try {
+      final v = await reportApi.canDeleteAbsences(
+        host: a.host,
+        school: a.school.loginName,
+        auth: await accounts.credentials(a.id),
+      );
+      return _canDeleteCache[a.id] = v;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// The record with [item]'s id, else the one with the same start and end

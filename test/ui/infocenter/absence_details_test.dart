@@ -19,16 +19,20 @@ final absence = AbsenceItem(
   excuseStatus: 'entschuldigt',
 );
 
-AbsenceRecord record({bool canEdit = true, String by = 'parent'}) =>
-    AbsenceRecord(
-      id: absence.id,
-      start: absence.start,
-      end: absence.end,
-      canEdit: canEdit,
-      createdUser: by,
-      updatedUser: by,
-      created: DateTime(2026, 11, 12, 16, 1),
-    );
+AbsenceRecord record({
+  bool canEdit = true,
+  bool canDelete = true,
+  String by = 'parent',
+}) => AbsenceRecord(
+  id: absence.id,
+  start: absence.start,
+  end: absence.end,
+  canEdit: canEdit,
+  canDelete: canDelete,
+  createdUser: by,
+  updatedUser: by,
+  created: DateTime(2026, 11, 12, 16, 1),
+);
 
 void main() {
   late FakeInfoCenterRepository repo;
@@ -112,6 +116,13 @@ void main() {
     expect(find.textContaining('Teacher (Fch)'), findsOneWidget);
     expect(find.byKey(const ValueKey('absence-delete')), findsNothing);
     expect(find.textContaining("doesn't let you change"), findsOneWidget);
+  });
+
+  testWidgets('hidden unless the school allows deleting', (tester) async {
+    repo.records = {absence.id: record(canDelete: false)};
+    await open(tester, parentAccount());
+    expect(find.byKey(const ValueKey('absence-record')), findsOneWidget);
+    expect(find.byKey(const ValueKey('absence-delete')), findsNothing);
   });
 
   testWidgets('delete failure is shown in the sheet', (tester) async {
