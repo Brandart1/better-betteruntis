@@ -433,7 +433,7 @@ DateTime _today() {
 /// an excused doctor's appointment on Tuesday (the day view's day).
 List<AbsenceItem> _weekAbsences() {
   final t = _today();
-  final mon = t.subtract(Duration(days: t.weekday - 1));
+  final mon = demoShownMonday(t);
   DateTime at(int day, int h, int m) =>
       DateTime(mon.year, mon.month, mon.day + day, h, m);
   return [

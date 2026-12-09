@@ -10,7 +10,6 @@ import 'package:better_betteruntis/ui/settings/timetable_settings_screen.dart';
 import 'package:better_betteruntis/ui/timetable/lesson_card.dart';
 import 'package:better_betteruntis/ui/timetable/lesson_style.dart';
 import 'package:better_betteruntis/ui/timetable/timetable_screen.dart';
-import 'package:better_betteruntis/ui/timetable/timetable_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -511,7 +510,10 @@ void main() {
   group('timetable applies settings', () {
     late FakeTimetableRepository repo;
     setUp(() => repo = FakeTimetableRepository());
-    final week = buildDemoWeek(mondayOf(DateTime.now()), holidayFriday: true);
+    final week = buildDemoWeek(
+      demoShownMonday(DateTime.now()),
+      holidayFriday: true,
+    );
 
     testWidgets(
       'hide cancelled hides the cancelled card; colors rebuild without refetch',

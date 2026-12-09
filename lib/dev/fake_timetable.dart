@@ -236,6 +236,11 @@ Holiday demoHoliday(DateTime weekStart) {
 DateTime _mondayOf(DateTime d) =>
     DateTime(d.year, d.month, d.day - (d.weekday - 1));
 
+/// Monday of the week "My timetable" opens on at [now]: next week's on
+/// weekends (Mon–Fri demo grid), like the timetable screen.
+DateTime demoShownMonday(DateTime now) =>
+    _mondayOf(now.weekday > 5 ? now.add(const Duration(days: 2)) : now);
+
 // ---------------------------------------------------------------------------
 // Demo week
 
@@ -680,7 +685,7 @@ class FakeTimetableRepository implements TimetableRepository {
   static List<Period> _defaultWeek(TimetableTarget _, DateTime weekStart) =>
       buildDemoWeek(
         weekStart,
-        holidayFriday: weekStart == _mondayOf(DateTime.now()),
+        holidayFriday: weekStart == demoShownMonday(DateTime.now()),
       );
 
   @override
@@ -759,8 +764,9 @@ class FakeTimetableRepository implements TimetableRepository {
 
 /// Resolver with the demo master data and a holiday on Friday of the current
 /// week.
-FakeNameResolver demoNames({DateTime? now}) =>
-    FakeNameResolver(holidays: [demoHoliday(_mondayOf(now ?? DateTime.now()))]);
+FakeNameResolver demoNames({DateTime? now}) => FakeNameResolver(
+  holidays: [demoHoliday(demoShownMonday(now ?? DateTime.now()))],
+);
 
 /// A demo student account in class 10a.
 Account demoAccount() => const Account(

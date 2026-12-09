@@ -17,7 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late FakeTimetableRepository repo;
   late List<TimetableTarget> opened;
-  final weekStart = mondayOf(DateTime.now());
+  // The week shown at start (next week's on weekends).
+  final weekStart = demoShownMonday(DateTime.now());
   final week = buildDemoWeek(weekStart, holidayFriday: true);
 
   setUp(() {

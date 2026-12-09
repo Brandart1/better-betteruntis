@@ -356,7 +356,7 @@ void main() {
   });
 
   group('timetable screen', () {
-    final weekStart = mondayOf(DateTime.now());
+    final weekStart = demoShownMonday(DateTime.now());
     final absence = _abs(
       9,
       DateTime(weekStart.year, weekStart.month, weekStart.day, 8),

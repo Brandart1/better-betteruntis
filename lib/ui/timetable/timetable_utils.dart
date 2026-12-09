@@ -1,6 +1,8 @@
 /// Pure date/time helpers for the timetable UI (no widgets).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
@@ -14,6 +16,16 @@ DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 /// Monday of the week containing [d] (date only, DST-safe).
 DateTime mondayOf(DateTime d) =>
     DateTime(d.year, d.month, d.day - (d.weekday - 1));
+
+/// The day whose week the timetable treats as "this week" at [now]: [now]
+/// itself on school days, the next Monday once the school week is over
+/// (after the last of [weekdays], e.g. from Saturday for Mon–Fri).
+DateTime weekShownOn(DateTime now, List<int> weekdays) {
+  final today = dateOnly(now);
+  final last = weekdays.isEmpty ? 5 : weekdays.reduce(math.max);
+  if (today.weekday <= last) return today;
+  return addDays(mondayOf(today), 7);
+}
 
 DateTime addDays(DateTime d, int days) =>
     DateTime(d.year, d.month, d.day + days);
