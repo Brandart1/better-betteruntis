@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/app_update.dart' show repoUrl;
 import '../../app/release_notes.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
@@ -85,15 +86,18 @@ class _WhatsNewCheckerState extends ConsumerState<WhatsNewChecker> {
   Widget build(BuildContext context) => widget.child;
 }
 
+/// The project's releases page on GitHub (all versions and downloads).
+const releasesUrl = '$repoUrl/releases';
+
 /// The notes of the missed releases, newest first (expanded), older ones
 /// collapsed.
-class WhatsNewDialog extends StatelessWidget {
+class WhatsNewDialog extends ConsumerWidget {
   const WhatsNewDialog({super.key, required this.notes});
 
   final List<ReleaseNote> notes;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return AlertDialog(
       key: const ValueKey('whats-new-dialog'),
       icon: const Icon(Icons.new_releases_outlined),
@@ -104,6 +108,12 @@ class WhatsNewDialog extends StatelessWidget {
         child: ReleaseNotesList(notes: notes, shrinkWrap: true),
       ),
       actions: [
+        TextButton.icon(
+          key: const ValueKey('whats-new-github'),
+          onPressed: () => openLink(context, ref, releasesUrl),
+          icon: const Icon(Icons.open_in_new, size: 18),
+          label: const Text('GitHub'),
+        ),
         FilledButton(
           key: const ValueKey('whats-new-close'),
           onPressed: () => Navigator.of(context).pop(),
@@ -192,7 +202,17 @@ class WhatsNewScreen extends ConsumerWidget {
       body = const Center(child: CircularProgressIndicator());
     }
     return Scaffold(
-      appBar: AppBar(title: const Text("What's new")),
+      appBar: AppBar(
+        title: const Text("What's new"),
+        actions: [
+          IconButton(
+            key: const ValueKey('whats-new-github'),
+            tooltip: 'All releases on GitHub',
+            onPressed: () => openLink(context, ref, releasesUrl),
+            icon: const Icon(Icons.open_in_new),
+          ),
+        ],
+      ),
       body: body,
     );
   }

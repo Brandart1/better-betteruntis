@@ -29,7 +29,7 @@ timetables**.
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/week.png" width="24%" alt="Week view with substitutions, exams and cancelled lessons">
+  <img src="docs/screenshots/week.png" width="24%" alt="Week view with substitutions, exams, cancelled lessons and absences">
   <img src="docs/screenshots/day.png" width="24%" alt="Day view with read-aloud button">
   <img src="docs/screenshots/contrast.png" width="24%" alt="High contrast mode">
   <img src="docs/screenshots/settings.png" width="24%" alt="Color and text settings">

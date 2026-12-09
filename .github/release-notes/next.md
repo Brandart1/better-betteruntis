@@ -5,5 +5,8 @@
 - Tap the strip for the absence's details. The details of a lesson you missed list the absence too.
 - Parents see the absences of the selected child.
 
+### Improved
+- "What's new" has a GitHub button that opens the page with all releases.
+
 ### Behind the scenes
 - The development check script now shows its progress while it runs.

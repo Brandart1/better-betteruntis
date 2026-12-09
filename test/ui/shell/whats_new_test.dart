@@ -163,6 +163,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('of v0.4.9-beta'), findsOneWidget);
 
+      // The GitHub button opens the releases page and keeps the dialog.
+      await tester.tap(find.byKey(const ValueKey('whats-new-github')));
+      await tester.pumpAndSettle();
+      expect(opened.last.toString(), releasesUrl);
+      expect(dialog, findsOneWidget);
+
       await tester.tap(find.byKey(const ValueKey('whats-new-close')));
       await tester.pumpAndSettle();
       expect(dialog, findsNothing);
