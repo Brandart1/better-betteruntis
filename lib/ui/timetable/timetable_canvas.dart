@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import 'grid_background.dart';
@@ -10,6 +11,7 @@ import 'holiday_block.dart';
 import 'lesson_card.dart';
 import 'lesson_layout.dart';
 import 'now_indicator.dart';
+import 'timetable_absences.dart';
 import 'timetable_utils.dart';
 
 /// Called with the blocks overlapping the tapped one and the tapped index.
@@ -17,10 +19,18 @@ typedef LessonTapCallback = void Function(List<LessonBlock> blocks, int index);
 
 /// Data of one displayed day column.
 class DayColumnData {
-  const DayColumnData(this.date, this.blocks, this.holiday);
+  const DayColumnData(
+    this.date,
+    this.blocks,
+    this.holiday, {
+    this.absences = const [],
+  });
   final DateTime date;
   final List<LessonBlock> blocks;
   final Holiday? holiday;
+
+  /// The viewer's own absences on this day ("My timetable" only).
+  final List<AbsenceSpan> absences;
 }
 
 /// Time-positioned lesson area shared by the week grid and the day view:
@@ -43,6 +53,7 @@ class TimetableCanvas extends StatefulWidget {
     this.minPxPerMinute = 0.8,
     this.detailed = false,
     this.onLessonTap,
+    this.onAbsenceTap,
   });
 
   final List<DayColumnData> days;
@@ -53,6 +64,9 @@ class TimetableCanvas extends StatefulWidget {
   final double minPxPerMinute;
   final bool detailed;
   final LessonTapCallback? onLessonTap;
+
+  /// Called when the strip of an absence is tapped.
+  final ValueChanged<AbsenceItem>? onAbsenceTap;
 
   @override
   State<TimetableCanvas> createState() => _TimetableCanvasState();
@@ -188,15 +202,46 @@ class _TimetableCanvasState extends State<TimetableCanvas> {
           ),
         );
       }
+      // Own absences: a strip at the left edge of the column; the lessons
+      // it covers move aside for it.
+      final stripW = absenceStripWidth(detailed: detailed);
+      for (final s in day.absences) {
+        final extent = absenceExtent(
+          s,
+          startMinute,
+          endMinute,
+          scale.pxPerMinute,
+        );
+        if (extent == null) continue;
+        final onTap = widget.onAbsenceTap;
+        children.add(
+          Positioned(
+            key: ValueKey('absence-strip-${s.absence.id}-${day.date.weekday}'),
+            left: x + gap,
+            width: stripW - gap,
+            top: extent.$1 + gap,
+            height: math.max(4, extent.$2 - 2 * gap),
+            child: AbsenceStrip(
+              absence: s.absence,
+              detailed: detailed,
+              onTap: onTap == null ? null : () => onTap(s.absence),
+            ),
+          ),
+        );
+      }
       for (final b in day.blocks) {
         final subW = colW / b.columns;
         final top = scale.yOf(b.start);
         final bottom = sameDay(b.start, b.end) ? scale.yOf(b.end) : height;
+        final inset =
+            b.column == 0 && day.absences.any((s) => s.covers(b.start, b.end))
+            ? stripW - gap
+            : 0.0;
         children.add(
           Positioned(
             key: ValueKey('lesson-${b.first.id}'),
-            left: x + b.column * subW + gap,
-            width: math.max(0, subW - 2 * gap),
+            left: x + b.column * subW + gap + inset,
+            width: math.max(0, subW - 2 * gap - inset),
             top: top + gap,
             height: math.max(4, bottom - top - 2 * gap),
             child: LessonCard(

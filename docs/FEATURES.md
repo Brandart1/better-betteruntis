@@ -28,6 +28,7 @@ Legend: `[ ]` todo · `[~]` partial · `[x]` done · **P** = polish / beyond par
 - [ ] Item styling: padding, radius, centered, bold, font sizes, light text
 - [ ] **Teachers always shown** (fix BetterUntis bug)
 - [ ] **P** Tap a day header → full-screen single-day view
+- [ ] **P** Own absences in "My timetable" (pupils, parents' selected child): strip with the reason beside the covered lessons, excused / unexcused colours, tap for details; also in the lesson details
 
 ## Element browsing
 - [ ] Drawer: personal timetable, browse classes/teachers/rooms/subjects (search + tabs), bookmarks (add/remove), info center, free rooms, settings

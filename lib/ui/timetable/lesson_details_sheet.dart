@@ -7,12 +7,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../calendar/calendar_sync_service.dart';
 import '../../core/accessibility.dart';
+import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
 import '../../core/settings.dart';
 import 'lesson_layout.dart';
 import 'lesson_style.dart';
+import 'timetable_absences.dart';
 import 'timetable_utils.dart';
 
 /// Opens the lesson details for [blocks] (several = overlapping lessons, shown
@@ -23,6 +25,7 @@ Future<void> showLessonDetails(
   required int index,
   required NameResolver names,
   ValueChanged<TimetableTarget>? onOpenElement,
+  List<AbsenceItem> absences = const [],
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -33,6 +36,7 @@ Future<void> showLessonDetails(
       blocks: blocks,
       initialIndex: index,
       names: names,
+      absences: absences,
       onOpenElement: onOpenElement == null
           ? null
           : (t) {
@@ -51,11 +55,15 @@ class LessonDetailsSheet extends StatefulWidget {
     required this.names,
     this.initialIndex = 0,
     this.onOpenElement,
+    this.absences = const [],
   });
 
   final List<LessonBlock> blocks;
   final NameResolver names;
   final int initialIndex;
+
+  /// The viewer's own absences; those during a lesson are listed with it.
+  final List<AbsenceItem> absences;
   final ValueChanged<TimetableTarget>? onOpenElement;
 
   @override
@@ -81,6 +89,7 @@ class _LessonDetailsSheetState extends State<LessonDetailsSheet> {
           block: b,
           names: widget.names,
           onOpenElement: widget.onOpenElement,
+          absences: absencesDuring(widget.absences, b.start, b.end),
         ),
     ];
     if (pages.length == 1) {
@@ -117,11 +126,15 @@ class LessonDetailsPage extends ConsumerWidget {
     required this.block,
     required this.names,
     this.onOpenElement,
+    this.absences = const [],
   });
 
   final LessonBlock block;
   final NameResolver names;
   final ValueChanged<TimetableTarget>? onOpenElement;
+
+  /// The viewer's own absences during this lesson.
+  final List<AbsenceItem> absences;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -216,6 +229,7 @@ class LessonDetailsPage extends ConsumerWidget {
           ),
         ),
         _StatusChips(block: block, settings: settings),
+        for (final a in absences) _AbsenceNote(absence: a),
         if (noteKeys.isNotEmpty)
           _UserNoteSection(block: block, noteKeys: noteKeys),
         _ElementSection(
@@ -278,6 +292,62 @@ class LessonDetailsPage extends ConsumerWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// "Absent · reason" with the excuse state and the absence's own text.
+class _AbsenceNote extends StatelessWidget {
+  const _AbsenceNote({required this.absence});
+  final AbsenceItem absence;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = absence;
+    final theme = Theme.of(context);
+    final colors = absenceColors(context, a);
+    final status = a.excuseStatus.trim();
+    final sub = [
+      '${hhmm(minuteOfDay(a.start))} – ${hhmm(minuteOfDay(a.end))}',
+      if (status.isNotEmpty) status else a.excused ? 'Excused' : 'Unexcused',
+      if (a.text.trim().isNotEmpty) a.text.trim(),
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Material(
+        key: ValueKey('details-absence-${a.id}'),
+        color: colors.bg,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.person_off_outlined, size: 20, color: colors.fg),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      absenceLabel(a),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colors.fg,
+                      ),
+                    ),
+                    Text(
+                      sub,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.fg,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

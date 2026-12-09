@@ -5,18 +5,22 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/favourites.dart';
 import '../../core/accessibility.dart';
+import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../export/export_sheet.dart';
+import '../infocenter/absences_tab.dart' show showAbsenceDetails;
+import '../infocenter/info_providers.dart';
 import '../shell/app_drawer.dart' show isWebProvider;
 import 'day_speech.dart';
 import 'day_timeline.dart';
 import 'lesson_details_sheet.dart';
 import 'lesson_layout.dart';
 import 'open_element.dart';
+import 'timetable_absences.dart';
 import 'timetable_providers.dart';
 import 'timetable_utils.dart';
 import 'viewing_target.dart';
@@ -390,16 +394,46 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   Future<void> _showDetails(
     List<LessonBlock> blocks,
     int index,
-    NameResolver names,
-  ) async {
+    NameResolver names, [
+    List<AbsenceItem> absences = const [],
+  ]) async {
     await showLessonDetails(
       context,
       blocks: blocks,
       index: index,
       names: names,
       onOpenElement: _openElement,
+      absences: absences,
     );
     _refocus();
+  }
+
+  /// Opens the Info center's details of [a] (tapped absence strip).
+  Future<void> _showAbsence(Account account, AbsenceItem a) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final deleted = await showAbsenceDetails(
+      context,
+      account,
+      a,
+      DateTime.now(),
+    );
+    if (deleted) {
+      ref.invalidate(absencesProvider);
+      messenger.showSnackBar(const SnackBar(content: Text('Absence deleted')));
+    }
+    _refocus();
+  }
+
+  /// Pull-to-refresh of "My timetable" also reloads the absences shown in
+  /// the week starting [weekStart]; null for other timetables.
+  Future<void> Function()? _absenceRefresh(
+    Account account,
+    DateTime weekStart,
+  ) {
+    if (widget.target != null) return null;
+    final q = absenceQueryFor(account, weekStart, DateTime.now());
+    if (q == null) return null;
+    return () => forceRefresh(ref, #absences, absencesProvider(q), q);
   }
 
   /// What this screen last published to [browseDateProvider].
@@ -583,21 +617,32 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
           account: account,
           target: target,
           weekStart: weekStart,
-          builder: (context, periods, names) {
-            final model = WeekModel.build(
-              weekStart,
-              periods,
-              names,
-              showCancelled: showCancelled,
-            );
-            return WeekGrid(
-              model: model,
-              names: names,
-              onDayTap: (date) => _enterDay(date, model.weekdays),
-              onLessonTap: (blocks, index) =>
-                  _showDetails(blocks, index, names),
-            );
-          },
+          alsoRefresh: _absenceRefresh(account, weekStart),
+          builder: (context, periods, names) => Consumer(
+            builder: (context, ref, _) {
+              // Own absences, in "My timetable" only.
+              final absences = widget.target != null
+                  ? const <AbsenceItem>[]
+                  : ref.watch(
+                      weekAbsencesProvider(WeekAbsences(account, weekStart)),
+                    );
+              final model = WeekModel.build(
+                weekStart,
+                periods,
+                names,
+                showCancelled: showCancelled,
+                absences: absences,
+              );
+              return WeekGrid(
+                model: model,
+                names: names,
+                onDayTap: (date) => _enterDay(date, model.weekdays),
+                onLessonTap: (blocks, index) =>
+                    _showDetails(blocks, index, names, absences),
+                onAbsenceTap: (a) => _showAbsence(account, a),
+              );
+            },
+          ),
         );
       },
     );
@@ -618,14 +663,28 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                   account: account,
                   target: target,
                   weekStart: mondayOf(d),
-                  builder: (context, periods, names) => DayTimeline(
-                    date: d,
-                    periods: periods,
-                    names: names,
-                    showCancelled: showCancelled,
-                    onHeaderTap: _exitDay,
-                    onLessonTap: (blocks, index) =>
-                        _showDetails(blocks, index, names),
+                  alsoRefresh: _absenceRefresh(account, mondayOf(d)),
+                  builder: (context, periods, names) => Consumer(
+                    builder: (context, ref, _) {
+                      final absences = widget.target != null
+                          ? const <AbsenceItem>[]
+                          : ref.watch(
+                              weekAbsencesProvider(
+                                WeekAbsences(account, mondayOf(d)),
+                              ),
+                            );
+                      return DayTimeline(
+                        date: d,
+                        periods: periods,
+                        names: names,
+                        showCancelled: showCancelled,
+                        absences: absences,
+                        onHeaderTap: _exitDay,
+                        onLessonTap: (blocks, index) =>
+                            _showDetails(blocks, index, names, absences),
+                        onAbsenceTap: (a) => _showAbsence(account, a),
+                      );
+                    },
                   ),
                 );
               },

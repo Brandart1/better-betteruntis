@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import 'day_header.dart';
 import 'lesson_layout.dart';
+import 'timetable_absences.dart';
 import 'timetable_canvas.dart';
 import 'timetable_utils.dart';
 
@@ -22,6 +24,8 @@ class DayTimeline extends StatelessWidget {
     this.showCancelled = true,
     this.onHeaderTap,
     this.onLessonTap,
+    this.absences = const [],
+    this.onAbsenceTap,
   });
 
   final DateTime date;
@@ -32,6 +36,10 @@ class DayTimeline extends StatelessWidget {
   final bool showCancelled;
   final VoidCallback? onHeaderTap;
   final LessonTapCallback? onLessonTap;
+
+  /// The viewer's own absences (any day; filtered here).
+  final List<AbsenceItem> absences;
+  final ValueChanged<AbsenceItem>? onAbsenceTap;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +75,14 @@ class DayTimeline extends StatelessWidget {
           child: Stack(
             children: [
               TimetableCanvas(
-                days: [DayColumnData(date, blocks, holiday)],
+                days: [
+                  DayColumnData(
+                    date,
+                    blocks,
+                    holiday,
+                    absences: absenceSpansOn(absences, date),
+                  ),
+                ],
                 names: names,
                 startMinute: start,
                 endMinute: end,
@@ -75,6 +90,7 @@ class DayTimeline extends StatelessWidget {
                 minPxPerMinute: 1.4,
                 detailed: true,
                 onLessonTap: onLessonTap,
+                onAbsenceTap: onAbsenceTap,
               ),
               if (empty)
                 IgnorePointer(

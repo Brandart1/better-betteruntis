@@ -8,7 +8,8 @@ import '../../core/interfaces.dart';
 import '../../core/models.dart';
 
 /// Key of one info stream. Equality uses the account id (not the instance)
-/// so re-emitted accounts don't resubscribe.
+/// so re-emitted accounts don't resubscribe; the selected child counts too,
+/// because a parent's data is that child's.
 class InfoQuery {
   const InfoQuery(this.account, {this.start, this.end, this.onlyMine = false});
 
@@ -23,12 +24,14 @@ class InfoQuery {
   bool operator ==(Object other) =>
       other is InfoQuery &&
       other.account.id == account.id &&
+      other.account.selectedChildId == account.selectedChildId &&
       other.start == start &&
       other.end == end &&
       other.onlyMine == onlyMine;
 
   @override
-  int get hashCode => Object.hash(account.id, start, end, onlyMine);
+  int get hashCode =>
+      Object.hash(account.id, account.selectedChildId, start, end, onlyMine);
 }
 
 /// Queries whose next subscription should bypass the freshness window
@@ -59,7 +62,12 @@ final homeworkProvider = StreamProvider.autoDispose
     .family<Cached<List<HomeworkItem>>, InfoQuery>(
       (ref, q) => ref
           .watch(infoCenterRepositoryProvider)
-          .homework(q.account, q.start!, q.end!, force: _takeForce(ref, #homework, q)),
+          .homework(
+            q.account,
+            q.start!,
+            q.end!,
+            force: _takeForce(ref, #homework, q),
+          ),
       retry: (_, _) => null,
     );
 
@@ -67,7 +75,12 @@ final examsProvider = StreamProvider.autoDispose
     .family<Cached<List<ExamItem>>, InfoQuery>(
       (ref, q) => ref
           .watch(infoCenterRepositoryProvider)
-          .exams(q.account, q.start!, q.end!, force: _takeForce(ref, #exams, q)),
+          .exams(
+            q.account,
+            q.start!,
+            q.end!,
+            force: _takeForce(ref, #exams, q),
+          ),
       retry: (_, _) => null,
     );
 
@@ -75,7 +88,12 @@ final absencesProvider = StreamProvider.autoDispose
     .family<Cached<List<AbsenceItem>>, InfoQuery>(
       (ref, q) => ref
           .watch(infoCenterRepositoryProvider)
-          .absences(q.account, q.start!, q.end!, force: _takeForce(ref, #absences, q)),
+          .absences(
+            q.account,
+            q.start!,
+            q.end!,
+            force: _takeForce(ref, #absences, q),
+          ),
       retry: (_, _) => null,
     );
 
@@ -95,7 +113,8 @@ final officeHoursProvider = StreamProvider.autoDispose
 /// Full inbox message, keyed by (account id, message id).
 final inboxMessageProvider = FutureProvider.autoDispose
     .family<InboxMessageDetail, (Account, int)>(
-      (ref, k) => ref.watch(infoCenterRepositoryProvider).inboxMessage(k.$1, k.$2),
+      (ref, k) =>
+          ref.watch(infoCenterRepositoryProvider).inboxMessage(k.$1, k.$2),
       retry: (_, _) => null,
     );
 
@@ -113,7 +132,8 @@ Future<void> forceRefresh<T>(
   ref.invalidate(provider);
   final done = Completer<void>();
   final sub = ref.listenManual<AsyncValue<Cached<T>>>(provider, (_, next) {
-    final settled = next.hasError ||
+    final settled =
+        next.hasError ||
         (!next.isLoading && next.hasValue && !next.requireValue.refreshing);
     if (settled && !done.isCompleted) done.complete();
   });
