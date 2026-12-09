@@ -611,13 +611,118 @@ class UntisApiImpl
     required OfficeHourItem officeHour,
   }) async {
     final params = officeHourSlotsParams(officeHour);
-    _recordRequest('getOfficeHourRegistrations2017', params);
-    final raw = await _rpc.call(
-      rpcUrl(host, school),
-      'getOfficeHourRegistrations2017',
-      {...params, 'auth': _rpc.auth(auth)},
-    );
-    return parseOfficeHourSlots(raw, officeHourDay(officeHour));
+    return _officeHourCall(host, school, auth, () async {
+      _recordRequest('getOfficeHourRegistrations2017', params);
+      final raw = await _rpc.call(
+        rpcUrl(host, school),
+        'getOfficeHourRegistrations2017',
+        {...params, 'auth': _rpc.auth(auth)},
+      );
+      return parseOfficeHourSlots(raw, officeHourDay(officeHour));
+    }, () => _officeHourWebSlots(host, school, auth, officeHour));
+  }
+
+  // ---- Office hours through the website's own calls ----------------------
+  // /WebUntis/api/public/officehours/..., web session (cookie, CSRF header on
+  // POST / DELETE). Used per account once the JSON-RPC calls were refused as
+  // unknown / not allowed ([officeHourNeedsWebFallback]), for the session.
+
+  /// Accounts (`host|school|user`) that use the website calls.
+  final _officeHoursWeb = <String>{};
+
+  Future<T> _officeHourCall<T>(
+    String host,
+    String school,
+    UntisCredentials auth,
+    Future<T> Function() viaRpc,
+    Future<T> Function() viaWeb,
+  ) async {
+    final key = '$host|$school|${auth.username}';
+    if (_officeHoursWeb.contains(key)) return viaWeb();
+    try {
+      return await viaRpc();
+    } on UntisException catch (e) {
+      if (!officeHourNeedsWebFallback(e)) rethrow;
+      _officeHoursWeb.add(key);
+      _rpc.record(
+        'office hours: JSON-RPC refused, using the website calls',
+        jsonEncode({'code': e.code, 'message': e.message}),
+      );
+      return viaWeb();
+    }
+  }
+
+  static String _officeHoursUrl(String host, String path) =>
+      'https://$host/WebUntis/api/public/officehours/$path';
+
+  static const _officeHoursSession =
+      'The school\'s server asked for a browser login for office hours. '
+      'Please use the WebUntis website for now.';
+  static const _officeHoursDenied =
+      "Your school doesn't allow this for your account (HTTP 403).";
+
+  Future<Object?> _officeHoursWebCall(
+    String host,
+    String school,
+    UntisCredentials auth,
+    String method,
+    String path,
+    String label, {
+    Object? body,
+  }) => _classic(
+    host,
+    school,
+    auth,
+    method,
+    _officeHoursUrl(host, path),
+    label,
+    body: body,
+    sessionMessage: _officeHoursSession,
+    deniedMessage: _officeHoursDenied,
+  );
+
+  Future<OfficeHourSlots> _officeHourWebSlots(
+    String host,
+    String school,
+    UntisCredentials auth,
+    OfficeHourItem o,
+  ) async => parseOfficeHourWebSlots(
+    await _officeHoursWebCall(
+      host,
+      school,
+      auth,
+      'GET',
+      'registrationdata?${officeHourWebSlotsQuery(o)}',
+      'REST officehours registrationdata periodId=${o.id}',
+    ),
+    officeHourDay(o),
+  );
+
+  @override
+  Future<List<OfficeHourRegistration>> officeHourRegistrations({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+  }) async {
+    try {
+      return parseOfficeHourRegistrations(
+        await _officeHoursWebCall(
+          host,
+          school,
+          auth,
+          'GET',
+          'teacherRegistrations',
+          'REST officehours teacherRegistrations',
+        ),
+      );
+    } on UntisException catch (e) {
+      // Not a teacher / not offered: nobody registered.
+      if (e.code == UntisException.noRight ||
+          e.message.contains('(HTTP 404)')) {
+        return const [];
+      }
+      rethrow;
+    }
   }
 
   @override
@@ -636,13 +741,42 @@ class UntisApiImpl
       userText: userText,
       teacherText: teacherText,
     );
-    _recordRequest('submitOfficeHourRegistration2017', params);
-    final raw = await _rpc.call(
-      rpcUrl(host, school),
-      'submitOfficeHourRegistration2017',
-      {...params, 'auth': _rpc.auth(auth)},
+    return _officeHourCall(
+      host,
+      school,
+      auth,
+      () async {
+        _recordRequest('submitOfficeHourRegistration2017', params);
+        final raw = await _rpc.call(
+          rpcUrl(host, school),
+          'submitOfficeHourRegistration2017',
+          {...params, 'auth': _rpc.auth(auth)},
+        );
+        return parseOfficeHourSlots(raw, officeHourDay(officeHour));
+      },
+      () async {
+        final body = bookOfficeHourWebBody(
+          officeHour,
+          slot,
+          userText: userText,
+          teacherText: teacherText,
+        );
+        _recordRequest('REST officehours POST registrations', body);
+        officeHourWebData(
+          await _officeHoursWebCall(
+            host,
+            school,
+            auth,
+            'POST',
+            'registrations',
+            'REST officehours POST registrations periodId=${officeHour.id}',
+            body: body,
+          ),
+        );
+        // The answer's shape is unknown: read the slots again.
+        return _officeHourWebSlots(host, school, auth, officeHour);
+      },
     );
-    return parseOfficeHourSlots(raw, officeHourDay(officeHour));
   }
 
   @override
@@ -654,11 +788,32 @@ class UntisApiImpl
     String userText = '',
   }) async {
     final params = cancelOfficeHourParams(officeHour, userText: userText);
-    _recordRequest('deleteOfficeHourRegistration2017', params);
-    await _rpc.call(rpcUrl(host, school), 'deleteOfficeHourRegistration2017', {
-      ...params,
-      'auth': _rpc.auth(auth),
-    });
+    await _officeHourCall<void>(
+      host,
+      school,
+      auth,
+      () async {
+        _recordRequest('deleteOfficeHourRegistration2017', params);
+        await _rpc.call(
+          rpcUrl(host, school),
+          'deleteOfficeHourRegistration2017',
+          {...params, 'auth': _rpc.auth(auth)},
+        );
+      },
+      () async {
+        _recordRequest('REST officehours DELETE registrations', params);
+        officeHourWebData(
+          await _officeHoursWebCall(
+            host,
+            school,
+            auth,
+            'DELETE',
+            'registrations?${cancelOfficeHourWebQuery(officeHour, userText: userText)}',
+            'REST officehours DELETE registrations periodId=${officeHour.id}',
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -2808,6 +2963,8 @@ class UntisApiImpl
     String url,
     String label, {
     Object? body,
+    String? sessionMessage,
+    String? deniedMessage,
   }) async {
     final key = '$host|$school|${auth.username}';
     final wasCached = _webSessions.containsKey(key);
@@ -2836,12 +2993,13 @@ class UntisApiImpl
     final text = resp.data ?? '';
     final looksHtml = text.trimLeft().startsWith('<');
     if ((status >= 300 && status < 400) || (looksHtml && status < 400)) {
-      throw const UntisException(
+      throw UntisException(
         sessionRequired,
-        "The school's server didn't accept the app's sign-in for this "
-        'function (it asked for a browser login). Please report the absence '
-        'on the WebUntis website for now, and send the Debug log so this '
-        'can be fixed.',
+        sessionMessage ??
+            "The school's server didn't accept the app's sign-in for this "
+                'function (it asked for a browser login). Please report the '
+                'absence on the WebUntis website for now, and send the Debug '
+                'log so this can be fixed.',
       );
     }
     Object? decoded;
@@ -2856,6 +3014,7 @@ class UntisApiImpl
       throw UntisException(
         UntisException.noRight,
         parseRestErrorMessage(decoded) ??
+            deniedMessage ??
             "Your school doesn't allow reporting absences for this account "
                 '(HTTP 403).',
       );

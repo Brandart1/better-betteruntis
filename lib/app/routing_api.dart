@@ -712,6 +712,15 @@ class RoutingUntisApi
   }
 
   @override
+  Future<List<OfficeHourRegistration>> officeHourRegistrations({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+  }) =>
+      _officeHours(host)
+          .officeHourRegistrations(host: host, school: school, auth: auth);
+
+  @override
   Future<OfficeHourSlots> officeHourSlots({
     required String host,
     required String school,

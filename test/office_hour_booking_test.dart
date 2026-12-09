@@ -77,6 +77,13 @@ class ApiBooking implements OfficeHourBookingRepository {
   bool supports(Account account) => true;
 
   @override
+  bool supportsRegistrations(Account account) => false;
+
+  @override
+  Future<List<OfficeHourRegistration>> registrations(Account account) async =>
+      const [];
+
+  @override
   Future<OfficeHourSlots> slots(Account account, OfficeHourItem o) =>
       api.officeHourSlots(host: 'h', school: 's', auth: creds, officeHour: o);
 

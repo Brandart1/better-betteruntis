@@ -2540,6 +2540,41 @@ class FakeUntisApi
     );
   }
 
+  /// Demo: who registered for the teacher's office hours (two days, one
+  /// registration without a note).
+  @override
+  Future<List<OfficeHourRegistration>> officeHourRegistrations({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+  }) async {
+    await _delay();
+    final today = _day(DateTime.now(), 0);
+    OfficeHourRegistration at(
+      int day,
+      int h,
+      int min,
+      String user,
+      List<String> kids,
+      String text,
+    ) {
+      final s = _day(today, day).add(Duration(hours: h, minutes: min));
+      return OfficeHourRegistration(
+        start: s,
+        end: s.add(const Duration(minutes: 10)),
+        username: user,
+        students: kids,
+        text: text,
+      );
+    }
+
+    return [
+      at(2, 15, 0, 'Berger Anna', ['Berger Max'], 'Maths grade, please'),
+      at(2, 15, 10, 'Huber Karl', ['Huber Lea', 'Huber Tim'], ''),
+      at(9, 16, 20, 'Weber Sonja', ['Weber Ida'], 'Class trip'),
+    ];
+  }
+
   @override
   Future<OfficeHourSlots> officeHourSlots({
     required String host,

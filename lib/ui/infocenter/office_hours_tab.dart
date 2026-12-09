@@ -9,6 +9,7 @@ import '../timetable/timetable_utils.dart';
 import 'info_common.dart';
 import 'info_providers.dart';
 import 'office_hour_booking_sheet.dart';
+import 'office_hour_registrations_screen.dart';
 import '../common/search_field.dart';
 
 /// Office hours of the next 2 weeks, grouped by teacher (A–Z), each
@@ -142,11 +143,31 @@ class _OfficeHoursTabState extends ConsumerState<OfficeHoursTab> {
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
           const SizedBox(height: 8),
-          FilterChip(
-            key: const ValueKey('officehours-only-mine'),
-            label: const Text('Only my class'),
-            selected: _onlyMine,
-            onSelected: (v) => setState(() => _onlyMine = v),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilterChip(
+                key: const ValueKey('officehours-only-mine'),
+                label: const Text('Only my class'),
+                selected: _onlyMine,
+                onSelected: (v) => setState(() => _onlyMine = v),
+              ),
+              if (ref
+                  .watch(officeHourBookingRepositoryProvider)
+                  .supportsRegistrations(widget.account))
+                ActionChip(
+                  key: const ValueKey('officehours-registrations'),
+                  avatar: const Icon(Icons.how_to_reg_outlined, size: 18),
+                  label: const Text('Registrations for my office hours'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => OfficeHourRegistrationsScreen(
+                        account: widget.account,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

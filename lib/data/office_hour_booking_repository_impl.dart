@@ -1,3 +1,4 @@
+import '../core/class_register.dart' show hasClassRegister;
 import '../core/info.dart';
 import '../core/interfaces.dart';
 import '../core/models.dart';
@@ -22,6 +23,18 @@ class OfficeHourBookingRepositoryImpl implements OfficeHourBookingRepository {
 
   @override
   bool supports(Account account) => api is OfficeHourBookingApi;
+
+  @override
+  bool supportsRegistrations(Account account) =>
+      api is OfficeHourBookingApi && hasClassRegister(account);
+
+  @override
+  Future<List<OfficeHourRegistration>> registrations(Account account) async =>
+      _api().officeHourRegistrations(
+        host: account.host,
+        school: account.school.loginName,
+        auth: await accounts.credentials(account.id),
+      );
 
   @override
   Future<OfficeHourSlots> slots(Account account, OfficeHourItem o) async =>
