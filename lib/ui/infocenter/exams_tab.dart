@@ -25,16 +25,23 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
   bool _showPast = false;
 
   /// Custom exams: edit their details.
-  VoidCallback? _editor(ExamItem e) => e.custom == null
-      ? null
-      : () => editCustomExam(context, ref, e.custom!);
+  VoidCallback? _editor(ExamItem e) =>
+      e.custom == null ? null : () => editCustomExam(context, ref, e.custom!);
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final today = dateOnly(now);
-    final upQ = InfoQuery(widget.account, start: today, end: addDays(today, 56));
-    final pastQ = InfoQuery(widget.account, start: addDays(today, -56), end: today);
+    final upQ = InfoQuery(
+      widget.account,
+      start: today,
+      end: addDays(today, 56),
+    );
+    final pastQ = InfoQuery(
+      widget.account,
+      start: addDays(today, -56),
+      end: today,
+    );
     final upP = examsProvider(upQ);
     final pastP = examsProvider(pastQ);
     final up = ref.watch(upP);
@@ -90,12 +97,7 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
           SliverList.list(
             children: [
               for (final e in upcoming)
-                ExamCard(
-                  exam: e,
-                  names: names,
-                  now: now,
-                  onTap: _editor(e),
-                ),
+                ExamCard(exam: e, names: names, now: now, onTap: _editor(e)),
             ],
           ),
         ],
@@ -107,9 +109,8 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               title: Text(
                 pastStatus.hasData ? 'Past (${pastItems.length})' : 'Past',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.primary),
               ),
               trailing: Icon(_showPast ? Icons.expand_less : Icons.expand_more),
               onTap: () => setState(() => _showPast = !_showPast),
@@ -124,7 +125,8 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
                       title: const Text('Could not load past exams'),
                       subtitle: Text(describeInfoError(pastStatus.error)),
                       trailing: TextButton(
-                        onPressed: () => forceRefresh(ref, #exams, pastP, pastQ),
+                        onPressed: () =>
+                            forceRefresh(ref, #exams, pastP, pastQ),
                         child: const Text('Retry'),
                       ),
                     )
@@ -187,16 +189,29 @@ class ExamCard extends StatelessWidget {
     final e = exam;
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final subject = e.subjectId == null
-        ? null
-        : resolveName(names, ElementType.subject, e.subjectId!);
+    final subject =
+        (e.subjectId == null
+            ? null
+            : resolveName(names, ElementType.subject, e.subjectId!)) ??
+        (e.subjectName.isEmpty ? null : e.subjectName);
     final title = [
       ?subject,
       if (e.name.trim().isNotEmpty && e.name.trim() != subject) e.name.trim(),
     ];
-    final rooms = resolveNames(names, ElementType.room, e.roomIds, long: false);
-    final teachers = resolveNames(names, ElementType.teacher, e.teacherIds);
-    final classes = resolveNames(names, ElementType.klasse, e.klassenIds, long: false);
+    List<String> orNames(List<String> resolved, List<String> inline) =>
+        resolved.isNotEmpty ? resolved : inline;
+    final rooms = orNames(
+      resolveNames(names, ElementType.room, e.roomIds, long: false),
+      e.roomNames,
+    );
+    final teachers = orNames(
+      resolveNames(names, ElementType.teacher, e.teacherIds),
+      e.teacherNames,
+    );
+    final classes = orNames(
+      resolveNames(names, ElementType.klasse, e.klassenIds, long: false),
+      e.klassenNames,
+    );
     final soon = !past && daysUntil(e.start, now) <= 2;
     final muted = past ? cs.onSurfaceVariant : null;
 
@@ -245,7 +260,9 @@ class ExamCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             title.isEmpty ? 'Exam' : title.join(' · '),
-                            style: theme.textTheme.titleSmall?.copyWith(color: muted),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: muted,
+                            ),
                           ),
                         ),
                         if (e.custom != null) ...[
@@ -264,16 +281,26 @@ class ExamCard extends StatelessWidget {
                     if (e.examType.trim().isNotEmpty)
                       Text(
                         e.examType.trim(),
-                        style: theme.textTheme.bodySmall?.copyWith(color: cs.primary),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.primary,
+                        ),
                       ),
                     line(Icons.access_time, when),
-                    if (rooms.isNotEmpty) line(Icons.room_outlined, rooms.join(', ')),
-                    if (teachers.isNotEmpty) line(Icons.person_outline, teachers.join(', ')),
-                    if (classes.isNotEmpty) line(Icons.groups_outlined, classes.join(', ')),
+                    if (rooms.isNotEmpty)
+                      line(Icons.room_outlined, rooms.join(', ')),
+                    if (teachers.isNotEmpty)
+                      line(Icons.person_outline, teachers.join(', ')),
+                    if (classes.isNotEmpty)
+                      line(Icons.groups_outlined, classes.join(', ')),
+                    if (e.grade.trim().isNotEmpty)
+                      line(Icons.grade_outlined, 'Grade: ${e.grade.trim()}'),
                     if (e.text.trim().isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Text(e.text.trim(), style: theme.textTheme.bodyMedium),
+                        child: Text(
+                          e.text.trim(),
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       ),
                   ],
                 ),
@@ -300,7 +327,10 @@ class _DateBadge extends StatelessWidget {
     return Container(
       width: 48,
       padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Column(
         children: [
           Text(

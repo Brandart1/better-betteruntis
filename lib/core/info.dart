@@ -116,6 +116,11 @@ class ExamItem {
     this.klassenIds = const [],
     this.roomIds = const [],
     this.teacherIds = const [],
+    this.subjectName = '',
+    this.klassenNames = const [],
+    this.roomNames = const [],
+    this.teacherNames = const [],
+    this.grade = '',
     this.custom,
   });
 
@@ -129,6 +134,16 @@ class ExamItem {
   final List<int> klassenIds;
   final List<int> roomIds;
   final List<int> teacherIds;
+
+  /// Names sent inline by the website's exam list (REST); shown when the ids
+  /// cannot be resolved from master data.
+  final String subjectName;
+  final List<String> klassenNames;
+  final List<String> roomNames;
+  final List<String> teacherNames;
+
+  /// The pupil's grade for this exam as the school shows it, '' when none.
+  final String grade;
 
   /// Set for an exam the user marked themselves.
   final CustomSource? custom;
@@ -223,6 +238,7 @@ class AbsenceRecord {
     required this.start,
     required this.end,
     this.canEdit = false,
+    this.canDelete = false,
     this.createdUser = '',
     this.updatedUser = '',
     this.created,
@@ -235,6 +251,10 @@ class AbsenceRecord {
 
   /// The school's `canEdit`: this account may still delete it.
   final bool canEdit;
+
+  /// The school's `canDelete` of `absences/meta` (false when unknown): only
+  /// then is deleting offered.
+  final bool canDelete;
 
   /// Teacher short name (e.g. "Fch") or a parent's login (an email).
   final String createdUser;
@@ -329,7 +349,12 @@ abstract interface class InfoCenterApi {
 
 /// One emission of a cache-first info stream.
 class Cached<T> {
-  const Cached({this.data, this.fetchedAt, this.error, this.refreshing = false});
+  const Cached({
+    this.data,
+    this.fetchedAt,
+    this.error,
+    this.refreshing = false,
+  });
 
   /// Cached or fresh data; null while nothing is known yet.
   final T? data;
@@ -347,12 +372,31 @@ class Cached<T> {
 /// (e.g. pull-to-refresh invalidating the provider) triggers a new refresh;
 /// pass `force: true` to bypass the freshness window.
 abstract interface class InfoCenterRepository {
-  Stream<Cached<List<Message>>> messagesOfDay(Account a, DateTime day, {bool force = false});
+  Stream<Cached<List<Message>>> messagesOfDay(
+    Account a,
+    DateTime day, {
+    bool force = false,
+  });
   Stream<Cached<List<InboxMessage>>> inbox(Account a, {bool force = false});
   Future<InboxMessageDetail> inboxMessage(Account a, int id);
-  Stream<Cached<List<HomeworkItem>>> homework(Account a, DateTime start, DateTime end, {bool force = false});
-  Stream<Cached<List<ExamItem>>> exams(Account a, DateTime start, DateTime end, {bool force = false});
-  Stream<Cached<List<AbsenceItem>>> absences(Account a, DateTime start, DateTime end, {bool force = false});
+  Stream<Cached<List<HomeworkItem>>> homework(
+    Account a,
+    DateTime start,
+    DateTime end, {
+    bool force = false,
+  });
+  Stream<Cached<List<ExamItem>>> exams(
+    Account a,
+    DateTime start,
+    DateTime end, {
+    bool force = false,
+  });
+  Stream<Cached<List<AbsenceItem>>> absences(
+    Account a,
+    DateTime start,
+    DateTime end, {
+    bool force = false,
+  });
 
   /// Reasons and defaults for reporting an absence for [studentId] (a child
   /// of parent account [a]). Never throws for a missing reason list; throws
@@ -373,6 +417,7 @@ abstract interface class InfoCenterRepository {
   /// Deletes absence [id] of the selected child. On success the cached
   /// absences of [a] are dropped. Throws [UntisException].
   Future<void> deleteAbsence(Account a, int id);
+
   /// Office hours of all teachers, or with [onlyMyClass] those of the
   /// account's (or selected child's) class.
   Stream<Cached<List<OfficeHourItem>>> officeHours(

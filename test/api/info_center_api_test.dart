@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:better_betteruntis/api/parsers.dart';
 import 'package:better_betteruntis/api/untis_api_impl.dart';
+import 'package:better_betteruntis/core/info.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/models.dart';
 import 'package:dio/dio.dart';
@@ -170,6 +172,143 @@ void main() {
     expect(adapter.requests[1].rpcMethod, 'getOfficeHours2017');
     expect(adapter.requests[1].params!['klasseId'], 3);
     expect(adapter.requests[1].params!['startDate'], '2026-11-09');
+  });
+
+  group('exams from the website list', () {
+    Map<String, Object?> restExam(int id, String start, {Object? grade}) => {
+      'exam': {
+        'examId': id,
+        'examType': {'id': 3, 'displayName': 'Schularbeit'},
+        'examName': 'SA 1',
+        'examText': 'Kapitel 3',
+        'examStart': start,
+        'examEnd': start.replaceFirst('08:00', '08:50'),
+        'subject': {'id': 21, 'displayName': 'M', 'longName': 'Mathematik'},
+        'classes': [
+          {'id': 3, 'displayName': '3A'},
+        ],
+        'teachers': [
+          {'id': 11, 'displayName': 'Muster', 'shortName': 'MU'},
+        ],
+        'rooms': [
+          {'id': 5, 'displayName': 'R5'},
+        ],
+      },
+      'grade': grade,
+      'stateByDate': 'FUTURE',
+      'student': 'x',
+    };
+
+    test('parseRestExams: fields, grade object, three lists', () {
+      final items = parseRestExams({
+        'examsDone': [
+          restExam(1, '2026-11-02T08:00:00', grade: {'displayName': 'Gut'}),
+        ],
+        'examsUpcoming': <Object?>[],
+        'examsFuture': [restExam(2, '2026-12-20T08:00:00')],
+      });
+      expect(items.map((e) => e.id), [1, 2]);
+      final e = items.first;
+      expect(e.examType, 'Schularbeit');
+      expect(e.text, 'Kapitel 3');
+      expect(e.subjectName, 'Mathematik');
+      expect(e.subjectId, 21);
+      expect(e.roomNames, ['R5']);
+      expect(e.teacherNames, ['Muster']);
+      expect(e.klassenNames, ['3A']);
+      expect(e.start, DateTime(2026, 11, 2, 8));
+      expect(e.end, DateTime(2026, 11, 2, 8, 50));
+      expect(e.grade, 'Gut');
+      expect(items.last.grade, '');
+      expect(parseRestExams('nonsense'), isEmpty);
+      expect(parseRestExams({'examsDone': 'x'}), isEmpty);
+    });
+
+    test('mergeExams: by id, else start + subject; old extras stay', () {
+      final rest = parseRestExams({
+        'examsFuture': [
+          restExam(1, '2026-11-20T08:00:00'),
+          restExam(9, '2026-11-25T08:00:00'),
+        ],
+      });
+      final old = [
+        ExamItem(
+          id: 1,
+          start: DateTime(2026, 11, 20, 8),
+          end: DateTime(2026, 11, 20, 9),
+          name: 'old name',
+          roomIds: const [77],
+        ),
+        ExamItem(
+          id: 500,
+          start: DateTime(2026, 11, 25, 8),
+          end: DateTime(2026, 11, 25, 9),
+          subjectId: 21,
+          klassenIds: const [8],
+        ),
+        ExamItem(
+          id: 600,
+          start: DateTime(2026, 12, 1, 8),
+          end: DateTime(2026, 12, 1, 9),
+        ),
+      ];
+      final m = mergeExams(old, rest);
+      expect(m.map((e) => e.id), [1, 9, 600]);
+      expect(m[0].name, 'SA 1');
+      expect(m[0].roomIds, [5]);
+      expect(m[1].examType, 'Schularbeit');
+      expect(m[2].id, 600);
+      expect(mergeExams(old, const []), same(old));
+    });
+
+    test(
+      'exams: merged for a pupil, REST failure keeps the old list',
+      () async {
+        var restStatus = 200;
+        handler = (r) {
+          if (r.rpcMethod == 'getExams2017') {
+            return rpc({
+              'exams': [
+                {'id': 1, 'startDateTime': '2026-11-20T08:00'},
+              ],
+            });
+          }
+          if (r.uri.path.contains('/exams/')) {
+            return (
+              status: restStatus,
+              body: restStatus == 200
+                  ? {
+                      'examsFuture': [restExam(1, '2026-11-20T08:00:00')],
+                    }
+                  : {'errors': 'no'},
+            );
+          }
+          return rpc({'token': 't'});
+        };
+        Future<List<ExamItem>> load() => api.exams(
+          host: host,
+          school: schoolName,
+          auth: creds,
+          target: const TimetableTarget(ElementType.student, 7),
+          start: DateTime(2026, 11, 1),
+          end: DateTime(2026, 11, 30),
+        );
+        final ok = await load();
+        expect(ok.single.examType, 'Schularbeit');
+        final q = adapter.requests
+            .firstWhere((r) => r.uri.path.endsWith('/exams/for-student'))
+            .uri
+            .queryParameters;
+        expect(q, {'start': '2026-11-01', 'end': '2026-11-30'});
+
+        restStatus = 403;
+        final api2 = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
+        api = api2;
+        final failed = await load();
+        expect(failed.single.examType, '');
+        expect(failed.single.id, 1);
+      },
+    );
   });
 
   group('absences', () {

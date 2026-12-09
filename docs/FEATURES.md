@@ -43,8 +43,10 @@ Legend: `[ ]` todo · `[~]` partial · `[x]` done · **P** = polish / beyond par
 ## Info center
 - [ ] Messages of the day + inbox, attachments, clickable links
 - [ ] Events: exams, homework
+- [ ] Exams also come from the website's own list (type, text, rooms, teachers, your grade) when the school answers it; otherwise as before
 - [ ] Absences with filter (only unexcused, reverse, time range: school year / 7 / 14 / 30 / 90 days)
 - [ ] Parents: report an absence for a child (reason, from/until, note); endpoint assumed, see API.md
+- [ ] Delete an absence you reported (with confirmation), only where the school allows it (`canDelete`)
 - [ ] Office hours
 
 ## Free rooms

@@ -122,6 +122,147 @@ List<ExamItem> parseExamItems(Object? raw) {
   return items;
 }
 
+/// Name of a REST reference `{id, displayName, shortName, longName}`.
+String _refName(Object? ref, {bool long = false}) {
+  final m = _map(ref);
+  final keys = long
+      ? const ['longName', 'displayName', 'shortName']
+      : const ['displayName', 'shortName', 'longName'];
+  return _firstStr(m, keys) ?? '';
+}
+
+Iterable<Map<String, Object?>> _refs(Object? v) => _maps(v);
+
+/// `GET /api/rest/view/v1/exams/for-student|for-guardian`:
+/// `{examsDone, examsUpcoming, examsFuture: [{exam:{examId, examType{},
+/// examName, examText, examStart, examEnd, subject{}, classes[], teachers[],
+/// rooms[]}, grade, …}]}`. Every item is an [ExamItem]; items without a start
+/// are skipped. The grade is the `displayName` of the grade object (or the
+/// value itself when it is a string or number).
+List<ExamItem> parseRestExams(Object? raw) {
+  final j = _map(raw);
+  final out = <ExamItem>[];
+  for (final key in const ['examsDone', 'examsUpcoming', 'examsFuture']) {
+    for (final item in _maps(j[key])) {
+      // The guardian answer may be flat; accept an exam without the wrapper.
+      final e = item['exam'] is Map ? _map(item['exam']) : item;
+      if (e['deleted'] == true) continue;
+      final start = parseDateTime(e['examStart']) ?? parseDateTime(e['start']);
+      if (start == null) continue;
+      final end =
+          parseDateTime(e['examEnd']) ?? parseDateTime(e['end']) ?? start;
+      final type = e['examType'];
+      final subject = _map(e['subject']);
+      final g = item['grade'];
+      final grade = switch (g) {
+        final Map<Object?, Object?> m =>
+          _firstStr(_map(m), const [
+                'displayName',
+                'name',
+                'shortName',
+                'longName',
+              ]) ??
+              '',
+        final String s => s.trim(),
+        final num n => '$n',
+        _ => '',
+      };
+      out.add(
+        ExamItem(
+          id: _int(e['examId'] ?? e['id']),
+          start: start,
+          end: end.isBefore(start) ? start : end,
+          examType: type is Map
+              ? _refName(type, long: true)
+              : _str(type).trim(),
+          name: _str(e['examName'] ?? e['name']).trim(),
+          text: _str(e['examText'] ?? e['text']).trim(),
+          subjectId: _id(subject['id']),
+          subjectName: _refName(subject, long: true),
+          klassenIds: [for (final r in _refs(e['classes'])) ?_id(r['id'])],
+          roomIds: [for (final r in _refs(e['rooms'])) ?_id(r['id'])],
+          teacherIds: [for (final r in _refs(e['teachers'])) ?_id(r['id'])],
+          klassenNames: [
+            for (final r in _refs(e['classes']))
+              if (_refName(r).isNotEmpty) _refName(r),
+          ],
+          roomNames: [
+            for (final r in _refs(e['rooms']))
+              if (_refName(r).isNotEmpty) _refName(r),
+          ],
+          teacherNames: [
+            for (final r in _refs(e['teachers']))
+              if (_refName(r, long: true).isNotEmpty) _refName(r, long: true),
+          ],
+          grade: grade,
+        ),
+      );
+    }
+  }
+  out.sort((a, b) => a.start.compareTo(b.start));
+  return out;
+}
+
+/// The website's exams ([rest], richer) joined with the JSON-RPC ones
+/// ([old]): matched by exam id, else by start time and subject. A matched pair
+/// keeps the REST values and fills what the REST item lacks from the old one.
+/// Old exams without a REST counterpart stay. Sorted by start.
+List<ExamItem> mergeExams(List<ExamItem> old, List<ExamItem> rest) {
+  if (rest.isEmpty) return old;
+  final used = <int>{};
+  ExamItem? findOld(ExamItem r) {
+    for (var i = 0; i < old.length; i++) {
+      if (!used.contains(i) && old[i].id != 0 && old[i].id == r.id) {
+        used.add(i);
+        return old[i];
+      }
+    }
+    for (var i = 0; i < old.length; i++) {
+      final o = old[i];
+      if (!used.contains(i) &&
+          o.start == r.start &&
+          o.subjectId != null &&
+          o.subjectId == r.subjectId) {
+        used.add(i);
+        return o;
+      }
+    }
+    return null;
+  }
+
+  List<T> pick<T>(List<T> a, List<T> b) => a.isNotEmpty ? a : b;
+  final merged = <ExamItem>[];
+  for (final r in rest) {
+    final o = findOld(r);
+    merged.add(
+      o == null
+          ? r
+          : ExamItem(
+              id: r.id != 0 ? r.id : o.id,
+              start: r.start,
+              end: r.end,
+              examType: r.examType.isNotEmpty ? r.examType : o.examType,
+              name: r.name.isNotEmpty ? r.name : o.name,
+              text: r.text.isNotEmpty ? r.text : o.text,
+              subjectId: r.subjectId ?? o.subjectId,
+              subjectName: r.subjectName,
+              klassenIds: pick(r.klassenIds, o.klassenIds),
+              roomIds: pick(r.roomIds, o.roomIds),
+              teacherIds: pick(r.teacherIds, o.teacherIds),
+              klassenNames: r.klassenNames,
+              roomNames: r.roomNames,
+              teacherNames: r.teacherNames,
+              grade: r.grade,
+            ),
+    );
+  }
+  for (var i = 0; i < old.length; i++) {
+    if (!used.contains(i)) merged.add(old[i]);
+  }
+  merged.sort((a, b) => a.start.compareTo(b.start));
+  return merged;
+}
+
 // ---------------------------------------------------------------------------
 // Absences (getStudentAbsences2017) + master-data lookups
 // ---------------------------------------------------------------------------
@@ -209,16 +350,19 @@ List<OfficeHourItem> parseOfficeHourItems(Object? raw) {
   for (final o in _maps(list)) {
     final day =
         _ohDate(o['date']) ?? _ohDate(o['startDate']) ?? _ohDate(o['day']);
-    final start = _ohDateTime(o['startDateTime']) ??
+    final start =
+        _ohDateTime(o['startDateTime']) ??
         _ohDateTime(o['start']) ??
         _ohDateTime(o['startDate']) ??
         _ohAt(day, o['startTime']) ??
         day;
     if (start == null) continue;
-    final endDay = _ohDate(o['endDate']) ??
+    final endDay =
+        _ohDate(o['endDate']) ??
         day ??
         DateTime(start.year, start.month, start.day);
-    final end = _ohDateTime(o['endDateTime']) ??
+    final end =
+        _ohDateTime(o['endDateTime']) ??
         _ohDateTime(o['end']) ??
         _ohDateTime(o['endDate']) ??
         _ohAt(endDay, o['endTime']) ??
@@ -228,7 +372,8 @@ List<OfficeHourItem> parseOfficeHourItems(Object? raw) {
         id: _int(o['id']),
         start: start,
         end: end.isBefore(start) ? start : end,
-        teacherName: _ohName(o, const [
+        teacherName:
+            _ohName(o, const [
               'displayNameTeacher',
               'teacherName',
               'teacher',
@@ -237,7 +382,8 @@ List<OfficeHourItem> parseOfficeHourItems(Object? raw) {
             ]) ??
             '',
         teacherId: _ohTeacherId(o),
-        rooms: _ohName(o, const [
+        rooms:
+            _ohName(o, const [
               'displayNameRooms',
               'rooms',
               'roomName',
@@ -276,7 +422,9 @@ DateTime? _ohDateTime(Object? v) {
 /// [day] at a time given as hhmm int, "1345", "13:45" or "T13:45".
 DateTime? _ohAt(DateTime? day, Object? time) {
   if (day == null || time == null) return null;
-  final digits = time is String ? RegExp(r'^\d{3,4}$').firstMatch(time.trim()) : null;
+  final digits = time is String
+      ? RegExp(r'^\d{3,4}$').firstMatch(time.trim())
+      : null;
   final t = digits != null ? parseTime(int.parse(digits[0]!)) : parseTime(time);
   if (t == null || t < 0 || t >= 24 * 60) return null;
   return DateTime(day.year, day.month, day.day, t ~/ 60, t % 60);
@@ -305,8 +453,8 @@ String? _ohName(Map<String, Object?> o, List<String> keys) {
   String? one(Object? v) {
     if (v is Map) {
       final m = _map(v);
-      final full = '${_str(m['firstName']).trim()} ${_str(m['lastName']).trim()}'
-          .trim();
+      final full =
+          '${_str(m['firstName']).trim()} ${_str(m['lastName']).trim()}'.trim();
       return _firstStr(m, const ['displayName', 'longName', 'name']) ??
           (full.isEmpty ? null : full);
     }
@@ -315,9 +463,7 @@ String? _ohName(Map<String, Object?> o, List<String> keys) {
 
   for (final k in keys) {
     final v = o[k];
-    final s = v is List
-        ? v.map(one).whereType<String>().join(', ')
-        : one(v);
+    final s = v is List ? v.map(one).whereType<String>().join(', ') : one(v);
     if (s != null && s.isNotEmpty) return s;
   }
   return null;
@@ -457,7 +603,12 @@ List<AbsenceReason> parseAbsenceReasons(Object? raw) {
   final seen = <int>{};
   for (final e in _maps(raw)) {
     final id = _intOrNull(e['id'] ?? e['reasonId'] ?? e['absenceReasonId']);
-    final name = _firstStr(e, const ['longName', 'name', 'displayName', 'label']);
+    final name = _firstStr(e, const [
+      'longName',
+      'name',
+      'displayName',
+      'label',
+    ]);
     if (id == null || name == null || name.trim() == '---') continue;
     if (e['active'] == false) continue;
     if (seen.add(id)) out.add(AbsenceReason(id: id, name: name.trim()));
@@ -495,7 +646,10 @@ AbsenceReportOptions parseAbsenceMeta(Object? raw) {
   Object? raw,
 ) {
   final d = _classicData(raw);
-  return (allowed: _createFlag(d), reasons: parseAbsenceReasons(d['absenceReasons']));
+  return (
+    allowed: _createFlag(d),
+    reasons: parseAbsenceReasons(d['absenceReasons']),
+  );
 }
 
 /// yyyyMMdd as a number, as the classic endpoints expect.
@@ -522,7 +676,13 @@ List<String> _conflictTexts(List<Object?> conflicts) => [
     if (c is String && c.trim().isNotEmpty)
       c.trim()
     else if (c is Map)
-      _firstStr(_map(c), const ['text', 'message', 'title', 'description', 'name']) ??
+      _firstStr(_map(c), const [
+            'text',
+            'message',
+            'title',
+            'description',
+            'name',
+          ]) ??
           'overlaps an existing entry',
 ];
 
@@ -563,6 +723,11 @@ List<AbsenceRecord> parseAbsenceRecords(Object? raw) {
   ];
 }
 
+/// `canDelete` of `GET /WebUntis/api/classreg/absences/meta` (false when
+/// missing: deleting is then not offered).
+bool parseAbsenceCanDelete(Object? raw) =>
+    _classicData(raw)['canDelete'] == true;
+
 /// Body of `DELETE /WebUntis/api/classreg/absences/students`.
 Map<String, Object?> absenceDeletePayload(List<int> ids) => {'absenceIds': ids};
 
@@ -593,7 +758,8 @@ void checkAbsenceWriteResult(Object? raw) {
   final errors = _list(j['errors']);
   if (errors.isNotEmpty) {
     final first = _map(errors.first);
-    final msg = _firstStr(first, const ['title', 'message', 'detail', 'code']) ??
+    final msg =
+        _firstStr(first, const ['title', 'message', 'detail', 'code']) ??
         'The server rejected the absence.';
     throw UntisException(-1, msg);
   }
