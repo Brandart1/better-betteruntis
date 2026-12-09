@@ -7,6 +7,7 @@ import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
+import 'package:better_betteruntis/ui/shell/app.dart' show monochromeScheme;
 import 'package:better_betteruntis/ui/timetable/lesson_details_sheet.dart';
 import 'package:better_betteruntis/ui/timetable/lesson_layout.dart';
 import 'package:better_betteruntis/ui/timetable/timetable_absences.dart';
@@ -403,5 +404,58 @@ void main() {
       );
       expect(find.byType(AbsenceStrip), findsNothing);
     });
+  });
+
+  group('colours', () {
+    final excused = AbsenceItem(
+      id: 1,
+      start: DateTime(2026, 12, 7, 8),
+      end: DateTime(2026, 12, 7, 9),
+      excused: true,
+    );
+    final unexcused = AbsenceItem(
+      id: 2,
+      start: DateTime(2026, 12, 7, 8),
+      end: DateTime(2026, 12, 7, 9),
+      excused: false,
+    );
+
+    Future<List<({Color bg, Color fg})>> colorsIn(
+      WidgetTester tester,
+      ThemeData theme,
+    ) async {
+      late List<({Color bg, Color fg})> result;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Builder(
+            builder: (context) {
+              result = [
+                absenceColors(context, excused),
+                absenceColors(context, unexcused),
+              ];
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      return result;
+    }
+
+    testWidgets('excused and unexcused differ normally', (tester) async {
+      final c = await colorsIn(tester, ThemeData());
+      expect(c[0].bg, isNot(c[1].bg));
+    });
+
+    for (final b in Brightness.values) {
+      testWidgets('high contrast ($b): black and white only', (tester) async {
+        final cs = monochromeScheme(b);
+        final c = await colorsIn(tester, ThemeData(colorScheme: cs));
+        for (final x in c) {
+          expect(x.bg, cs.surface);
+          expect(x.fg, cs.onSurface);
+        }
+      });
+    }
   });
 }

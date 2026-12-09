@@ -81,16 +81,24 @@ class _InfoFrameState extends State<InfoFrame> {
     final refreshing = widget.statuses.any((s) => s.refreshing);
     final errors = {
       for (final s in widget.statuses)
-        if (s.hasData && s.error != null && !_dismissed.contains(s.error)) s.error!,
+        if (s.hasData && s.error != null && !_dismissed.contains(s.error))
+          s.error!,
     };
-    final times = [for (final s in widget.statuses) if (s.fetchedAt != null) s.fetchedAt!];
-    final oldest = times.isEmpty ? null : times.reduce((a, b) => a.isBefore(b) ? a : b);
+    final times = [
+      for (final s in widget.statuses)
+        if (s.fetchedAt != null) s.fetchedAt!,
+    ];
+    final oldest = times.isEmpty
+        ? null
+        : times.reduce((a, b) => a.isBefore(b) ? a : b);
     return Column(
       children: [
         ?widget.header,
         SizedBox(
           height: 2,
-          child: refreshing ? const LinearProgressIndicator(minHeight: 2) : null,
+          child: refreshing
+              ? const LinearProgressIndicator(minHeight: 2)
+              : null,
         ),
         for (final e in errors)
           InfoErrorBanner(
@@ -205,7 +213,10 @@ class InfoSkeleton extends StatelessWidget {
     Widget bar(double w, double h) => Container(
       width: w,
       height: h,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(6),
+      ),
     );
     final items = [
       for (var i = 0; i < count; i++)
@@ -271,7 +282,8 @@ class InfoErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final network = error is UntisException && (error as UntisException).isNetwork;
+    final network =
+        error is UntisException && (error as UntisException).isNetwork;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
@@ -284,7 +296,11 @@ class InfoErrorState extends StatelessWidget {
               color: theme.colorScheme.error,
             ),
             const SizedBox(height: 16),
-            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            Text(
+              title,
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text(
               network
@@ -373,7 +389,11 @@ class InfoEmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: theme.colorScheme.outline),
             const SizedBox(height: 16),
-            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            Text(
+              title,
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             if (message != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -452,16 +472,25 @@ class InfoChip extends StatelessWidget {
             Icon(icon, size: 14, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg)),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Success colors (green) that work in light and dark themes.
+/// Success colors (green) that work in light and dark themes. In high
+/// contrast (the black/white scheme) they are the scheme's own colours, like
+/// every other state.
 ({Color bg, Color fg}) successColors(BuildContext context) {
-  final dark = Theme.of(context).brightness == Brightness.dark;
+  final cs = Theme.of(context).colorScheme;
+  if (cs.primary == cs.onSurface && cs.errorContainer == cs.surface) {
+    return (bg: cs.surface, fg: cs.onSurface);
+  }
+  final dark = cs.brightness == Brightness.dark;
   return dark
       ? (bg: const Color(0xFF1E4D2B), fg: const Color(0xFFB7F1C4))
       : (bg: const Color(0xFFD3F5DC), fg: const Color(0xFF0F5223));
@@ -508,7 +537,9 @@ Future<void> openLink(BuildContext context, WidgetRef ref, String url) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final ok = uri != null && await ref.read(urlOpenerProvider)(uri);
   if (!ok) {
-    messenger?.showSnackBar(const SnackBar(content: Text("Couldn't open the link")));
+    messenger?.showSnackBar(
+      const SnackBar(content: Text("Couldn't open the link")),
+    );
   }
 }
 
@@ -526,10 +557,11 @@ String? resolveName(
   if (names == null) return null;
   final ref = ElementRef(type: type, id: id, orgId: id);
   final e = names.element(type, id);
-  final n = (e == null
-          ? (long ? names.longName(ref) : names.shortName(ref))
-          : (long ? e.longName : e.name))
-      .trim();
+  final n =
+      (e == null
+              ? (long ? names.longName(ref) : names.shortName(ref))
+              : (long ? e.longName : e.name))
+          .trim();
   if (n.isEmpty || n == '?' || n == '#$id' || n == '---') return null;
   return n;
 }
@@ -539,9 +571,7 @@ List<String> resolveNames(
   ElementType type,
   Iterable<int> ids, {
   bool long = true,
-}) => [
-  for (final id in ids) ?resolveName(names, type, id, long: long),
-];
+}) => [for (final id in ids) ?resolveName(names, type, id, long: long)];
 
 // ---------------------------------------------------------------------------
 // Dates
@@ -563,8 +593,10 @@ String formatDay(BuildContext context, DateTime day, DateTime now) {
     case -1:
       return 'Yesterday';
   }
-  return dateFormat(context, day.year == now.year ? 'EEE, d MMM' : 'EEE, d MMM yyyy')
-      .format(day);
+  return dateFormat(
+    context,
+    day.year == now.year ? 'EEE, d MMM' : 'EEE, d MMM yyyy',
+  ).format(day);
 }
 
 /// Whole calendar days from [now] to [day].
@@ -579,5 +611,8 @@ String formatRelativeDate(BuildContext context, DateTime? at, DateTime now) {
   if (d == 0) return dateFormat(context, 'HH:mm').format(at);
   if (d == -1) return 'Yesterday';
   if (d > -7 && d < 0) return dateFormat(context, 'EEE').format(at);
-  return dateFormat(context, at.year == now.year ? 'd MMM' : 'd MMM yyyy').format(at);
+  return dateFormat(
+    context,
+    at.year == now.year ? 'd MMM' : 'd MMM yyyy',
+  ).format(at);
 }
