@@ -73,6 +73,7 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - Teachers: **class register entries** are now saved with the official app's call (one entry per pupil for the whole class), dated at the lesson.
 - Teachers: **Absence summary → All subjects** now loads the class's absences the way the official app does.
 - Teachers: **pupil photos** come from the school's pupil list only, without trying other addresses first.
+- Teachers: **pupil photos** are now also loaded from the address WebUntis' own website uses for them, when the school's pupil list has none. After two pupils in a row without any photo, the app stops asking.
 - Teachers: **Create exam**: type the exam type freely or tap one your school already uses (the app guessed a type list the server doesn't have).
 - **Messages**: the list of whom you may write to, recipient groups and the search in custom filters now read the server's real field names (groups were sent without their id before).
 - Teachers: **Report absence** now sends the school like the official app.

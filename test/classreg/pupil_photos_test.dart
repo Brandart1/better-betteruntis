@@ -31,6 +31,16 @@ const host = 'neilo.webuntis.com';
 /// A tiny valid image (the demo placeholder).
 final jpegLike = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
 
+/// A photo-sized JPEG (image.do / REST answers below 100 bytes count as a
+/// placeholder).
+final bigJpeg = Uint8List.fromList([
+  0xFF,
+  0xD8,
+  0xFF,
+  0xE0,
+  for (var i = 0; i < 200; i++) i,
+]);
+
 typedef Answer = ({int status, List<int> body, String type});
 
 /// Answers JSON-RPC (auth token, login) and image GETs via [images].
@@ -38,6 +48,9 @@ class ImageAdapter implements HttpClientAdapter {
   ImageAdapter(this.images);
   final Answer Function(Uri uri, Map<String, dynamic> headers) images;
   Object? userData;
+
+  /// Whether the JSON-RPC answers open a web session (JSESSIONID cookie).
+  bool webSession = false;
   final rpcMethods = <String>[];
   final gets = <Uri>[];
   final headers = <Map<String, dynamic>>[];
@@ -68,6 +81,7 @@ class ImageAdapter implements HttpClientAdapter {
         200,
         headers: {
           Headers.contentTypeHeader: ['application/json'],
+          if (webSession) 'set-cookie': ['JSESSIONID=abc; Path=/; Secure'],
         },
       );
     }
@@ -88,6 +102,7 @@ class ImageAdapter implements HttpClientAdapter {
 }
 
 Answer image() => (status: 200, body: jpegLike, type: 'image/jpeg');
+Answer bigImage() => (status: 200, body: bigJpeg, type: 'image/jpeg');
 Answer notFound() => (status: 404, body: utf8.encode('{}'), type: 'json');
 
 void main() {
@@ -182,8 +197,10 @@ void main() {
           imageUrl: url,
         );
 
-    test('no imageUrl in the master data: no photo, no guessing', () async {
-      final adapter = ImageAdapter((_, _) => image())
+    test('no imageUrl: image.do with the web session first, then the REST '
+        'image with the bearer', () async {
+      final adapter = ImageAdapter((_, _) => notFound())
+        ..webSession = true
         ..userData = {
           'masterData': {
             'students': [
@@ -193,7 +210,74 @@ void main() {
         };
       final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
       expect(await photo(api, 501), isNull);
-      expect(adapter.gets, isEmpty);
+      final urls = adapter.gets
+          .map((u) => u.toString())
+          .where((u) => !u.contains('app/config'))
+          .toList();
+      expect(urls, [
+        'https://$host/WebUntis/image.do?cat=5&id=501',
+        'https://$host/WebUntis/api/rest/view/v1/image'
+            '?categoryId=5&entityId=501',
+      ]);
+      final imageDo = adapter.headers.firstWhere(
+        (h) => h['Cookie'] != null && h['Authorization'] == null,
+      );
+      expect(imageDo['Cookie'], contains('JSESSIONID=abc'));
+      expect(adapter.headers.last['Authorization'], 'Bearer jwt');
+      expect(adapter.headers.last['Cookie'], isNull);
+    });
+
+    test('image.do answers: its photo is used and the source remembered '
+        '(REST image not asked)', () async {
+      final adapter = ImageAdapter(
+        (u, _) => u.path.endsWith('image.do') ? bigImage() : notFound(),
+      )..webSession = true;
+      final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
+      expect(await photo(api, 5), bigJpeg);
+      expect(await photo(api, 6), bigJpeg);
+      final urls = adapter.gets
+          .map((u) => u.toString())
+          .where((u) => !u.contains('app/config'))
+          .toList();
+      expect(urls, [
+        'https://$host/WebUntis/image.do?cat=5&id=5',
+        'https://$host/WebUntis/image.do?cat=5&id=6',
+      ]);
+      // One web session for both.
+      expect(
+        adapter.rpcMethods.where((m) => m == 'getUserData2017'),
+        hasLength(greaterThanOrEqualTo(1)),
+      );
+      final log = api.debugLog.map((e) => e.method).toList();
+      expect(log, contains('pupil photo: source works'));
+    });
+
+    test('image.do refused: the REST image is remembered instead', () async {
+      final adapter = ImageAdapter(
+        (u, _) => u.path.contains('v1/image') ? bigImage() : notFound(),
+      )..webSession = true;
+      final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
+      expect(await photo(api, 5), bigJpeg);
+      final before = adapter.gets.length;
+      expect(await photo(api, 6), bigJpeg);
+      // Pupil 6: the REST image only.
+      expect(adapter.gets.length, before + 1);
+      expect(adapter.gets.last.path, endsWith('v1/image'));
+    });
+
+    test('a tiny answer from image.do is a placeholder, not a photo', () async {
+      final adapter = ImageAdapter((_, _) => image())..webSession = true;
+      final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
+      expect(await photo(api, 5), isNull);
+    });
+
+    test('image.do needs the web session: none, no request for it', () async {
+      final adapter = ImageAdapter((_, _) => notFound());
+      final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
+      expect(await photo(api, 5), isNull);
+      expect(adapter.gets.map((u) => u.path), [
+        '/WebUntis/api/rest/view/v1/image',
+      ]);
     });
 
     test('masterData.students[].imageUrl is loaded, with the bearer', () async {
@@ -279,24 +363,33 @@ void main() {
       expect(adapter.gets, hasLength(6));
     });
 
-    test('three photos in a row without an image: no more requests', () async {
+    test('two pupils in a row without any image: no more requests', () async {
       final adapter = ImageAdapter((_, _) => notFound());
       final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
-      for (var i = 1; i <= 3; i++) {
+      for (var i = 1; i <= 2; i++) {
         expect(await photo(api, i), isNull);
       }
-      expect(adapter.gets, hasLength(3));
-      expect(await photo(api, 4), isNull);
-      expect(adapter.gets, hasLength(3));
+      // imageUrl + REST image per pupil (no web session in this test).
+      expect(adapter.gets, hasLength(4));
+      expect(await photo(api, 3), isNull);
+      expect(adapter.gets, hasLength(4));
+      expect(
+        api.debugLog.map((e) => e.method),
+        contains('pupil photo: giving up'),
+      );
     });
 
     test('a working photo resets the count', () async {
       var n = 0;
+      // Request 1: pupil 1 imageUrl, 2: pupil 1 REST; 3: pupil 2 imageUrl
+      // works (and is remembered, one request per later pupil).
       final adapter = ImageAdapter((_, _) => ++n == 3 ? image() : notFound());
       final api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
-      for (var i = 1; i <= 5; i++) {
-        await photo(api, i);
-      }
+      await photo(api, 1);
+      expect(await photo(api, 2), jpegLike);
+      await photo(api, 3);
+      expect(await photo(api, 4), isNull);
+      expect(await photo(api, 5), isNull);
       expect(adapter.gets, hasLength(5));
     });
 

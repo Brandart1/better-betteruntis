@@ -33,6 +33,13 @@ import 'rest_teachers.dart';
 import 'substitution_parsers.dart';
 import 'teacher_tools_parsers.dart';
 
+/// Where a pupil photo comes from (see [UntisApiImpl.pupilPhoto]).
+enum _PhotoSource { imageUrl, imageDo, restImage }
+
+/// Which credentials a photo GET uses: only the web session, or only the
+/// bearer token.
+enum _PhotoAuth { session, bearer }
+
 class UntisApiImpl
     implements
         FullUntisApi,
@@ -1762,24 +1769,42 @@ class UntisApiImpl
   }
 
   // ---- Pupil photos ------------------------------------------------------
-  // The official app loads `masterData.students[].imageUrl` (getUserData2017)
-  // as given.
+  // Sources per pupil, in this order (docs/API.md "Pupil photos"):
+  // (a) the `imageUrl` of the pupil (class register / master data), as given;
+  // (b) `image.do?cat=5&id=<id>` (the WebUntis website's own photo URL) with
+  // the web session; (c) `api/rest/view/v1/image?categoryId=5&entityId=<id>`
+  // with the bearer token.
 
-  /// Absolute URL of a photo [url] (absolute or a server path) on [host].
-  /// After this many photos in a row with an image URL but no image, the
-  /// school's photos are not asked for again this session (each attempt is
-  /// a request or two).
-  static const pupilPhotoMaxFailures = 3;
+  /// After this many pupils in a row for whom no source answered with an
+  /// image, the school's photos are not asked for again this session.
+  static const pupilPhotoMaxFailures = 2;
 
-  /// Photos in a row that failed per `host|school`.
+  /// Answers shorter than this from (b) / (c) are taken for a placeholder,
+  /// not a photo.
+  static const pupilPhotoMinBytes = 100;
+
+  /// Pupils in a row without any working source per `host|school`.
   final _photoFailures = <String, int>{};
 
-  /// Per `host|school`: whether photos need the web session (true) or work
-  /// with the bearer token (false); unknown until the first photo answered.
+  /// Per `host|school`: the source that worked last (remembered for the
+  /// session); the next pupils ask that one only.
+  final _photoSource = <String, _PhotoSource>{};
+
+  /// Per `host|school`: whether imageUrl photos need the web session (true)
+  /// or work with the bearer token (false); unknown until one answered.
   final _photoNeedsSession = <String, bool>{};
 
   static String pupilPhotoUrl(String host, String url) =>
       url.startsWith('/') ? 'https://$host$url' : url;
+
+  /// The website's photo URL of a pupil ([category] 5 = student, 2 = teacher).
+  static String pupilPhotoImageDoUrl(String host, int id, {int category = 5}) =>
+      'https://$host/WebUntis/image.do?cat=$category&id=$id';
+
+  /// The REST photo URL of a pupil.
+  static String pupilPhotoRestUrl(String host, int id, {int category = 5}) =>
+      'https://$host/WebUntis/api/rest/view/v1/image'
+      '?categoryId=$category&entityId=$id';
 
   @override
   Future<Uint8List?> pupilPhoto({
@@ -1789,9 +1814,10 @@ class UntisApiImpl
     required int studentId,
     String? imageUrl,
   }) async {
+    final key = '$host|$school';
+    if ((_photoFailures[key] ?? 0) >= pupilPhotoMaxFailures) return null;
     var url = imageUrl;
     if (url == null || url.isEmpty) {
-      final key = '$host|$school';
       url = _lookups[key]?.studentImages[studentId];
       if (url == null && !_lookups.containsKey(key)) {
         // One getUserData2017 (the whole master data) for all pupils of a
@@ -1807,25 +1833,63 @@ class UntisApiImpl
         url = lookups.studentImages[studentId];
       }
     }
-    if (url == null || url.isEmpty) return null;
-    final key = '$host|$school';
-    if ((_photoFailures[key] ?? 0) >= pupilPhotoMaxFailures) return null;
-    final img = await _photoGet(
-      host,
-      school,
-      auth,
-      pupilPhotoUrl(host, url),
-      'pupil photo (imageUrl)',
-    );
-    if (img != null) {
-      _photoFailures[key] = 0;
-    } else {
-      final n = _photoFailures[key] = (_photoFailures[key] ?? 0) + 1;
-      if (n == pupilPhotoMaxFailures) {
-        _rpc.record('pupil photo: giving up', jsonEncode({'failedInARow': n}));
+    final hasUrl = url != null && url.isNotEmpty;
+    var sources = [
+      if (hasUrl) _PhotoSource.imageUrl,
+      _PhotoSource.imageDo,
+      _PhotoSource.restImage,
+    ];
+    final known = _photoSource[key];
+    if (known != null && sources.contains(known)) sources = [known];
+    for (final source in sources) {
+      final Uint8List? img;
+      switch (source) {
+        case _PhotoSource.imageUrl:
+          img = await _photoGet(
+            host,
+            school,
+            auth,
+            pupilPhotoUrl(host, url!),
+            'pupil photo (imageUrl)',
+          );
+        case _PhotoSource.imageDo:
+          img = await _photoGet(
+            host,
+            school,
+            auth,
+            pupilPhotoImageDoUrl(host, studentId),
+            'pupil photo (image.do)',
+            only: _PhotoAuth.session,
+            minBytes: pupilPhotoMinBytes,
+          );
+        case _PhotoSource.restImage:
+          img = await _photoGet(
+            host,
+            school,
+            auth,
+            pupilPhotoRestUrl(host, studentId),
+            'pupil photo (rest image)',
+            only: _PhotoAuth.bearer,
+            minBytes: pupilPhotoMinBytes,
+          );
+      }
+      if (img != null) {
+        _photoFailures[key] = 0;
+        if (_photoSource[key] != source) {
+          _photoSource[key] = source;
+          _rpc.record(
+            'pupil photo: source works',
+            jsonEncode({'source': source.name}),
+          );
+        }
+        return img;
       }
     }
-    return img;
+    final n = _photoFailures[key] = (_photoFailures[key] ?? 0) + 1;
+    if (n == pupilPhotoMaxFailures) {
+      _rpc.record('pupil photo: giving up', jsonEncode({'failedInARow': n}));
+    }
+    return null;
   }
 
   /// GET of an image: with the bearer token (only to [host]), and once more
@@ -1836,13 +1900,20 @@ class UntisApiImpl
     String school,
     UntisCredentials auth,
     String url,
-    String label,
-  ) async {
+    String label, {
+    _PhotoAuth? only,
+    int minBytes = 0,
+  }) async {
     final sameHost = Uri.tryParse(url)?.host == host;
     final key = '$host|$school';
-    final needsSession = _photoNeedsSession[key];
+    final needsSession = only == null ? _photoNeedsSession[key] : null;
     // Known to need the web session: skip the bearer attempt.
-    for (var attempt = needsSession == true ? 1 : 0; attempt < 2; attempt++) {
+    final first = switch (only) {
+      _PhotoAuth.session => 1,
+      _ => needsSession == true ? 1 : 0,
+    };
+    final last = only == _PhotoAuth.bearer ? 1 : 2;
+    for (var attempt = first; attempt < last; attempt++) {
       Map<String, String>? session;
       String? token;
       if (attempt == 1) {
@@ -1882,7 +1953,8 @@ class UntisApiImpl
       final bytes = resp.data ?? const <int>[];
       final type = resp.headers.value('content-type');
       final location = resp.headers.value('location');
-      final image = isImageResponse(status, type, bytes);
+      final image =
+          isImageResponse(status, type, bytes) && bytes.length >= minBytes;
       _rpc.record(
         '$label${attempt == 1 ? ' (web session)' : ''} [HTTP $status]',
         jsonEncode({
@@ -1894,7 +1966,7 @@ class UntisApiImpl
         }),
       );
       if (image) {
-        if (sameHost) _photoNeedsSession[key] = attempt == 1;
+        if (sameHost && only == null) _photoNeedsSession[key] = attempt == 1;
         return Uint8List.fromList(bytes);
       }
       final refused =

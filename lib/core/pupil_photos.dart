@@ -1,7 +1,8 @@
 /// Pupil photos in the teacher's class register ("Absences & lesson topic").
 ///
-/// The URL is `imageUrl` of the pupil in the master data (getUserData2017
-/// `masterData.students[]`), loaded as given. Photos are personal data:
+/// Sources, in order: the pupil's `imageUrl` (as given), `image.do?cat=5`
+/// with the web session, the REST `view/v1/image` with the bearer token
+/// (docs/API.md "Pupil photos"). Photos are personal data:
 /// they are kept in memory for the session only ([PupilPhotoRepository]),
 /// never on disk and never synced.
 library;
