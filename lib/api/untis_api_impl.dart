@@ -23,6 +23,7 @@ import '../core/substitution_planning.dart';
 import 'absence_summary_parsers.dart';
 import 'class_lead_parsers.dart';
 import 'class_register_parsers.dart';
+import 'exam_rest_parsers.dart';
 import 'excuse_parsers.dart';
 import 'json_rpc.dart';
 import 'rate_limit_retry.dart';
@@ -2324,111 +2325,140 @@ class UntisApiImpl
     return const RoomBookingResult();
   }
 
-  /// Exam types per `host|school`, loaded once per session.
-  final _examTypes = <String, List<ExamType>>{};
+  // Exams: the WebUntis website's REST calls (read from its code, not yet
+  // confirmed with a real teacher account; docs/API.md "Exams (teachers)").
+  // Bearer token like the other REST calls. The website also sends a
+  // `Tenant-Id` header (the numeric tenant of its app data); this client has
+  // no tenant id, so it leaves the header out.
 
-  /// The documented Untis Platform call for exam types
-  /// (developer.untis.com, openapi-extern-exam-api.yaml): `{examTypes: [{id,
-  /// name, longName, inWriting, …}]}`. It is meant for partner apps; whether
-  /// a teacher's own token is accepted is **not known** (tried 2026-11-18).
-  static String examTypesUrl(String host) =>
-      'https://$host/WebUntis/api/rest/extern/v1/exam-types';
-
-  /// The school's exam types with their real ids, or an empty list when the
-  /// server doesn't give them to this account (the caller then offers the
-  /// type names of existing exams). Never throws.
-  @override
-  Future<List<ExamType>> examTypes({
-    required String host,
-    required String school,
-    required UntisCredentials auth,
+  /// Bearer REST call of the exam API: decoded JSON of a 2xx answer; a
+  /// refused call throws with the server's messages (HTTP 400
+  /// VALIDATION_ERROR: the validation messages; 403: [UntisException.noRight]).
+  Future<Object?> _examRest(
+    String host,
+    String school,
+    UntisCredentials auth,
+    String method,
+    String path,
+    String label, {
+    Object? body,
+    required String noRightText,
   }) async {
-    final key = '$host|$school';
-    final known = _examTypes[key];
-    if (known != null) return known;
+    final resp = await _bearerRequest(
+      host,
+      school,
+      auth,
+      method,
+      'https://$host/WebUntis/api/rest/$path',
+      label,
+      body: body,
+    );
+    final status = resp.statusCode ?? 0;
+    final text = resp.data ?? '';
+    Object? decoded;
     try {
-      final resp = await _bearerRequest(
-        host,
-        school,
-        auth,
-        'GET',
-        examTypesUrl(host),
-        'REST extern exam-types',
-        followRedirects: false,
-      );
-      if (resp.statusCode != 200) return _examTypes[key] = const [];
-      final types = parseExamTypes(jsonDecode(resp.data ?? ''));
-      return _examTypes[key] = types;
-    } catch (_) {
-      // Refused, not JSON or offline: ask again next session.
-      return const [];
+      decoded = text.trim().isEmpty ? null : jsonDecode(text);
+    } on FormatException {
+      if (status >= 200 && status < 300) return null;
     }
+    if (status >= 200 && status < 300) return decoded;
+    final message = examErrorMessage(decoded);
+    if (status == 403) {
+      throw UntisException(
+        UntisException.noRight,
+        message == null ? noRightText : '$noRightText ($message)',
+      );
+    }
+    throw UntisException(status == 401 ? -8520 : -1, message ?? 'HTTP $status');
   }
 
-  /// URLs tried in order for creating an exam (assumed): the classic web
-  /// endpoint that `GET` exams are read from, then the class register one.
-  static List<String> examCreateUrls(String host) => [
-    'https://$host/WebUntis/api/exams',
-    classregUrl(host, 'exams'),
-  ];
-
   @override
-  Future<int?> createExam({
+  Future<ExamWizard> examWizard({
     required String host,
     required String school,
     required UntisCredentials auth,
+    required int periodId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final path =
+        'view/v1/exams/wizard-for-period?period=$periodId'
+        '&start=${formatRestDateTime(start)}&end=${formatRestDateTime(end)}';
+    final answer = await _examRest(
+      host,
+      school,
+      auth,
+      'GET',
+      path,
+      'REST exams wizard',
+      noRightText: "Your school doesn't allow creating exams for this lesson",
+    );
+    return parseExamWizard(answer);
+  }
+
+  @override
+  Future<void> createExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required ExamWizard wizard,
     required NewExam exam,
   }) async {
     if (!exam.end.isAfter(exam.start)) {
       throw const UntisException(-1, 'The end must be after the start.');
     }
-    final body = examPayload(exam);
+    final body = examCreateBody(wizard, exam);
     _rpc.record('REST exams request body', jsonEncode(body));
-    final urls = examCreateUrls(host);
-    for (var i = 0; i < urls.length; i++) {
-      final url = urls[i];
-      final Object? answer;
-      try {
-        answer = await _classic(
-          host,
-          school,
-          auth,
-          'POST',
-          url,
-          'REST POST ${Uri.parse(url).path}',
-          body: body,
-        );
-      } on UntisException catch (e) {
-        // Not offered under this path: try the next one.
-        final missing =
-            e.code == -1 &&
-            (e.message.contains('HTTP 404') || e.message.contains('HTTP 405'));
-        if (missing && i < urls.length - 1) continue;
-        if (e.code == UntisException.noRight) {
-          throw UntisException(
-            e.code,
-            "Your school doesn't allow creating exams for this account "
-            '(${e.message}).',
-          );
-        }
-        if (e.code == sessionRequired) {
-          throw const UntisException(
-            sessionRequired,
-            "The school's server didn't accept the app's sign-in for "
-            'creating exams (it asked for a browser login). Please create '
-            'the exam on the WebUntis website for now, and send the Debug '
-            'log so this can be fixed.',
-          );
-        }
-        rethrow;
-      }
-      final errors = parseExamErrors(answer);
-      if (errors.isNotEmpty) {
-        throw UntisException(-1, errors.map((e) => e.message).join('\n'));
-      }
-      return parseCreatedExamId(answer);
-    }
-    return null;
+    await _examRest(
+      host,
+      school,
+      auth,
+      'POST',
+      'view/v1/exams',
+      'REST exams create',
+      body: body,
+      noRightText: "Your school doesn't allow creating exams for this account",
+    );
+  }
+
+  @override
+  Future<List<TeacherExam>> teacherExams({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+    int? teacherId,
+  }) async {
+    final answer = await _examRest(
+      host,
+      school,
+      auth,
+      'GET',
+      'view/v1/exams?start=${formatDate(start)}&end=${formatDate(end)}'
+          '${teacherId == null ? '' : '&teacher=$teacherId'}',
+      'REST exams list',
+      noRightText: "Your school doesn't show exams to this account",
+    );
+    return parseTeacherExams(answer);
+  }
+
+  @override
+  Future<void> deleteExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) async {
+    await _examRest(
+      host,
+      school,
+      auth,
+      'DELETE',
+      'view/v1/exams/$examId',
+      'REST exams delete',
+      noRightText: "Your school doesn't allow deleting this exam",
+    );
   }
 
   /// Client-side checks before anything is sent.

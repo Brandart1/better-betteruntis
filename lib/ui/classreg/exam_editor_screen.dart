@@ -61,14 +61,21 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
   /// Room of the lesson the editor was started from.
   int? _lessonRoom;
 
+  /// The teacher picked or cleared the room (else the wizard's rooms stay).
+  bool _roomTouched = false;
+
   TeacherCourses? _courses;
   Object? _coursesError;
 
   /// The teacher's own lessons on [_date] (null while loading).
   List<Period>? _dayLessons;
 
-  List<ExamType> _types = const [];
-  bool _typesLoaded = false;
+  /// The exam wizard of the lesson and time chosen ([_wizardKey]); null
+  /// while loading or after an error ([_wizardError]).
+  ExamWizard? _wizard;
+  String? _wizardKey;
+  Object? _wizardError;
+  ExamType? _chosenType;
   final _type = TextEditingController();
 
   List<ClassRegStudent>? _students;
@@ -113,16 +120,6 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
     }
     _loadCourses();
     _loadDay(applyDefaults: true);
-    unawaited(
-      _repo.examTypes(widget.account).then((t) {
-        if (mounted) {
-          setState(() {
-            _types = t;
-            _typesLoaded = true;
-          });
-        }
-      }),
-    );
   }
 
   @override
@@ -273,26 +270,77 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
     return (start: at(units[from].start), end: at(units[to].end));
   }
 
+  /// The typed exam type (only when the wizard offers none).
   String get _typeName => _type.text.trim();
 
-  int? get _typeId {
-    final typed = _typeName.toLowerCase();
-    for (final t in _types) {
-      if (t.id > 0 &&
-          (t.displayName.toLowerCase() == typed ||
-              t.name.toLowerCase() == typed)) {
-        return t.id;
-      }
-    }
-    return null;
+  /// The own lesson the exam belongs to: the exam wizard is per period. The
+  /// first own period of the chosen subject that overlaps [span].
+  Period? _ownPeriod(({DateTime start, DateTime end})? span) {
+    if (span == null) return null;
+    final own = [
+      for (final p in [...?widget.periods, ...?_dayLessons])
+        if (p.start.isBefore(span.end) &&
+            p.end.isAfter(span.start) &&
+            p.ofType(ElementType.subject).any((s) => s.id == _subjectId))
+          p,
+    ]..sort((a, b) => a.start.compareTo(b.start));
+    return own.firstOrNull;
   }
 
-  bool _canSend(List<TimeUnit> units) =>
-      !_sending &&
-      _span(units) != null &&
-      _klasseIds.isNotEmpty &&
-      _subjectId != null &&
-      (_name.text.trim().isNotEmpty || _typeName.isNotEmpty);
+  static String? _wizardKeyFor(
+    Period? period,
+    ({DateTime start, DateTime end})? span,
+  ) => period == null || span == null
+      ? null
+      : '${period.id}|${span.start.toIso8601String()}|'
+            '${span.end.toIso8601String()}';
+
+  /// Loads the wizard when the lesson or the time changed.
+  void _syncWizard(Period? period, ({DateTime start, DateTime end})? span) {
+    final key = _wizardKeyFor(period, span);
+    if (key == _wizardKey) return;
+    _wizardKey = key;
+    _wizard = null;
+    _wizardError = null;
+    if (key == null) return;
+    final id = period!.id;
+    unawaited(() async {
+      try {
+        final w = await _repo.examWizard(
+          widget.account,
+          periodId: id,
+          start: span!.start,
+          end: span.end,
+        );
+        if (mounted && _wizardKey == key) {
+          setState(() {
+            _wizard = w;
+            // The chosen type stays when the new wizard offers it too.
+            _chosenType = w.examTypes
+                .where((t) => t.id == _chosenType?.id)
+                .firstOrNull;
+          });
+        }
+      } catch (e) {
+        if (mounted && _wizardKey == key) setState(() => _wizardError = e);
+      }
+    }());
+  }
+
+  bool _typeOk(ExamWizard w) => w.examTypes.isEmpty
+      ? (_typeName.isNotEmpty || _name.text.trim().isNotEmpty)
+      : _chosenType != null;
+
+  bool _canSend(List<TimeUnit> units) {
+    final w = _wizard;
+    return !_sending &&
+        w != null &&
+        _span(units) != null &&
+        _ownPeriod(_span(units)) != null &&
+        _klasseIds.isNotEmpty &&
+        _subjectId != null &&
+        _typeOk(w);
+  }
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -306,6 +354,7 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
       _date = dateOnly(picked);
       _from = _to = null;
       _roomId = null;
+      _roomTouched = false;
     });
     await _loadDay(applyDefaults: true);
   }
@@ -361,7 +410,12 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
       extra: [?_lessonRoom],
       selected: _roomId,
     );
-    if (picked != null && mounted) setState(() => _roomId = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _roomId = picked;
+        _roomTouched = true;
+      });
+    }
   }
 
   Future<void> _pickStudents() async {
@@ -406,7 +460,11 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
 
   Future<void> _send(List<TimeUnit> units) async {
     final span = _span(units);
-    if (!_canSend(units) || span == null) return;
+    final period = _ownPeriod(span);
+    final wizard = _wizard;
+    if (!_canSend(units) || span == null || period == null || wizard == null) {
+      return;
+    }
     setState(() {
       _sending = true;
       _error = null;
@@ -427,15 +485,15 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
       await _repo.createExam(
         widget.account,
         NewExam(
-          // The school's id when the typed name is one of its types (only
-          // ids from the server are positive), else just the name.
-          examTypeId: _typeId,
-          examType: _typeName,
+          periodId: period.id,
+          examTypeId: _chosenType?.id,
+          examType: _chosenType?.displayName ?? _typeName,
           name: _name.text.trim(),
           text: _text.text.trim(),
           start: span.start,
           end: span.end,
-          roomIds: [?_roomId],
+          // The wizard's rooms (the lesson's) unless the teacher chose.
+          roomIds: wizard.selectRoom && _roomTouched ? [?_roomId] : null,
           klasseIds: _klasseIds.toList()..sort(),
           studentIds: _studentIds.toList()..sort(),
           teacherIds: [widget.account.elementId],
@@ -443,6 +501,7 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
           lessonId: lessonId,
           periodIds: periodIds,
         ),
+        wizard: wizard,
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -468,6 +527,17 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
     }
     final units = _unitsOf(names);
     final span = _span(units);
+    final ownPeriod = _ownPeriod(span);
+    if (_dayLessons != null && _wizardKeyFor(ownPeriod, span) != _wizardKey) {
+      // After this frame: loading the wizard changes the state.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final sp = _span(_unitsOf(ref.read(nameResolverProvider).value));
+        final key = _wizardKeyFor(_ownPeriod(sp), sp);
+        if (key != _wizardKey) setState(() => _syncWizard(_ownPeriod(sp), sp));
+      });
+    }
+    final wizard = _wizard;
     Widget? icon(IconData i) => large ? null : Icon(i);
     Widget section(String title) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -489,44 +559,52 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextField(
-                  key: const ValueKey('exam-type'),
-                  controller: _type,
-                  enabled: !_sending,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: 'Exam type',
-                    hintText: 'e.g. Schularbeit',
-                    prefixIcon: const Icon(Icons.category_outlined),
-                    border: const OutlineInputBorder(),
-                    helperText: !_typesLoaded
-                        ? 'Loading known exam types…'
-                        : (_types.isEmpty
-                              ? 'Type the exam type; none known yet.'
-                              : null),
-                  ),
-                ),
-                if (_types.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        for (final t in _types)
-                          ChoiceChip(
-                            key: ValueKey('exam-type-${t.id}'),
-                            label: Text(t.displayName),
-                            selected: _typeName == t.displayName,
-                            onSelected: _sending
-                                ? null
-                                : (_) => setState(
-                                    () => _type.text = t.displayName,
-                                  ),
-                          ),
-                      ],
+                Text('Exam type', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 8),
+                if (wizard == null)
+                  Text(
+                    key: const ValueKey('exam-type-wait'),
+                    _wizardError != null
+                        ? 'Could not load the exam types: '
+                              '${teacherToolErrorText(_wizardError!)}'
+                        : (ownPeriod == null
+                              ? 'Choose a subject and the periods first; the '
+                                    'exam types come from your lesson.'
+                              : 'Loading the exam types…'),
+                    style: _wizardError != null
+                        ? TextStyle(color: theme.colorScheme.error)
+                        : theme.textTheme.bodySmall,
+                  )
+                else if (wizard.examTypes.isEmpty)
+                  TextField(
+                    key: const ValueKey('exam-type'),
+                    controller: _type,
+                    enabled: !_sending,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(
+                      labelText: 'Exam type',
+                      hintText: 'e.g. Schularbeit',
+                      prefixIcon: Icon(Icons.category_outlined),
+                      border: OutlineInputBorder(),
+                      helperText: 'The school offers no exam types; type one.',
                     ),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final t in wizard.examTypes)
+                        ChoiceChip(
+                          key: ValueKey('exam-type-${t.id}'),
+                          label: Text(t.displayName),
+                          selected: _chosenType?.id == t.id,
+                          onSelected: _sending
+                              ? null
+                              : (_) => setState(() => _chosenType = t),
+                        ),
+                    ],
                   ),
               ],
             ),
@@ -539,10 +617,14 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
               enabled: !_sending,
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Name',
-                hintText: 'e.g. Bruchrechnung',
-                border: OutlineInputBorder(),
+                hintText:
+                    (wizard?.exam['examName'] as String?)?.trim().isNotEmpty ==
+                        true
+                    ? wizard!.exam['examName'] as String
+                    : 'e.g. Bruchrechnung',
+                border: const OutlineInputBorder(),
               ),
             ),
           ),
@@ -696,39 +778,43 @@ class _ExamEditorScreenState extends ConsumerState<ExamEditorScreen> {
                           '${_to! > _from! ? ' · ${_to! - _from! + 1} periods' : ''}',
               ),
             ),
-            if (!_fromLesson &&
-                _subjectId != null &&
+            if (_subjectId != null &&
                 _dayLessons != null &&
-                match.isEmpty)
+                (span == null ? match.isEmpty : ownPeriod == null))
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: Text(
                   key: const ValueKey('exam-no-lesson'),
-                  'You have no lesson of this subject and class on that day.',
+                  'An exam must belong to one of your lessons. You have no '
+                  'lesson of this subject at that time.',
                   style: theme.textTheme.bodySmall,
                 ),
               ),
           ],
           section('Where and who'),
-          ListTile(
-            key: const ValueKey('exam-room'),
-            leading: icon(Icons.meeting_room_outlined),
-            title: const Text('Room'),
-            subtitle: Text(
-              _roomId == null
-                  ? 'No room'
-                  : _elementName(names, ElementType.room, _roomId!),
+          if (wizard == null || wizard.selectRoom)
+            ListTile(
+              key: const ValueKey('exam-room'),
+              leading: icon(Icons.meeting_room_outlined),
+              title: const Text('Room'),
+              subtitle: Text(
+                _roomId == null
+                    ? 'No room'
+                    : _elementName(names, ElementType.room, _roomId!),
+              ),
+              trailing: _roomId == null || _sending
+                  ? null
+                  : IconButton(
+                      key: const ValueKey('exam-room-clear'),
+                      tooltip: 'No room',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() {
+                        _roomId = null;
+                        _roomTouched = true;
+                      }),
+                    ),
+              onTap: _sending || span == null ? null : () => _pickRoom(units),
             ),
-            trailing: _roomId == null || _sending
-                ? null
-                : IconButton(
-                    key: const ValueKey('exam-room-clear'),
-                    tooltip: 'No room',
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() => _roomId = null),
-                  ),
-            onTap: _sending || span == null ? null : () => _pickRoom(units),
-          ),
           ListTile(
             key: const ValueKey('exam-pupils'),
             leading: icon(Icons.groups_outlined),

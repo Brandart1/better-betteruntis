@@ -1,8 +1,9 @@
 ## New in this release
 
-Teacher test build (branch `teacher`). Absences, lesson topic, previous topics and class register entries are confirmed with real teacher accounts. Room booking and creating exams are still guesses at the server calls (the official app can't do either); most other teacher calls now follow the official Untis app 6.8.1 — if something fails, please send the entries from the Debug screen.
+Teacher test build (branch `teacher`). Absences, lesson topic, previous topics and class register entries are confirmed with real teacher accounts. Room booking without a lesson is still a guess at the server call (the official app can't do it); creating exams follows the WebUntis website's calls but is not yet confirmed; most other teacher calls now follow the official Untis app 6.8.1 — if something fails, please send the entries from the Debug screen.
 
 ### New
+- **Creating exams follows the WebUntis website**: the exam types, rooms and pupils now come from the school for the lesson you pick, and an exam always belongs to one of your lessons. The Exams screen lists your exams from the school and lets you delete them (with a confirmation). Not yet tried with a real teacher account; please report problems with the Debug log.
 - **From Saturday on, your timetable opens on the next week** (from v0.5.17-beta), and the Today button takes you there. Schools with Saturday lessons switch on Sunday.
 - **Your absences in your own timetable** (from v0.5.16-beta): a coloured strip beside the lessons you missed, with the reason written on it (green = excused, red = unexcused). Tap the strip for the absence's details; the details of a lesson you missed list the absence too. Parents see the absences of the selected child.
 - "What's new" has a GitHub button that opens the page with all releases (from v0.5.16-beta).

@@ -4,8 +4,8 @@
 /// (GetRoomChangeDataResponse `{availableRoomIds, errors}`,
 /// GetAvailableRoomsResponse `{roomIds}`, SubmitRoomChangeResponse
 /// `{errors, periods}`, UMError `{code, title, details}`); no real answer
-/// has been seen yet, so everything is parsed tolerantly. The exam call is a
-/// guess (docs/API.md "Room booking and exams (teachers)").
+/// has been seen yet, so everything is parsed tolerantly. The exam calls are in
+/// exam_rest_parsers.dart.
 library;
 
 import '../core/teacher_tools.dart';
@@ -134,25 +134,6 @@ List<int>? parseCalendarRooms(Object? raw) {
   return out;
 }
 
-/// Master data `examTypes` (also accepted: `examtypes`, a bare list).
-List<ExamType> parseExamTypes(Object? masterData) {
-  final j = _map(masterData);
-  final list = masterData is List
-      ? masterData
-      : (j['examTypes'] ?? j['examtypes'] ?? j['examType']);
-  final out = <ExamType>[];
-  final seen = <int>{};
-  for (final e in list is List ? list : const []) {
-    final m = _map(e);
-    final id = _int(m['id']);
-    final name = _firstStr(m, ['name', 'shortName', 'longName']);
-    if (id == null || name.isEmpty || !seen.add(id)) continue;
-    if (m['active'] == false) continue;
-    out.add(ExamType(id: id, name: name, longName: _firstStr(m, ['longName'])));
-  }
-  return out;
-}
-
 /// Local date-time as the 2017 methods use it: `2026-11-16T08:00`.
 String formatUntisDateTime(DateTime d) =>
     '${formatDate(d)}T${d.hour.toString().padLeft(2, '0')}:'
@@ -214,64 +195,6 @@ RoomBookingResult parseRoomBookingResult(Object? raw) {
 
 int _yyyymmdd(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 int _hhmm(DateTime d) => d.hour * 100 + d.minute;
-
-/// Body of the exam creation request, in the shape the WebUntis website
-/// sends (F12 capture of a real teacher account, 2026-11-17): `examId: -1`
-/// for a new exam, elements as `{id}` objects, local date-times with
-/// seconds and no zone, the duration in minutes, one invigilator slot for
-/// the teachers. Names are left out (the server knows them by id).
-Map<String, Object?> examPayload(NewExam e) {
-  List<Map<String, Object?>> ids(Iterable<int> l) => [
-    for (final id in l) {'id': id},
-  ];
-  final start = _localSeconds(e.start);
-  final end = _localSeconds(e.end);
-  return {
-    'examId': -1,
-    // Like the website: the id with the names (seen 2026-11-18).
-    'examType': e.examTypeId != null
-        ? {
-            'id': e.examTypeId,
-            if (e.examType.trim().isNotEmpty) ...{
-              'shortName': e.examType.trim(),
-              'longName': e.examType.trim(),
-            },
-          }
-        : {
-            'id': -1,
-            'shortName': e.examType.trim(),
-            'longName': e.examType.trim(),
-          },
-    'gradingScale': null,
-    'examName': e.name.trim(),
-    'examText': e.text.trim(),
-    'examStart': start,
-    'examEnd': end,
-    'examDuration': e.end.difference(e.start).inMinutes,
-    'subject': e.subjectId != null ? {'id': e.subjectId} : null,
-    'classes': ids(e.klasseIds),
-    'teachers': ids(e.teacherIds),
-    'studentgroup': {'id': -1},
-    'students': ids(e.studentIds),
-    'invigilators': [
-      if (e.teacherIds.isNotEmpty)
-        {'start': start, 'end': end, 'teachers': ids(e.teacherIds)},
-    ],
-    'rooms': ids(e.roomIds),
-    'lessonId': e.lessonId ?? -1,
-    'exported': false,
-    'deleted': false,
-    'isUntisExam': false,
-  };
-}
-
-/// `yyyy-MM-ddTHH:mm:00`, local time without a zone (the website's exam
-/// format).
-String _localSeconds(DateTime d) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${d.year}-${two(d.month)}-${two(d.day)}T${two(d.hour)}:'
-      '${two(d.minute)}:00';
-}
 
 /// The new exam's id from the answer (`{data:{id}}`, `{id}`, `{exam:{id}}`,
 /// `{data:{exam:{id}}}`), else null.

@@ -89,29 +89,90 @@ class StaffNotes {
   final bool editable;
 }
 
-/// An exam type choice. The official app has no master-data exam types: an
-/// exam's type is a plain string, so the choices are the distinct types of
-/// the exams loaded (negative ids, only the name matters).
-class ExamType {
-  const ExamType({required this.id, required this.name, this.longName = ''});
+/// An element the exam wizard offers (exam type, room, pupil, invigilator).
+/// [raw] is the server's object, kept verbatim so it can be sent back
+/// exactly as received.
+class ExamRef {
+  const ExamRef({
+    required this.id,
+    required this.displayName,
+    this.raw = const {},
+  });
 
   final int id;
-  final String name;
-  final String longName;
+  final String displayName;
+  final Map<String, Object?> raw;
+}
 
-  String get displayName => longName.trim().isNotEmpty ? longName : name;
+/// An exam type the wizard offers for a lesson.
+typedef ExamType = ExamRef;
+
+/// The REST exam wizard's answer for one period
+/// (`GET view/v1/exams/wizard-for-period`): the prefilled exam and what the
+/// teacher may choose from. See docs/API.md "Exams (teachers)".
+class ExamWizard {
+  const ExamWizard({
+    this.exam = const {},
+    this.examTypes = const [],
+    this.rooms = const [],
+    this.students = const [],
+    this.invigilators = const [],
+    this.selectRoom = false,
+    this.selectTeacher = false,
+  });
+
+  /// The prefilled ExamDto, verbatim.
+  final Map<String, Object?> exam;
+  final List<ExamType> examTypes;
+  final List<ExamRef> rooms;
+  final List<ExamRef> students;
+
+  /// Teachers selectable as invigilators.
+  final List<ExamRef> invigilators;
+
+  /// `selectExaminationRoom`: the teacher may change the rooms.
+  final bool selectRoom;
+
+  /// `selectExaminationTeacher`: the teacher may change the invigilators.
+  final bool selectTeacher;
+}
+
+/// An exam of the teacher's REST list (`GET view/v1/exams`).
+class TeacherExam {
+  const TeacherExam({
+    required this.examId,
+    this.name = '',
+    this.typeName = '',
+    this.subjectName = '',
+    this.classNames = const [],
+    this.start,
+    this.end,
+    this.canEdit = false,
+    this.canDelete = false,
+  });
+
+  final int examId;
+  final String name;
+  final String typeName;
+  final String subjectName;
+  final List<String> classNames;
+  final DateTime? start;
+  final DateTime? end;
+  final bool canEdit;
+  final bool canDelete;
 }
 
 /// An exam as entered in the exam editor.
 class NewExam {
   const NewExam({
+    required this.periodId,
     this.examTypeId,
     this.examType = '',
     this.name = '',
     this.text = '',
     required this.start,
     required this.end,
-    this.roomIds = const [],
+    this.roomIds,
     this.klasseIds = const [],
     this.studentIds = const [],
     this.teacherIds = const [],
@@ -120,19 +181,27 @@ class NewExam {
     this.periodIds = const [],
   });
 
-  /// Id of the chosen [ExamType]; null when typed as free text.
+  /// The teacher's own period the exam belongs to (the wizard is per period).
+  final int periodId;
+
+  /// Id of the chosen wizard exam type; null: none (free text only when the
+  /// wizard offers no types).
   final int? examTypeId;
 
   /// The type's name (chosen or typed).
   final String examType;
+
+  /// Empty: the wizard's name (the subject).
   final String name;
   final String text;
   final DateTime start;
   final DateTime end;
-  final List<int> roomIds;
+
+  /// Null: the wizard's rooms (the lesson's); a list replaces them.
+  final List<int>? roomIds;
   final List<int> klasseIds;
 
-  /// Empty: all pupils of [klasseIds].
+  /// Empty: the wizard's pupils (all).
   final List<int> studentIds;
   final List<int> teacherIds;
   final int? subjectId;
@@ -221,19 +290,47 @@ abstract interface class TeacherToolsApi {
     required RoomBookingRequest booking,
   });
 
-  /// Master data `examTypes` (empty when the server has none).
-  Future<List<ExamType>> examTypes({
+  /// `GET view/v1/exams/wizard-for-period?period=&start=&end=`: the
+  /// prefilled exam and the choices for [periodId] (from the WebUntis
+  /// website's code, not yet confirmed with a real account). Throws
+  /// [UntisException] when the server refuses.
+  Future<ExamWizard> examWizard({
     required String host,
     required String school,
     required UntisCredentials auth,
+    required int periodId,
+    required DateTime start,
+    required DateTime end,
   });
 
-  /// Creates [exam]; returns its id when the server sends one.
-  Future<int?> createExam({
+  /// `POST view/v1/exams`: [wizard]'s exam with [exam]'s choices. Throws
+  /// [UntisException] with the server's messages when it refuses.
+  Future<void> createExam({
     required String host,
     required String school,
     required UntisCredentials auth,
+    required ExamWizard wizard,
     required NewExam exam,
+  });
+
+  /// `GET view/v1/exams?start=&end=[&teacher=]`: the exams, of one teacher
+  /// when [teacherId] is given. Throws [UntisException] (403:
+  /// [UntisException.noRight]).
+  Future<List<TeacherExam>> teacherExams({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+    int? teacherId,
+  });
+
+  /// `DELETE view/v1/exams/{examId}`.
+  Future<void> deleteExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
   });
 }
 
@@ -327,11 +424,31 @@ abstract interface class TeacherToolsRepository {
     String text,
   );
 
-  /// Exam types (empty when unknown or not loadable; never throws).
-  Future<List<ExamType>> examTypes(Account account);
+  /// The exam wizard of the lesson [periodId] (types, rooms, pupils).
+  /// Throws [UntisException].
+  Future<ExamWizard> examWizard(
+    Account account, {
+    required int periodId,
+    required DateTime start,
+    required DateTime end,
+  });
 
-  /// Creates [exam] and refreshes the teacher's own timetable week of it.
-  Future<void> createExam(Account account, NewExam exam);
+  /// Creates [exam] (with [wizard] when given, else it is loaded first) and
+  /// refreshes the teacher's own timetable week of it.
+  Future<void> createExam(Account account, NewExam exam, {ExamWizard? wizard});
+
+  /// The teacher's exams from [start] to [end] (REST list with delete
+  /// rights), or null when the server doesn't offer it to this account (the
+  /// caller then shows the Info center list). Never throws.
+  Future<List<TeacherExam>?> teacherExams(
+    Account account,
+    DateTime start,
+    DateTime end,
+  );
+
+  /// Deletes the exam [examId] (held on [day]: that timetable week is
+  /// refreshed). Throws [UntisException].
+  Future<void> deleteExam(Account account, int examId, {DateTime? day});
 
   /// Subjects the teacher teaches and the classes per subject, from their
   /// own timetable (last 2 to next 3 weeks; cached weeks first). Kept for

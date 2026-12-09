@@ -522,13 +522,6 @@ class RoutingUntisApi
   );
 
   @override
-  Future<List<ExamType>> examTypes({
-    required String host,
-    required String school,
-    required UntisCredentials auth,
-  }) => _tools(host).examTypes(host: host, school: school, auth: auth);
-
-  @override
   Future<RoomBookingResult> createRoomBooking({
     required String host,
     required String school,
@@ -539,14 +532,63 @@ class RoutingUntisApi
   ).createRoomBooking(host: host, school: school, auth: auth, booking: booking);
 
   @override
-  Future<int?> createExam({
+  Future<ExamWizard> examWizard({
     required String host,
     required String school,
     required UntisCredentials auth,
+    required int periodId,
+    required DateTime start,
+    required DateTime end,
+  }) => _tools(host).examWizard(
+    host: host,
+    school: school,
+    auth: auth,
+    periodId: periodId,
+    start: start,
+    end: end,
+  );
+
+  @override
+  Future<void> createExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required ExamWizard wizard,
     required NewExam exam,
+  }) => _tools(host).createExam(
+    host: host,
+    school: school,
+    auth: auth,
+    wizard: wizard,
+    exam: exam,
+  );
+
+  @override
+  Future<List<TeacherExam>> teacherExams({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+    int? teacherId,
+  }) => _tools(host).teacherExams(
+    host: host,
+    school: school,
+    auth: auth,
+    start: start,
+    end: end,
+    teacherId: teacherId,
+  );
+
+  @override
+  Future<void> deleteExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
   }) =>
       _tools(host)
-          .createExam(host: host, school: school, auth: auth, exam: exam);
+          .deleteExam(host: host, school: school, auth: auth, examId: examId);
 
   @override
   Future<List<ClassAbsenceRecord>> classAbsences({

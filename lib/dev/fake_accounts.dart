@@ -2119,26 +2119,50 @@ class FakeUntisApi
   }
 
   static const demoExamTypes = [
-    ExamType(id: 1, name: 'SA', longName: 'Schularbeit'),
-    ExamType(id: 2, name: 'Test', longName: 'Test'),
-    ExamType(id: 3, name: 'MÜ', longName: 'Mündliche Prüfung'),
+    ExamRef(
+      id: 1,
+      displayName: 'Schularbeit',
+      raw: {'id': 1, 'displayName': 'Schularbeit', 'gradingScaleId': 1},
+    ),
+    ExamRef(
+      id: 2,
+      displayName: 'Test',
+      raw: {'id': 2, 'displayName': 'Test', 'gradingScaleId': 1},
+    ),
+    ExamRef(
+      id: 3,
+      displayName: 'Mündliche Prüfung',
+      raw: {'id': 3, 'displayName': 'Mündliche Prüfung', 'gradingScaleId': 1},
+    ),
   ];
 
+  /// Every examWizard call, for test assertions.
+  final examWizardCalls = <({int periodId, DateTime start, DateTime end})>[];
+
   @override
-  Future<List<ExamType>> examTypes({
+  Future<ExamWizard> examWizard({
     required String host,
     required String school,
     required UntisCredentials auth,
+    required int periodId,
+    required DateTime start,
+    required DateTime end,
   }) async {
     await _delay();
-    return demoExamTypes;
+    examWizardCalls.add((periodId: periodId, start: start, end: end));
+    return const ExamWizard(
+      exam: {'examId': -1, 'examName': 'Mathematik'},
+      examTypes: demoExamTypes,
+      selectRoom: true,
+    );
   }
 
   @override
-  Future<int?> createExam({
+  Future<void> createExam({
     required String host,
     required String school,
     required UntisCredentials auth,
+    required ExamWizard wizard,
     required NewExam exam,
   }) async {
     await _delay();
@@ -2157,11 +2181,49 @@ class FakeUntisApi
         text: exam.text,
         subjectId: exam.subjectId,
         klassenIds: exam.klasseIds,
-        roomIds: exam.roomIds,
+        roomIds: exam.roomIds ?? const [],
         teacherIds: exam.teacherIds,
       ),
     );
-    return id;
+  }
+
+  @override
+  Future<List<TeacherExam>> teacherExams({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required DateTime start,
+    required DateTime end,
+    int? teacherId,
+  }) async {
+    await _delay();
+    return [
+      for (final e in createdExams)
+        TeacherExam(
+          examId: e.id,
+          name: e.name,
+          typeName: e.examType,
+          start: e.start,
+          end: e.end,
+          canEdit: true,
+          canDelete: true,
+        ),
+    ];
+  }
+
+  /// Every deleteExam call's exam id.
+  final deleteExamCalls = <int>[];
+
+  @override
+  Future<void> deleteExam({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int examId,
+  }) async {
+    await _delay();
+    deleteExamCalls.add(examId);
+    createdExams.removeWhere((e) => e.id == examId);
   }
 
   @override

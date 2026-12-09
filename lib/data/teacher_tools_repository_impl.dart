@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import '../core/class_register.dart';
-import '../core/info.dart';
 import '../core/interfaces.dart';
 import '../core/models.dart';
 import '../core/teacher_tools.dart';
@@ -358,81 +357,104 @@ class TeacherToolsRepositoryImpl implements TeacherToolsRepository {
     });
   }
 
-  /// Exam types per account, loaded once per session.
-  final _examTypes = <String, List<ExamType>>{};
-
   @override
-  Future<List<ExamType>> examTypes(Account account) async {
-    final cached = _examTypes[account.id];
-    if (cached != null) return cached;
-    try {
-      _check(account);
+  Future<ExamWizard> examWizard(
+    Account account, {
+    required int periodId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    _check(account);
+    return _wrap(() async {
       final auth = await accounts.credentials(account.id);
-      // The school's types with their ids (the website sends the id; the
-      // Untis Platform call may refuse a teacher's token) …
-      final official = await _api.examTypes(
+      return _api.examWizard(
         host: account.host,
         school: account.school.loginName,
         auth: auth,
+        periodId: periodId,
+        start: start,
+        end: end,
       );
-      if (official.isNotEmpty) return _examTypes[account.id] = official;
-      // … else the type names of the exams we can load (the official app's
-      // master data has none: an exam's type is a plain string there).
-      final types = await _typesFromExams(account, auth);
-      if (types.isEmpty) return const [];
-      return _examTypes[account.id] = types;
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  /// Fallback when the master data has no exam types: the type names of the
-  /// school's exams the teacher can see (half a year back, three months
-  /// ahead). They get negative ids, so only the name is sent.
-  Future<List<ExamType>> _typesFromExams(
-    Account account,
-    UntisCredentials auth,
-  ) async {
-    final Object a = api;
-    final target = account.personalTarget;
-    if (a is! InfoCenterApi || target == null) return const [];
-    final today = clock();
-    final exams = await a.exams(
-      host: account.host,
-      school: account.school.loginName,
-      auth: auth,
-      target: target,
-      start: today.subtract(const Duration(days: 183)),
-      end: today.add(const Duration(days: 92)),
-    );
-    final names = <String>{
-      for (final e in exams)
-        if (e.examType.trim().isNotEmpty) e.examType.trim(),
-    }.toList()..sort((x, y) => x.toLowerCase().compareTo(y.toLowerCase()));
-    return [
-      for (var i = 0; i < names.length; i++)
-        ExamType(id: -(i + 1), name: names[i]),
-    ];
+    });
   }
 
   @override
-  Future<void> createExam(Account account, NewExam exam) {
+  Future<void> createExam(Account account, NewExam exam, {ExamWizard? wizard}) {
     _check(account);
     return _wrap(() async {
-      if (exam.name.trim().isEmpty && exam.examType.trim().isEmpty) {
+      if (exam.periodId <= 0) {
+        throw const UntisException(
+          -1,
+          'An exam must belong to one of your lessons.',
+        );
+      }
+      if (exam.name.trim().isEmpty &&
+          exam.examType.trim().isEmpty &&
+          exam.examTypeId == null) {
         throw const UntisException(-1, 'Enter a name or an exam type.');
       }
       if (!exam.end.isAfter(exam.start)) {
         throw const UntisException(-1, 'The end must be after the start.');
       }
       final auth = await accounts.credentials(account.id);
+      final host = account.host;
+      final school = account.school.loginName;
+      final w =
+          wizard ??
+          await _api.examWizard(
+            host: host,
+            school: school,
+            auth: auth,
+            periodId: exam.periodId,
+            start: exam.start,
+            end: exam.end,
+          );
       await _api.createExam(
-        host: account.host,
-        school: account.school.loginName,
+        host: host,
+        school: school,
         auth: auth,
+        wizard: w,
         exam: exam,
       );
       await _refresh(account, [exam.start]);
+    });
+  }
+
+  @override
+  Future<List<TeacherExam>?> teacherExams(
+    Account account,
+    DateTime start,
+    DateTime end,
+  ) async {
+    try {
+      _check(account);
+      final auth = await accounts.credentials(account.id);
+      return await _api.teacherExams(
+        host: account.host,
+        school: account.school.loginName,
+        auth: auth,
+        start: start,
+        end: end,
+        teacherId: account.elementId,
+      );
+    } catch (_) {
+      // 403 / 404 / offline: the caller falls back to the Info center list.
+      return null;
+    }
+  }
+
+  @override
+  Future<void> deleteExam(Account account, int examId, {DateTime? day}) {
+    _check(account);
+    return _wrap(() async {
+      final auth = await accounts.credentials(account.id);
+      await _api.deleteExam(
+        host: account.host,
+        school: account.school.loginName,
+        auth: auth,
+        examId: examId,
+      );
+      if (day != null) await _refresh(account, [day]);
     });
   }
 

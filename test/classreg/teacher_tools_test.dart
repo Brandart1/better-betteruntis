@@ -2,7 +2,6 @@
 // repository (against the demo API), the lesson-sheet entries, the room
 // booking screen, the exam editor (from a lesson and from the exam menu) and
 // very large text.
-import 'dart:convert';
 
 import 'package:better_betteruntis/api/teacher_tools_parsers.dart';
 import 'package:better_betteruntis/api/untis_api_impl.dart';
@@ -183,10 +182,11 @@ class FailingExamApi extends FakeUntisApi {
   FailingExamApi() : super(latency: Duration.zero);
 
   @override
-  Future<int?> createExam({
+  Future<void> createExam({
     required String host,
     required String school,
     required UntisCredentials auth,
+    required ExamWizard wizard,
     required NewExam exam,
   }) async => throw const UntisException(
     -1,
@@ -201,34 +201,19 @@ void tall(WidgetTester t) {
   addTearDown(t.view.reset);
 }
 
-/// No exam types in the master data; the school's exams have some.
+/// A wizard without exam types: the type is typed as free text.
 class NoExamTypesApi extends FakeUntisApi {
   NoExamTypesApi() : super(latency: Duration.zero);
 
   @override
-  Future<List<ExamType>> examTypes({
+  Future<ExamWizard> examWizard({
     required String host,
     required String school,
     required UntisCredentials auth,
-  }) async => const [];
-
-  @override
-  Future<List<ExamItem>> exams({
-    required String host,
-    required String school,
-    required UntisCredentials auth,
-    required TimetableTarget target,
+    required int periodId,
     required DateTime start,
     required DateTime end,
-  }) async => [
-    for (final (i, type) in ['Test', 'Schularbeit', '', 'Test'].indexed)
-      ExamItem(
-        id: i,
-        start: DateTime(2026, 11, 2 + i, 8),
-        end: DateTime(2026, 11, 2 + i, 9),
-        examType: type,
-      ),
-  ];
+  }) async => const ExamWizard(exam: {'examName': 'Mathematik'});
 }
 
 void main() {
@@ -282,73 +267,7 @@ void main() {
       expect(bad.errors.single.message, 'Room is occupied (ROOM_OCCUPIED)');
     });
 
-    test('exam types from master data', () {
-      final t = parseExamTypes({
-        'examTypes': [
-          {'id': 1, 'name': 'SA', 'longName': 'Schularbeit'},
-          {'id': 2, 'name': 'T'},
-          {'id': 2, 'name': 'dup'},
-          {'id': 3, 'name': 'old', 'active': false},
-          {'name': 'no id'},
-        ],
-      });
-      expect([for (final e in t) e.displayName], ['Schularbeit', 'T']);
-      expect(parseExamTypes({}), isEmpty);
-    });
-
-    test('exam payload, created id and errors', () {
-      final p = examPayload(
-        NewExam(
-          examType: 'Test',
-          name: ' Fractions ',
-          start: DateTime(2026, 11, 10, 9, 40),
-          end: DateTime(2026, 11, 10, 11, 15),
-          roomIds: const [34],
-          klasseIds: const [1],
-          teacherIds: const [11],
-          subjectId: 21,
-          lessonId: 21,
-          periodIds: const [202611102],
-        ),
-      );
-      // The website's shape (F12 capture, 2026-11-17).
-      expect(p['examId'], -1);
-      expect(p['examName'], 'Fractions');
-      expect(p['examStart'], '2026-11-10T09:40:00');
-      expect(p['examEnd'], '2026-11-10T11:15:00');
-      expect(p['examDuration'], 95);
-      expect(p['rooms'], [
-        {'id': 34},
-      ]);
-      expect(p['classes'], [
-        {'id': 1},
-      ]);
-      expect(p['subject'], {'id': 21});
-      expect(p['lessonId'], 21);
-      expect(p['invigilators'], [
-        {
-          'start': '2026-11-10T09:40:00',
-          'end': '2026-11-10T11:15:00',
-          'teachers': [
-            {'id': 11},
-          ],
-        },
-      ]);
-      expect((p['examType'] as Map)['shortName'], 'Test');
-      // With a known type id: the id plus the names, like the website.
-      final withId = examPayload(
-        NewExam(
-          examTypeId: 2,
-          examType: 'Test',
-          start: DateTime(2026, 11, 10, 9, 40),
-          end: DateTime(2026, 11, 10, 10, 30),
-        ),
-      );
-      expect(withId['examType'], {
-        'id': 2,
-        'shortName': 'Test',
-        'longName': 'Test',
-      });
+    test('created id and errors of a room booking answer', () {
       expect(
         parseCreatedExamId({
           'data': {'id': 5},
@@ -566,112 +485,6 @@ void main() {
         isFalse,
       );
     });
-
-    test('exam types: the extern exam-types call, then remembered', () async {
-      handler = (r) {
-        if (r.json?['method'] == 'getAuthToken') return rpc({'token': 'jwt'});
-        expect(r.uri.path, '/WebUntis/api/rest/extern/v1/exam-types');
-        return (
-          status: 200,
-          body: jsonEncode({
-            'examTypes': [
-              {'id': 2, 'name': 'Test', 'longName': 'Test', 'inWriting': true},
-            ],
-          }),
-          headers: const <String, List<String>>{},
-        );
-      };
-      final t = await api.examTypes(host: 'h', school: 's', auth: creds);
-      expect(t.single.id, 2);
-      expect(t.single.name, 'Test');
-      final n = adapter.requests.length;
-      await api.examTypes(host: 'h', school: 's', auth: creds);
-      expect(adapter.requests.length, n);
-    });
-
-    test('exam types: a refused extern call gives none, no error', () async {
-      handler = (r) {
-        if (r.json?['method'] == 'getAuthToken') return rpc({'token': 'jwt'});
-        return (
-          status: 403,
-          body: '<html>Access denied</html>',
-          headers: const <String, List<String>>{},
-        );
-      };
-      expect(await api.examTypes(host: 'h', school: 's', auth: creds), isEmpty);
-    });
-
-    test(
-      'createExam: POST api/exams, else classreg/exams; body logged',
-      () async {
-        handler = (r) {
-          if (r.json?['method'] == 'getAuthToken') return rpc({'token': 'jwt'});
-          if (r.uri.path == '/WebUntis/api/exams') {
-            return (status: 404, body: '', headers: const {});
-          }
-          if (r.uri.path == '/WebUntis/api/classreg/exams') {
-            return ok({
-              'data': {'id': 42},
-            });
-          }
-          return rpc({});
-        };
-        final exam = NewExam(
-          name: 'Fractions',
-          start: DateTime(2026, 11, 10, 9, 40),
-          end: DateTime(2026, 11, 10, 10, 25),
-          klasseIds: const [1],
-        );
-        final id = await api.createExam(
-          host: 'h',
-          school: 's',
-          auth: creds,
-          exam: exam,
-        );
-        expect(id, 42);
-        final posts = adapter.requests
-            .where((r) => r.method == 'POST')
-            .toList();
-        expect(posts.last.uri.path, '/WebUntis/api/classreg/exams');
-        expect(posts.last.json, examPayload(exam));
-        final body = api.debugLog.firstWhere(
-          (e) => e.method == 'REST exams request body',
-        );
-        expect(jsonDecode(body.json), examPayload(exam));
-        expect(api.debugLog.map((e) => e.json).join(), isNot(contains('jwt')));
-      },
-    );
-
-    test('createExam: server errors in a 200 answer are thrown', () async {
-      handler = (r) => r.json?['method'] == 'getAuthToken'
-          ? rpc({'token': 'jwt'})
-          : (r.uri.path.contains('/api/')
-                ? ok({
-                    'errors': [
-                      {'title': 'Exam overlaps'},
-                    ],
-                  })
-                : rpc({}));
-      await expectLater(
-        api.createExam(
-          host: 'h',
-          school: 's',
-          auth: creds,
-          exam: NewExam(
-            name: 'X',
-            start: DateTime(2026, 11, 10, 8),
-            end: DateTime(2026, 11, 10, 9),
-          ),
-        ),
-        throwsA(
-          isA<UntisException>().having(
-            (e) => e.message,
-            'message',
-            'Exam overlaps',
-          ),
-        ),
-      );
-    });
   });
 
   group('repository (demo API)', () {
@@ -878,6 +691,8 @@ void main() {
       await repo.createExam(
         a,
         NewExam(
+          periodId: p.id,
+          examTypeId: 2,
           examType: 'Test',
           name: 'Fractions',
           start: p.start,
@@ -889,6 +704,8 @@ void main() {
           periodIds: [p.id],
         ),
       );
+      // The wizard of that period was loaded first.
+      expect(api.examWizardCalls.single.periodId, p.id);
       expect(timetables.refreshed, [DateTime(2026, 11, 9)]);
       final day = await ownDay(api, tuesday);
       final exam = day.firstWhere((x) => x.id == p.id);
@@ -908,13 +725,24 @@ void main() {
     test('create needs a name or a type and a valid time', () async {
       final p = await maths(api);
       await expectLater(
-        repo.createExam(teacherAccount(), NewExam(start: p.start, end: p.end)),
+        repo.createExam(
+          teacherAccount(),
+          NewExam(periodId: p.id, start: p.start, end: p.end),
+        ),
         throwsA(isA<UntisException>()),
       );
       await expectLater(
         repo.createExam(
           teacherAccount(),
-          NewExam(name: 'X', start: p.end, end: p.start),
+          NewExam(periodId: p.id, name: 'X', start: p.end, end: p.start),
+        ),
+        throwsA(isA<UntisException>()),
+      );
+      // An exam belongs to one of the teacher's lessons.
+      await expectLater(
+        repo.createExam(
+          teacherAccount(),
+          NewExam(periodId: 0, name: 'X', start: p.start, end: p.end),
         ),
         throwsA(isA<UntisException>()),
       );
@@ -930,19 +758,43 @@ void main() {
       expect([for (final p in day) p.id], [202611101, 202611102, 202611104]);
     });
 
-    test('exam types never throw', () async {
-      // The school's own types (extern exam-types call) with their ids.
-      final types = await repo.examTypes(teacherAccount());
-      expect(types, isNotEmpty);
-      expect(types.every((t) => t.id > 0 && t.name.isNotEmpty), isTrue);
-      expect(await repo.examTypes(demoAccount()), isEmpty);
+    test('the wizard comes from the api; the list never throws', () async {
+      final p = await maths(api);
+      final w = await repo.examWizard(
+        teacherAccount(),
+        periodId: p.id,
+        start: p.start,
+        end: p.end,
+      );
+      expect(w.examTypes, isNotEmpty);
+      expect(
+        await repo.teacherExams(
+          demoAccount(),
+          DateTime(2026, 11),
+          DateTime(2027),
+        ),
+        isNull,
+      );
     });
 
-    test('exam types: from the school\'s exams without master data', () async {
-      final r = build(NoExamTypesApi());
-      final types = await r.examTypes(teacherAccount());
-      expect([for (final t in types) t.name], ['Schularbeit', 'Test']);
-      expect(types.every((t) => t.id < 0), isTrue);
+    test('delete an exam: gone from the list, week refreshed', () async {
+      final a = teacherAccount();
+      final p = await maths(api);
+      await repo.createExam(
+        a,
+        NewExam(periodId: p.id, examTypeId: 2, start: p.start, end: p.end),
+      );
+      final list = await repo.teacherExams(a, DateTime(2026), DateTime(2027));
+      expect(list, hasLength(1));
+      expect(list!.single.canDelete, isTrue);
+      timetables.refreshed.clear();
+      await repo.deleteExam(a, list.single.examId, day: p.start);
+      expect(api.deleteExamCalls, [list.single.examId]);
+      expect(timetables.refreshed, [DateTime(2026, 11, 9)]);
+      expect(
+        await repo.teacherExams(a, DateTime(2026), DateTime(2027)),
+        isEmpty,
+      );
     });
   });
 
@@ -1255,15 +1107,14 @@ void main() {
       );
       await t.tap(find.text('open'));
       await t.pumpAndSettle();
-      expect(find.text('Mathematik'), findsOneWidget);
+      expect(find.text('Mathematik'), findsWidgets);
       expect(find.text('09:40 – 10:25'), findsOneWidget);
       expect(find.text('Raum 101'), findsOneWidget);
-      // Send needs a name or a type.
+      // Send needs one of the wizard's exam types.
       final send = find.byKey(const ValueKey('exam-send'));
       expect(t.widget<FilledButton>(send).onPressed, isNull);
-
-      // Free text.
-      await t.enterText(find.byKey(const ValueKey('exam-type')), 'Schularbeit');
+      expect(api.examWizardCalls.last.periodId, p.id);
+      await t.tap(find.widgetWithText(ChoiceChip, 'Schularbeit'));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const ValueKey('exam-name')), 'Fractions');
       // Extend to the next period.
@@ -1283,9 +1134,11 @@ void main() {
       await t.pumpAndSettle();
       expect(created, isTrue);
       final e = api.createExamCalls.single;
-      // Typed name = one of the school's types: its id is sent too.
+      expect(e.periodId, p.id);
       expect(e.examTypeId, 1);
       expect(e.examType, 'Schularbeit');
+      // The wizard was loaded again for the longer exam.
+      expect(api.examWizardCalls.last.end, DateTime(2026, 11, 10, 11, 15));
       expect(e.name, 'Fractions');
       expect(e.start, DateTime(2026, 11, 10, 9, 40));
       expect(e.end, DateTime(2026, 11, 10, 11, 15));
@@ -1334,17 +1187,22 @@ void main() {
       await t.pumpAndSettle();
       expect(
         t
-            .widget<TextField>(find.byKey(const ValueKey('exam-type')))
-            .controller!
-            .text,
-        'Test',
+            .widget<ChoiceChip>(find.byKey(const ValueKey('exam-type-2')))
+            .selected,
+        isTrue,
       );
+      // The wizard is per period: the one of Tuesday's maths lesson.
+      expect(api.examWizardCalls.last.periodId, 202611102);
       final send = find.byKey(const ValueKey('exam-send'));
       await t.ensureVisible(send);
       await t.tap(send);
       await t.pumpAndSettle();
       final e = api.createExamCalls.single;
       expect(e.examType, 'Test');
+      expect(e.examTypeId, 2);
+      expect(e.periodId, 202611102);
+      // The lesson's rooms stay (nothing chosen).
+      expect(e.roomIds, isNull);
       expect(e.start, DateTime(2026, 11, 10, 9, 40));
       expect(e.periodIds, [202611102]);
       expect(e.lessonId, 21);
@@ -1362,6 +1220,7 @@ void main() {
       );
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const ValueKey('exam-name')), 'X');
+      await t.tap(find.byKey(const ValueKey('exam-type-1')));
       await t.pump();
       final send = find.byKey(const ValueKey('exam-send'));
       await t.ensureVisible(send);
@@ -1370,6 +1229,66 @@ void main() {
       expect(find.byKey(const ValueKey('exam-error')), findsOneWidget);
       expect(find.textContaining('HTTP 404'), findsOneWidget);
       expect(find.byType(ExamEditorScreen), findsOneWidget);
+    });
+
+    testWidgets('exam editor: no exam types from the wizard, type it', (
+      t,
+    ) async {
+      tall(t);
+      final fake = NoExamTypesApi();
+      final p = (await t.runAsync(() => maths(fake)))!;
+      await t.pumpWidget(
+        app(
+          ExamEditorScreen(account: teacherAccount(), periods: [p]),
+          fake: fake,
+        ),
+      );
+      await t.pumpAndSettle();
+      final send = find.byKey(const ValueKey('exam-send'));
+      expect(t.widget<FilledButton>(send).onPressed, isNull);
+      await t.enterText(find.byKey(const ValueKey('exam-type')), 'Quiz');
+      await t.pump();
+      await t.ensureVisible(send);
+      await t.tap(send);
+      await t.pumpAndSettle();
+      final e = fake.createExamCalls.single;
+      expect(e.examTypeId, isNull);
+      expect(e.examType, 'Quiz');
+    });
+
+    testWidgets('exam editor from the menu: no own lesson at that time', (
+      t,
+    ) async {
+      tall(t);
+      await t.pumpWidget(app(ExamEditorScreen(account: teacherAccount())));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('exam-date')));
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.edit_outlined));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).last, '11/10/2026');
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('exam-subject')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('exam-subject-21')));
+      await t.pumpAndSettle();
+      // Move the exam to the first unit, where there is no maths lesson.
+      await t.tap(find.byKey(const ValueKey('exam-unit-2')));
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('exam-unit-0')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('exam-no-lesson')), findsOneWidget);
+      expect(
+        find.textContaining('must belong to one of your lessons'),
+        findsOneWidget,
+      );
+      expect(
+        t
+            .widget<FilledButton>(find.byKey(const ValueKey('exam-send')))
+            .onPressed,
+        isNull,
+      );
     });
 
     for (final scale in [2.0, 2.5]) {
@@ -1417,9 +1336,13 @@ void main() {
   });
 
   group('exam menu', () {
-    Future<void> pump(WidgetTester t, Account account) async {
+    Future<void> pump(
+      WidgetTester t,
+      Account account, {
+      FakeUntisApi? fake,
+    }) async {
       tall(t);
-      final api = FakeUntisApi(latency: Duration.zero);
+      final api = fake ?? FakeUntisApi(latency: Duration.zero);
       final accounts = InMemoryAccountRepository(initial: [teacherAccount()]);
       accounts.secrets['teacher'] = 'S';
       await t.pumpWidget(
@@ -1454,6 +1377,37 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(ExamEditorScreen), findsOneWidget);
       expect(find.text('Choose a subject'), findsOneWidget);
+    });
+
+    testWidgets('teachers: the server list, delete with confirmation', (
+      t,
+    ) async {
+      final fake = FakeUntisApi(latency: Duration.zero);
+      final day = DateTime.now().add(const Duration(days: 7));
+      fake.createdExams.add(
+        ExamItem(
+          id: 8001,
+          start: DateTime(day.year, day.month, day.day, 8),
+          end: DateTime(day.year, day.month, day.day, 9),
+          examType: 'Test',
+          name: 'Fractions',
+        ),
+      );
+      await pump(t, teacherAccount(), fake: fake);
+      expect(find.text('Fractions'), findsOneWidget);
+      // Cancel keeps it.
+      await t.tap(find.byKey(const ValueKey('exam-delete-8001')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Cancel'));
+      await t.pumpAndSettle();
+      expect(fake.deleteExamCalls, isEmpty);
+      await t.tap(find.byKey(const ValueKey('exam-delete-8001')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('exam-delete-confirm')));
+      await t.pumpAndSettle();
+      expect(fake.deleteExamCalls, [8001]);
+      expect(find.text('Exam deleted.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('exam-delete-8001')), findsNothing);
     });
 
     testWidgets('others: a hint, no button', (t) async {
