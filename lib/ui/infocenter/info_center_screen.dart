@@ -72,7 +72,8 @@ class InfoCenterScreen extends ConsumerWidget {
     final showNav = tabs.length > 1;
     final title = showNav ? tab.label : 'Messages of the day';
 
-    final reportFab = tab == InfoTab.absences && canReportAbsences(account)
+    final reportFab =
+        tab == InfoTab.absences && showsReportAbsence(ref, account)
         ? FloatingActionButton.extended(
             key: const ValueKey('absences-report'),
             onPressed: () async {

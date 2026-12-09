@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'absence_report_test.dart' show parentAccount;
+import 'absence_report_test.dart' show parentAccount, pupilAccount;
 
 final now = DateTime(2026, 11, 12, 17);
 final absence = AbsenceItem(
@@ -142,5 +142,39 @@ void main() {
     await open(tester, parentAccount());
     expect(find.text('krank (EZB)'), findsOneWidget);
     expect(find.textContaining("Couldn't load who entered"), findsOneWidget);
+  });
+
+  testWidgets('pupil with rights: looks the record up and may delete', (
+    tester,
+  ) async {
+    repo.rights = const AbsenceRights(canReport: true, canDelete: true);
+    repo.records = {absence.id: record(by: 'pupil')};
+    await open(tester, pupilAccount());
+    expect(find.byKey(const ValueKey('absence-delete')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('absence-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('absence-delete-confirm')));
+    await tester.pumpAndSettle();
+    expect(repo.deleted, [absence.id]);
+    expect(result, isTrue);
+  });
+
+  testWidgets('pupil: no delete without canEdit or without canDelete', (
+    tester,
+  ) async {
+    repo.rights = const AbsenceRights(canReport: true, canDelete: true);
+    repo.records = {absence.id: record(canEdit: false)};
+    await open(tester, pupilAccount());
+    expect(find.byKey(const ValueKey('absence-record')), findsOneWidget);
+    expect(find.byKey(const ValueKey('absence-delete')), findsNothing);
+  });
+
+  testWidgets('pupil whose school says no: nothing is looked up', (
+    tester,
+  ) async {
+    repo.records = {absence.id: record()};
+    await open(tester, pupilAccount());
+    expect(find.byKey(const ValueKey('absence-record')), findsNothing);
+    expect(find.byKey(const ValueKey('absence-delete')), findsNothing);
   });
 }

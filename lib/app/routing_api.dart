@@ -237,11 +237,11 @@ class RoutingUntisApi implements FullUntisApi {
   );
 
   @override
-  Future<bool> canDeleteAbsences({
+  Future<AbsenceRights> absenceRights({
     required String host,
     required String school,
     required UntisCredentials auth,
-  }) => _for(host).canDeleteAbsences(host: host, school: school, auth: auth);
+  }) => _for(host).absenceRights(host: host, school: school, auth: auth);
 
   @override
   Future<void> deleteAbsences({

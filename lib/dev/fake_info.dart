@@ -230,6 +230,24 @@ class FakeInfoCenterRepository implements InfoCenterRepository {
     return reportOptions;
   }
 
+  /// Returned by [absenceRights]; [rightsError] wins (as "none").
+  AbsenceRights rights = AbsenceRights.none;
+  UntisException? rightsError;
+
+  /// How often [absenceRights] was asked.
+  int rightsCalls = 0;
+
+  /// How many of those had `force` set.
+  int forcedRightsCalls = 0;
+
+  @override
+  Future<AbsenceRights> absenceRights(Account a, {bool force = false}) async {
+    rightsCalls++;
+    if (force) forcedRightsCalls++;
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
+    return rightsError != null ? AbsenceRights.none : rights;
+  }
+
   /// Returned by [absenceRecord] by absence id; [recordError] wins.
   Map<int, AbsenceRecord> records = {};
   UntisException? recordError;

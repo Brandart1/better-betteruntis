@@ -27,6 +27,8 @@ import '../core/models.dart';
 ///   [demoChildren]; `parent-nochild` -> a parent account without children;
 ///   `parent-noreport` -> like `parent`, but the school doesn't allow
 ///   reporting absences
+/// * username `pupil-adult` -> a pupil whose school lets them report and
+///   delete their own absences; any other pupil (e.g. `demo`) may not
 /// * anything else (e.g. `demo`/`demo`) succeeds.
 ///
 /// Search rules: queries shorter than 3 chars or matching more than
@@ -648,12 +650,24 @@ class FakeUntisApi implements FullUntisApi {
     ];
   }
 
+  /// Parents may delete (and report unless `parent-noreport`); of the pupils
+  /// only `pupil-adult` may do either.
   @override
-  Future<bool> canDeleteAbsences({
+  Future<AbsenceRights> absenceRights({
     required String host,
     required String school,
     required UntisCredentials auth,
-  }) async => true;
+  }) async {
+    await _delay();
+    final name = auth.username.toLowerCase();
+    if (name == 'pupil-adult') {
+      return const AbsenceRights(canReport: true, canDelete: true);
+    }
+    if (name.startsWith('parent')) {
+      return AbsenceRights(canReport: _mayReport(auth), canDelete: true);
+    }
+    return AbsenceRights.none;
+  }
 
   @override
   Future<void> deleteAbsences({

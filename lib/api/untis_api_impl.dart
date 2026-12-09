@@ -744,18 +744,18 @@ class UntisApiImpl implements FullUntisApi {
   );
 
   @override
-  Future<bool> canDeleteAbsences({
+  Future<AbsenceRights> absenceRights({
     required String host,
     required String school,
     required UntisCredentials auth,
-  }) async => parseAbsenceCanDelete(
+  }) async => parseAbsenceRights(
     await _classic(
       host,
       school,
       auth,
       'GET',
       classregUrl(host, 'absences/meta'),
-      'REST classreg absences/meta (canDelete)',
+      'REST classreg absences/meta (rights)',
     ),
   );
 

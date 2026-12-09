@@ -557,6 +557,51 @@ void main() {
       expect(all, contains('data.tenant.id'));
     });
 
+    test('pupil report: own student id, POST students/self, CSRF', () async {
+      handler = (r) {
+        if (isToken(r)) return rpc({'token': 't'});
+        if (isSession(r)) return session('S');
+        if (r.uri.path == '/WebUntis/api/app/config') {
+          return ok({
+            'data': {
+              'tenant': {'id': 4711},
+              'csrfHeader': 'X-CSRF-TOKEN',
+              'csrfToken': 'CSRF-SECRET',
+            },
+          });
+        }
+        return ok({
+          'data': {'conflicts': []},
+        });
+      };
+      await api.reportAbsence(
+        host: host,
+        school: schoolName,
+        auth: creds,
+        report: AbsenceReport(
+          studentId: 1001, // the pupil's own STUDENT element id
+          start: DateTime(2026, 12, 10, 8),
+          end: DateTime(2026, 12, 10, 13),
+          reasonId: 3,
+          text: 'Arzt',
+        ),
+      );
+      final post = adapter.requests.last;
+      expect(post.method, 'POST');
+      expect(post.uri.path, endsWith('/absences/students/self'));
+      expect(post.headers['X-CSRF-TOKEN'], 'CSRF-SECRET');
+      expect(post.headers['Tenant-Id'], '4711');
+      expect(post.json, {
+        'studentId': 1001,
+        'startDate': 20261210,
+        'startTime': 800,
+        'endDate': 20261210,
+        'endTime': 1300,
+        'reasonId': 3,
+        'text': 'Arzt',
+      });
+    });
+
     test('findSessionValues: loose key matching', () {
       final v = UntisApiImpl.findSessionValues({
         'tenantId': '12',
@@ -681,34 +726,34 @@ void main() {
       });
     });
 
-    test('canDelete: read from absences/meta, false when missing', () async {
+    test('rights: canReportAbsence and canDelete of absences/meta', () async {
       expect(
-        parseAbsenceCanDelete({
+        parseAbsenceRights({
           'data': {'canDelete': true, 'canReportAbsence': false},
         }),
-        isTrue,
+        const AbsenceRights(canDelete: true),
       );
       expect(
-        parseAbsenceCanDelete({
-          'data': {'canDelete': false},
+        parseAbsenceRights({
+          'data': {'canDelete': false, 'canReportAbsence': true},
         }),
-        isFalse,
+        const AbsenceRights(canReport: true),
       );
-      expect(parseAbsenceCanDelete({'data': {}}), isFalse);
-      expect(parseAbsenceCanDelete('nonsense'), isFalse);
+      expect(parseAbsenceRights({'data': {}}), AbsenceRights.none);
+      expect(parseAbsenceRights('nonsense'), AbsenceRights.none);
       handler = (r) {
         if (isToken(r)) return rpc({'token': 't'});
         if (isSession(r)) return session('S');
         return ok({
-          'data': {'canDelete': true},
+          'data': {'canDelete': true, 'canReportAbsence': true},
         });
       };
-      final v = await api.canDeleteAbsences(
+      final v = await api.absenceRights(
         host: host,
         school: schoolName,
         auth: creds,
       );
-      expect(v, isTrue);
+      expect(v, const AbsenceRights(canReport: true, canDelete: true));
       expect(adapter.requests.last.uri.path, endsWith('/absences/meta'));
     });
 
