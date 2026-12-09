@@ -8,6 +8,7 @@ import '../core/absence_summary.dart';
 import '../core/class_lead.dart';
 import '../core/class_register.dart';
 import '../core/excuses.dart';
+import '../core/grades.dart';
 import '../core/info.dart';
 import '../core/interfaces.dart';
 import '../core/messaging.dart';
@@ -22,6 +23,7 @@ import 'class_lead_repository_impl.dart';
 import 'class_register_repository_impl.dart';
 import 'db/database.dart';
 import 'excuse_repository_impl.dart';
+import 'grades_repository_impl.dart';
 import 'info_center_repository_impl.dart';
 import 'messaging_repository_impl.dart';
 import 'office_hour_booking_repository_impl.dart';
@@ -101,6 +103,12 @@ List<Override> dataOverrides({
       accounts: ref.watch(accountRepositoryProvider),
       timetables: ref.watch(timetableRepositoryProvider),
       clock: clock,
+    ),
+  ),
+  gradesRepositoryProvider.overrideWith(
+    (ref) => GradesRepositoryImpl(
+      api: api ?? ref.watch(untisApiProvider),
+      accounts: ref.watch(accountRepositoryProvider),
     ),
   ),
   classLeadRepositoryProvider.overrideWith(

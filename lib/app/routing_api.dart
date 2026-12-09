@@ -6,6 +6,7 @@ import '../core/class_lead.dart';
 import '../core/class_register.dart';
 import '../core/exam_grades.dart';
 import '../core/excuses.dart';
+import '../core/grades.dart';
 import '../core/info.dart';
 import '../core/interfaces.dart';
 import '../core/messaging.dart';
@@ -27,6 +28,7 @@ class RoutingUntisApi
         ClassAbsencesApi,
         PupilPhotoApi,
         ExcuseApi,
+        GradesApi,
         ClassLeadApi,
         SubstitutionPlanningApi,
         MessagingApi,
@@ -766,6 +768,80 @@ class RoutingUntisApi
     officeHour: officeHour,
     userText: userText,
   );
+
+  GradesApi _grades(String host) {
+    final Object a = _for(host);
+    if (a is! GradesApi) {
+      throw const UntisException(-1, 'Not supported for this account.');
+    }
+    return a;
+  }
+
+  @override
+  Future<GradesMeta> gradesMeta({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+  }) => _grades(host)
+      .gradesMeta(host: host, school: school, auth: auth, lessonId: lessonId);
+
+  @override
+  Future<GradeBook> gradesData({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+    required int termId,
+  }) => _grades(host).gradesData(
+    host: host,
+    school: school,
+    auth: auth,
+    lessonId: lessonId,
+    termId: termId,
+  );
+
+  @override
+  Future<GradeEditorMeta> gradeEditorMeta({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+    required int studentId,
+    int examId = -1,
+    int examTypeId = -1,
+    int gradeId = -1,
+    int periodId = -1,
+  }) => _grades(host).gradeEditorMeta(
+    host: host,
+    school: school,
+    auth: auth,
+    lessonId: lessonId,
+    studentId: studentId,
+    examId: examId,
+    examTypeId: examTypeId,
+    gradeId: gradeId,
+    periodId: periodId,
+  );
+
+  @override
+  Future<void> saveGrade({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required GradeDraft draft,
+  }) =>
+      _grades(host)
+          .saveGrade(host: host, school: school, auth: auth, draft: draft);
+
+  @override
+  Future<void> deleteGrade({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int gradeId,
+  }) => _grades(host)
+      .deleteGrade(host: host, school: school, auth: auth, gradeId: gradeId);
 
   ExcuseApi _excuses(String host) {
     final Object a = _for(host);

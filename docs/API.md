@@ -259,6 +259,21 @@ Drawer → "Book a room" (teachers). **From the WebUntis website's code, not yet
 
 Also seen in the decompiled app (not used yet; for other features): `submitClassRegEvents {ttId, event:JsonClassRegEvent}` (our class register entries call `createClassRegEvent2017` does not exist there), `submitHomeWork {ttId, homeWork:JsonHomeWork}`, `submitLessonTopic`, `createImmediateLateness2017`, `editAbsence2017`, `getClassregData2017`, `getLessonTopic2017`, `submitPeriodInfo2017`.
 
+### Grades (teachers; from the WebUntis website's code, not yet confirmed with a real teacher account)
+The lesson's pupils with their grades, and entering / changing / deleting single grades. All calls are the website's legacy ones and go through the web session like the parents' absence report (see "Reporting absences"): `Cookie` from the session login, `Tenant-Id`, and on every non-GET call the CSRF header named by `api/app/config` (`csrfHeader`, usually `X-CSRF-TOKEN`, value `csrfToken`); no bearer token. On the web build they go through the relay like the other session calls. Base `G` = `/WebUntis/api/classreg/grade`, `M` = `/WebUntis/api/classreg/gradesmatrix`. Answers are `{data:...}` or `{errors:[{title|message|detail|code}]}`; the app shows the first error. Dates are `yyyymmdd` numbers.
+
+| Call | Notes |
+|---|---|
+| `GET M/meta?lessonId=` | `data.schoolyear{id,name,semesters[{id,name}]}`, `data.lesson{id,text}`, `canCreateGrade`, `canWriteGrade`, `canDeleteGrade`, `hasGradingModel` (seen once with a pupil account). 403 / 404 / 405: the app says "Grades aren't available for this lesson." |
+| `GET M/data?lsId=<lessonId>&schoolyearOrSemesterId=<id>` | `data.rows[{student{id,name}, grades{"<gradeKey>":{id, mark{name}}}}]`, `data.gradeColumns[{gradeKey, gradeDate, notYetPersisted, exam?{id,name,date}, examType{id,longname}, markSchema{id}}]`. The app asks with the school year id first; semesters are offered when `schoolyear.semesters` has some. |
+| `GET G/gradeEditor/meta?lessonId&studentId&examId&examTypeId&gradeId&periodId` | `data.examTypes[{id,name,markSchemaId}]`, `data.markSchemata[{id,name,marks[{id,name}]}]`, `data.defaultMarkSchemaId`, `data.grade?{id,markSchemaId,examTypeId,mark{id},text,date}`. -1 for unknown ids. |
+| `POST G/grade` | `{periodId?, gradeId (-1 = new), studentId, lessonId, examId (-1), examTypeId, markSchemaId, markId, text, date}`; any `data` (not null / false) counts as saved. |
+| `DELETE G/grade` | JSON body `{gradeId}`. |
+
+Inferred / unconfirmed: the field names of `M/data` rows and columns and of `gradeEditor/meta` come from the website's JavaScript, not from a real answer; `periodId` is left out of the POST body (the website's grade matrix sends none; the editor query sends -1); `mark.id` for the grade being edited. Final marks, performance levels and report remarks are not used.
+
+Debug log: `REST grades meta|data|editor [HTTP s]` (answers), `REST grades save|delete request body` (the body, no credentials), `REST grades save|delete ... (web session) [HTTP s]`. Session values (CSRF token, cookies) are never logged.
+
 ## Office hours
 Assumed (no real response seen yet): `getOfficeHours2017 {klasseId, startDate, auth}`.
 - `klasseId`: the account's first `klassenIds` entry, else the parent's selected child's class, else the class that occurs most in the cached "My timetable" weeks, else `-1` (**assumed** to mean "all classes"). Some student accounts have empty `klassenIds` — before this the request was never sent at all.

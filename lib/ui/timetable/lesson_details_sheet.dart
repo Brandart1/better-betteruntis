@@ -36,6 +36,7 @@ Future<void> showLessonDetails(
   ValueChanged<LessonBlock>? onOpenClassRegister,
   RoomActionCallback? onRoomAction,
   ValueChanged<LessonBlock>? onCreateExam,
+  ValueChanged<LessonBlock>? onOpenGrades,
   ValueChanged<LessonBlock>? onEditLessonInfo,
   StaffNotesAccess? staffNotes,
   int? ownTeacherId,
@@ -80,6 +81,7 @@ Future<void> showLessonDetails(
               onRoomAction(b, a);
             },
       onCreateExam: closing(sheetContext, onCreateExam),
+      onOpenGrades: closing(sheetContext, onOpenGrades),
       onEditLessonInfo: closing(sheetContext, onEditLessonInfo),
       // Edited inside the sheet, which stays open.
       staffNotes: staffNotes,
@@ -110,6 +112,7 @@ class LessonDetailsSheet extends StatefulWidget {
     this.onOpenClassRegister,
     this.onRoomAction,
     this.onCreateExam,
+    this.onOpenGrades,
     this.onEditLessonInfo,
     this.staffNotes,
     this.ownTeacherId,
@@ -134,6 +137,9 @@ class LessonDetailsSheet extends StatefulWidget {
   /// Teachers with the class register: creates an exam on the server
   /// (replaces the device-only "Mark as exam").
   final ValueChanged<LessonBlock>? onCreateExam;
+
+  /// Teachers with the class register: opens the lesson's grades.
+  final ValueChanged<LessonBlock>? onOpenGrades;
 
   /// Teachers with the class register: edits the lesson info everyone sees
   /// on the server (replaces the device-only "Add details").
@@ -173,6 +179,7 @@ class _LessonDetailsSheetState extends State<LessonDetailsSheet> {
           onOpenClassRegister: widget.onOpenClassRegister,
           onRoomAction: widget.onRoomAction,
           onCreateExam: widget.onCreateExam,
+          onOpenGrades: widget.onOpenGrades,
           onEditLessonInfo: widget.onEditLessonInfo,
           staffNotes: widget.staffNotes,
           ownTeacherId: widget.ownTeacherId,
@@ -216,6 +223,7 @@ class LessonDetailsPage extends ConsumerWidget {
     this.onOpenClassRegister,
     this.onRoomAction,
     this.onCreateExam,
+    this.onOpenGrades,
     this.onEditLessonInfo,
     this.staffNotes,
     this.ownTeacherId,
@@ -228,6 +236,7 @@ class LessonDetailsPage extends ConsumerWidget {
   final ValueChanged<LessonBlock>? onOpenClassRegister;
   final RoomActionCallback? onRoomAction;
   final ValueChanged<LessonBlock>? onCreateExam;
+  final ValueChanged<LessonBlock>? onOpenGrades;
   final ValueChanged<LessonBlock>? onEditLessonInfo;
   final StaffNotesAccess? staffNotes;
 
@@ -248,6 +257,7 @@ class LessonDetailsPage extends ConsumerWidget {
     final onOpenClassRegister = colleague ? null : this.onOpenClassRegister;
     final onRoomAction = colleague ? null : this.onRoomAction;
     final onCreateExam = colleague ? null : this.onCreateExam;
+    final onOpenGrades = colleague ? null : this.onOpenGrades;
     final onEditLessonInfo = colleague ? null : this.onEditLessonInfo;
     final staffNotes = colleague || this.block.isCancelled
         ? null
@@ -371,6 +381,20 @@ class LessonDetailsPage extends ConsumerWidget {
                   onPressed: () => onOpenClassRegister(this.block),
                   icon: const Icon(Icons.fact_check_outlined),
                   label: const Text('Absences & lesson topic'),
+                ),
+              ),
+            if (onOpenGrades != null &&
+                !block.isCancelled &&
+                block.periods.any(
+                  (q) => !q.isCancelled && q.canHoldExam && q.lessonId > 0,
+                ))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('lesson-grades'),
+                  onPressed: () => onOpenGrades(this.block),
+                  icon: const Icon(Icons.grade_outlined),
+                  label: const Text('Grades'),
                 ),
               ),
             if (onCreateExam != null &&

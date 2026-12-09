@@ -15,6 +15,7 @@ import '../core/class_lead.dart';
 import '../core/class_register.dart';
 import '../core/exam_grades.dart';
 import '../core/excuses.dart';
+import '../core/grades.dart';
 import '../core/info.dart';
 import '../core/interfaces.dart';
 import '../core/messaging.dart';
@@ -53,6 +54,7 @@ class FakeUntisApi
         PupilPhotoApi,
         ClassAbsencesApi,
         ExcuseApi,
+        GradesApi,
         ClassLeadApi,
         SubstitutionPlanningApi,
         MessagingApi,
@@ -1256,6 +1258,231 @@ class FakeUntisApi
       }
     }
     return out;
+  }
+
+  // ---- Grades demo --------------------------------------------------------
+
+  static const demoGradeExamTypes = [
+    GradeExamType(id: 1, name: 'Schularbeit', markSchemaId: 1),
+    GradeExamType(id: 2, name: 'Test', markSchemaId: 1),
+    GradeExamType(id: 3, name: 'Mitarbeit', markSchemaId: 1),
+  ];
+
+  static const demoGradeSchemata = [
+    GradeMarkSchema(
+      id: 1,
+      name: 'Noten 1-5',
+      marks: [
+        GradeMark(id: 11, name: '1'),
+        GradeMark(id: 12, name: '2'),
+        GradeMark(id: 13, name: '3'),
+        GradeMark(id: 14, name: '4'),
+        GradeMark(id: 15, name: '5'),
+      ],
+    ),
+  ];
+
+  /// What the demo teacher may do with grades; tests switch these.
+  var gradesCanCreate = true;
+  var gradesCanWrite = true;
+  var gradesCanDelete = true;
+
+  /// When set, every grade call throws it (not available / refused).
+  UntisException? gradesError;
+
+  /// Every saveGrade / deleteGrade call, for test assertions.
+  final saveGradeCalls = <GradeDraft>[];
+  final deleteGradeCalls = <int>[];
+
+  var _nextGradeId = 7000;
+  List<GradeDraft>? _demoGrades;
+
+  /// Demo grades of every lesson (one list for all, ids from 7001).
+  List<GradeDraft> get _grades => _demoGrades ??= () {
+    final today = DateTime.now();
+    DateTime ago(int days) =>
+        DateTime(today.year, today.month, today.day - days);
+    GradeDraft g(int student, int type, int mark, int days) => GradeDraft(
+      gradeId: ++_nextGradeId,
+      studentId: student,
+      lessonId: 0,
+      examTypeId: type,
+      markSchemaId: 1,
+      markId: mark,
+      date: ago(days),
+    );
+    return [
+      g(501, 1, 11, 30),
+      g(501, 2, 12, 14),
+      g(502, 1, 13, 30),
+      g(502, 2, 12, 14),
+      g(502, 2, 14, 3),
+      g(503, 1, 12, 30),
+      g(504, 2, 15, 14),
+      g(505, 3, 11, 7),
+    ];
+  }();
+
+  GradeDetail? _gradeDetail(int id) {
+    for (final g in _grades) {
+      if (g.gradeId == id) {
+        return GradeDetail(
+          id: id,
+          markSchemaId: g.markSchemaId,
+          examTypeId: g.examTypeId,
+          markId: g.markId,
+          text: g.text,
+          date: g.date,
+        );
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<GradesMeta> gradesMeta({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+  }) async {
+    await _delay();
+    final error = gradesError;
+    if (error != null) throw error;
+    return GradesMeta(
+      lessonId: lessonId,
+      lessonText: '9b - Mathematik',
+      schoolyear: const GradeTerm(id: 1, name: '2026/2027'),
+      semesters: const [
+        GradeTerm(id: 11, name: '1. Semester'),
+        GradeTerm(id: 12, name: '2. Semester'),
+      ],
+      canCreate: gradesCanCreate,
+      canWrite: gradesCanWrite,
+      canDelete: gradesCanDelete,
+    );
+  }
+
+  @override
+  Future<GradeBook> gradesData({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+    required int termId,
+  }) async {
+    await _delay();
+    final error = gradesError;
+    if (error != null) throw error;
+    // One column per exam type and running number, as the server has them.
+    final columns = <String, GradeColumn>{};
+    final rows = <GradeRow>[];
+    for (final st in demoStudents) {
+      final cells = <String, GradeCell>{};
+      final counts = <int, int>{};
+      final mine = _grades.where((g) => g.studentId == st.id).toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
+      for (final g in mine) {
+        final n = counts[g.examTypeId] = (counts[g.examTypeId] ?? -1) + 1;
+        final key = '0_${g.examTypeId}_${g.markSchemaId}_$n';
+        final type = demoGradeExamTypes.firstWhere((t) => t.id == g.examTypeId);
+        columns.putIfAbsent(
+          key,
+          () => GradeColumn(
+            key: key,
+            examTypeId: type.id,
+            examTypeName: type.name,
+            markSchemaId: g.markSchemaId,
+            date: g.date,
+          ),
+        );
+        final mark = demoGradeSchemata.first.marks.firstWhere(
+          (m) => m.id == g.markId,
+        );
+        cells[key] = GradeCell(gradeId: g.gradeId, markName: mark.name);
+      }
+      rows.add(
+        GradeRow(
+          studentId: st.id,
+          name: '${st.lastName} ${st.firstName}',
+          grades: cells,
+        ),
+      );
+    }
+    return GradeBook(columns: columns.values.toList(), rows: rows);
+  }
+
+  @override
+  Future<GradeEditorMeta> gradeEditorMeta({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+    required int studentId,
+    int examId = -1,
+    int examTypeId = -1,
+    int gradeId = -1,
+    int periodId = -1,
+  }) async {
+    await _delay();
+    final error = gradesError;
+    if (error != null) throw error;
+    final st = demoStudents.firstWhere(
+      (s) => s.id == studentId,
+      orElse: () => demoStudents.first,
+    );
+    return GradeEditorMeta(
+      studentName: '${st.lastName} ${st.firstName}',
+      lessonName: '9b - Mathematik',
+      examTypes: demoGradeExamTypes,
+      markSchemata: demoGradeSchemata,
+      defaultMarkSchemaId: 1,
+      grade: gradeId > 0 ? _gradeDetail(gradeId) : null,
+    );
+  }
+
+  @override
+  Future<void> saveGrade({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required GradeDraft draft,
+  }) async {
+    await _delay();
+    final error = gradesError;
+    if (error != null) throw error;
+    saveGradeCalls.add(draft);
+    final saved = GradeDraft(
+      gradeId: draft.gradeId > 0 ? draft.gradeId : ++_nextGradeId,
+      studentId: draft.studentId,
+      lessonId: draft.lessonId,
+      examId: draft.examId,
+      examTypeId: draft.examTypeId,
+      markSchemaId: draft.markSchemaId,
+      markId: draft.markId,
+      text: draft.text,
+      date: draft.date,
+    );
+    final i = _grades.indexWhere((g) => g.gradeId == saved.gradeId);
+    if (i >= 0) {
+      _grades[i] = saved;
+    } else {
+      _grades.add(saved);
+    }
+  }
+
+  @override
+  Future<void> deleteGrade({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int gradeId,
+  }) async {
+    await _delay();
+    final error = gradesError;
+    if (error != null) throw error;
+    deleteGradeCalls.add(gradeId);
+    _grades.removeWhere((g) => g.gradeId == gradeId);
   }
 
   // ---- Excuses (SAA) demo -------------------------------------------------

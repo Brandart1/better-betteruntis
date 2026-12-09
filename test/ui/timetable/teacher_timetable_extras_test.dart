@@ -559,6 +559,7 @@ void main() {
         'details-classreg',
         'details-book-room',
         'lesson-exam-create',
+        'lesson-grades',
         'lesson-info-edit',
         'pupil-notes',
         'staff-notes-edit',
@@ -602,6 +603,7 @@ void main() {
       await tester.tap(card(weekDay(4), 0));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('lesson-exam-create')), findsOneWidget);
+      expect(find.byKey(const ValueKey('lesson-grades')), findsOneWidget);
       expect(find.byKey(const ValueKey('details-not-own')), findsNothing);
     });
 

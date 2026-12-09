@@ -17,6 +17,7 @@ import '../../core/teacher_tools.dart';
 import '../classreg/class_register_screen.dart';
 import '../classreg/class_register_overview_screen.dart';
 import '../classreg/exam_editor_screen.dart';
+import '../classreg/grades_screen.dart';
 import '../classreg/room_booking_screen.dart';
 import '../export/export_sheet.dart';
 import '../infocenter/absences_tab.dart' show showAbsenceDetails;
@@ -501,6 +502,23 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                   p,
                   names,
                 ),
+              );
+            },
+      // Teachers with the class register: the grades of an own lesson.
+      onOpenGrades: !ownTeacherTimetable
+          ? null
+          : (block) {
+              final periods = block.periods
+                  .where((p) => !p.isCancelled && p.lessonId > 0)
+                  .toList();
+              if (periods.isEmpty) return;
+              final p = periods.first;
+              openGrades(
+                context,
+                account: account,
+                lessonId: p.lessonId,
+                title: classRegLessonTitle(p, names),
+                date: p.start,
               );
             },
       // Teachers with the class register create exams on the server

@@ -13,6 +13,7 @@ import '../core/class_lead.dart';
 import '../core/class_register.dart';
 import '../core/exam_grades.dart';
 import '../core/excuses.dart';
+import '../core/grades.dart';
 import '../core/info.dart';
 import '../core/interfaces.dart';
 import '../core/messaging.dart';
@@ -26,6 +27,7 @@ import 'class_lead_parsers.dart';
 import 'class_register_parsers.dart';
 import 'exam_rest_parsers.dart';
 import 'excuse_parsers.dart';
+import 'grade_parsers.dart';
 import 'json_rpc.dart';
 import 'rate_limit_retry.dart';
 import 'messaging_parsers.dart';
@@ -51,6 +53,7 @@ class UntisApiImpl
         RoomFormApi,
         ClassAbsencesApi,
         ExcuseApi,
+        GradesApi,
         ClassLeadApi,
         SubstitutionPlanningApi,
         MessagingApi,
@@ -2734,6 +2737,152 @@ class UntisApiImpl
     );
   }
 
+  // ---- Grades (teachers) -------------------------------------------------
+  // The WebUntis website's legacy grade calls (session cookie, CSRF header on
+  // writes), from its code, not yet seen with a real teacher account
+  // (docs/API.md "Grades (teachers; ...)"). Request bodies carry no
+  // credentials and are logged.
+
+  static const _gradesUnavailable = "Grades aren't available for this lesson.";
+  static const _gradesSession =
+      "The school's server didn't accept the app's sign-in for the grades "
+      '(it asked for a browser login). Please use the WebUntis website for '
+      'now, and send the Debug log so this can be fixed.';
+
+  static String _gradeUrl(String host, String path) =>
+      classregUrl(host, 'grade/$path');
+
+  @override
+  Future<GradesMeta> gradesMeta({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+  }) async => parseGradesMeta(
+    gradeReadData(
+      await _classic(
+        host,
+        school,
+        auth,
+        'GET',
+        classregUrl(host, 'gradesmatrix/meta?lessonId=$lessonId'),
+        'REST grades meta lessonId=$lessonId',
+        sessionText: _gradesSession,
+        unavailableText: _gradesUnavailable,
+      ),
+    ),
+    lessonId: lessonId,
+  );
+
+  @override
+  Future<GradeBook> gradesData({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+    required int termId,
+  }) async => parseGradeBook(
+    gradeReadData(
+      await _classic(
+        host,
+        school,
+        auth,
+        'GET',
+        classregUrl(
+          host,
+          'gradesmatrix/data?lsId=$lessonId&schoolyearOrSemesterId=$termId',
+        ),
+        'REST grades data lessonId=$lessonId term=$termId',
+        sessionText: _gradesSession,
+        unavailableText: _gradesUnavailable,
+      ),
+    ),
+  );
+
+  @override
+  Future<GradeEditorMeta> gradeEditorMeta({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int lessonId,
+    required int studentId,
+    int examId = -1,
+    int examTypeId = -1,
+    int gradeId = -1,
+    int periodId = -1,
+  }) async {
+    final query = gradeEditorQuery(
+      lessonId: lessonId,
+      studentId: studentId,
+      examId: examId,
+      examTypeId: examTypeId,
+      gradeId: gradeId,
+      periodId: periodId,
+    );
+    return parseGradeEditorMeta(
+      gradeReadData(
+        await _classic(
+          host,
+          school,
+          auth,
+          'GET',
+          _gradeUrl(host, 'gradeEditor/meta?$query'),
+          'REST grades editor lessonId=$lessonId gradeId=$gradeId',
+          sessionText: _gradesSession,
+          unavailableText: _gradesUnavailable,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<void> saveGrade({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required GradeDraft draft,
+  }) async {
+    final body = gradeSavePayload(draft);
+    _rpc.record('REST grades save request body', jsonEncode(body));
+    checkGradeWriteResult(
+      await _classic(
+        host,
+        school,
+        auth,
+        'POST',
+        _gradeUrl(host, 'grade'),
+        'REST grades save gradeId=${draft.gradeId}',
+        body: body,
+        sessionText: _gradesSession,
+      ),
+      'The server did not save the grade.',
+    );
+  }
+
+  @override
+  Future<void> deleteGrade({
+    required String host,
+    required String school,
+    required UntisCredentials auth,
+    required int gradeId,
+  }) async {
+    final body = gradeDeletePayload(gradeId);
+    _rpc.record('REST grades delete request body', jsonEncode(body));
+    checkGradeWriteResult(
+      await _classic(
+        host,
+        school,
+        auth,
+        'DELETE',
+        _gradeUrl(host, 'grade'),
+        'REST grades delete gradeId=$gradeId',
+        body: body,
+        sessionText: _gradesSession,
+      ),
+      'The server did not delete the grade.',
+    );
+  }
+
   /// Client-side checks before anything is sent.
   static void checkAbsenceReport(AbsenceReport r) {
     if (r.studentId <= 0) {
@@ -2965,6 +3114,8 @@ class UntisApiImpl
     Object? body,
     String? sessionMessage,
     String? deniedMessage,
+    String? sessionText,
+    String? unavailableText,
   }) async {
     final key = '$host|$school|${auth.username}';
     final wasCached = _webSessions.containsKey(key);
@@ -2996,6 +3147,7 @@ class UntisApiImpl
       throw UntisException(
         sessionRequired,
         sessionMessage ??
+            sessionText ??
             "The school's server didn't accept the app's sign-in for this "
                 'function (it asked for a browser login). Please report the '
                 'absence on the WebUntis website for now, and send the Debug '
@@ -3009,6 +3161,10 @@ class UntisApiImpl
       if (status >= 200 && status < 300) {
         throw const UntisException(-1, 'Invalid JSON response');
       }
+    }
+    if (unavailableText != null &&
+        (status == 403 || status == 404 || status == 405)) {
+      throw UntisException(UntisException.noRight, unavailableText);
     }
     if (status == 403) {
       throw UntisException(
@@ -3025,7 +3181,14 @@ class UntisApiImpl
         "This school's WebUntis doesn't offer this function (HTTP $status).",
       );
     }
-    if (status < 200 || status >= 300) throw restError(status, decoded);
+    if (status < 200 || status >= 300) {
+      final e = restError(status, decoded);
+      // Legacy answers say it as `{errors:[{title}]}`.
+      final legacy = parseRestErrorMessage(decoded) == null
+          ? classicErrorMessage(decoded)
+          : null;
+      throw legacy == null ? e : UntisException(e.code, legacy);
+    }
     return decoded;
   }
 
