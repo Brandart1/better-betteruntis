@@ -97,3 +97,4 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - Deleting an absence you reported is now only offered if the school allows it. (from main, next beta)
 - Pupils can now report and delete their own absences where the school allows it (at some schools, pupils of age). (from main, next beta)
 - Error messages from website functions no longer talk about absences when something else failed. (from main, next beta)
+- Creating an exam failed with "bookedUser darf nicht null sein": the app now sends you as the person who booked it, like the website. Editing an exam records you as the last editor.

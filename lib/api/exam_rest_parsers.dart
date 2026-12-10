@@ -129,10 +129,44 @@ List<Object?> _invigilators(
   ];
 }
 
+/// The signed-in user as the website's exam form sends it
+/// (`examBookedUser` / `examModifiedUser`): its `configStore` user id, or -1
+/// when unknown, and the user name in all three name fields. The server
+/// refuses a create without `examBookedUser` ("bookedUser darf nicht null
+/// sein", seen 2026-12-10).
+Map<String, Object?> examUser(int? id, String name) => {
+  'id': id ?? -1,
+  'displayName': name,
+  'shortName': name,
+  'longName': name,
+};
+
+/// [body] for the Debug log: the user objects' names replaced (ids kept),
+/// so a shared log doesn't carry the user name.
+Map<String, Object?> examBodyForLog(Map<String, Object?> body) => {
+  ...body,
+  for (final k in const [
+    'examBookedUser',
+    'examModifiedUser',
+    'examReturnedUser',
+  ])
+    if (body[k] case final Map u)
+      k: {
+        ...u.cast<String, Object?>(),
+        for (final n in const ['displayName', 'shortName', 'longName'])
+          if (u.containsKey(n)) n: '(hidden)',
+      },
+};
+
 /// Body of `POST view/v1/exams`: the wizard's exam, verbatim, with the
-/// overrides the website's form makes (`formExamToExamDto`). `examBookedUser`
-/// and `examModifiedUser` stay as the wizard sent them.
-Map<String, Object?> examCreateBody(ExamWizard w, NewExam e) {
+/// overrides the website's form makes (`formExamToExamDto`), including
+/// [user] (see [examUser]) as `examBookedUser` and `examModifiedUser`.
+Map<String, Object?> examCreateBody(
+  ExamWizard w,
+  NewExam e, {
+  Map<String, Object?>? user,
+}) {
+  final me = user ?? examUser(null, '');
   final start = formatRestDateTime(e.start);
   final end = formatRestDateTime(e.end);
   final type = w.examTypes.where((t) => t.id == e.examTypeId).firstOrNull;
@@ -159,6 +193,8 @@ Map<String, Object?> examCreateBody(ExamWizard w, NewExam e) {
     'exported': false,
     'deleted': false,
     'isUntisExam': false,
+    'examBookedUser': me,
+    'examModifiedUser': me,
   };
 }
 
@@ -237,8 +273,13 @@ ExamEditForm parseExamEditForm(Object? raw) {
 /// time, type, rooms). `examId` stays the real id; `exported`, `examReturned`,
 /// `examReturnedUser`, `gradingScale`, the pupils and every other field stay
 /// as received. The invigilator segments are only rebuilt when the time
-/// changed.
-Map<String, Object?> examUpdateBody(ExamEditForm form, ExamEdit e) {
+/// changed. Like the website, `examModifiedUser` is [user] (see [examUser])
+/// and a missing `examBookedUser` becomes the "nobody" placeholder (id -1).
+Map<String, Object?> examUpdateBody(
+  ExamEditForm form,
+  ExamEdit e, {
+  Map<String, Object?>? user,
+}) {
   final w = form.wizard;
   final start = formatRestDateTime(e.start);
   final end = formatRestDateTime(e.end);
@@ -258,6 +299,8 @@ Map<String, Object?> examUpdateBody(ExamEditForm form, ExamEdit e) {
     'examType': ?type?.raw,
     if (roomIds != null) 'rooms': _chosen(roomIds, w.rooms, w.exam['rooms']),
     if (timeChanged) 'invigilators': _invigilators(w.exam, start, end),
+    'examBookedUser': w.exam['examBookedUser'] ?? examUser(null, ''),
+    'examModifiedUser': user ?? examUser(null, ''),
   };
 }
 

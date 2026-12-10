@@ -173,15 +173,34 @@ void main() {
       expect(b['exported'], false);
       expect(b['deleted'], false);
       expect(b['isUntisExam'], false);
-      // Untouched fields stay as the wizard gave them (no invented users).
+      // Untouched fields stay as the wizard gave them.
       expect(b['someFutureField'], {'keep': 'me'});
       expect(b['subject'], ref(21, 'M'));
-      expect(b['examBookedUser'], ref(99, 'user'));
-      expect(b['examModifiedUser'], ref(99, 'user'));
+      // The users are the signed-in user, like the website; without one
+      // the website's "nobody" (id -1), never null (the server refuses a
+      // null examBookedUser).
+      expect(b['examBookedUser'], examUser(null, ''));
+      expect(b['examModifiedUser'], examUser(null, ''));
       expect(b['rooms'], wizard.exam['rooms']);
       expect(b['students'], wizard.exam['students']);
       expect(b['invigilators'], wizard.exam['invigilators']);
       expect(jsonEncode(b), isNot(contains('null')));
+    });
+
+    test('the signed-in user is booked and modified by', () {
+      final me = examUser(42, 'mrs.x');
+      final b = examCreateBody(wizard, draft(), user: me);
+      expect(b['examBookedUser'], {
+        'id': 42,
+        'displayName': 'mrs.x',
+        'shortName': 'mrs.x',
+        'longName': 'mrs.x',
+      });
+      expect(b['examModifiedUser'], me);
+      final logged = examBodyForLog(b);
+      expect(jsonEncode(logged), isNot(contains('mrs.x')));
+      expect((logged['examBookedUser']! as Map)['id'], 42);
+      expect(logged['examName'], b['examName']);
     });
 
     test('the wizard exam itself is not changed', () {
@@ -279,6 +298,11 @@ void main() {
       expect(b['invigilators'], form.exam['invigilators']);
       expect(b['isUntisExam'], form.exam['isUntisExam']);
       expect(jsonEncode(b), isNot(contains('null')));
+      // Booked by stays; modified by is the signed-in user.
+      expect(b['examBookedUser'], form.exam['examBookedUser']);
+      final mine = examUpdateBody(form, edit(), user: examUser(42, 'mrs.x'));
+      expect(mine['examModifiedUser'], examUser(42, 'mrs.x'));
+      expect(mine['examBookedUser'], form.exam['examBookedUser']);
     });
 
     test('type, rooms and a changed time', () {
@@ -507,6 +531,27 @@ void main() {
       expect(log, contains('REST exams wizard [HTTP 200]'));
     });
 
+    test('create: user id and name come from the token claims', () async {
+      String b64(Object o) =>
+          base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
+      final jwt =
+          '${b64({'alg': 'none'})}.'
+          '${b64({'user_id': 42, 'username': 'mrs.x', 'person_id': 7})}.sig';
+      handler = (r) => r.json?['method'] == 'getAuthToken'
+          ? rpc({'token': jwt})
+          : ok({'examId': 7});
+      await api.createExam(
+        host: 'h',
+        school: 's',
+        auth: creds,
+        wizard: parseExamWizard(wizardJson()),
+        exam: draft(),
+      );
+      expect(last().json!['examBookedUser'], examUser(42, 'mrs.x'));
+      expect(last().json!['examModifiedUser'], examUser(42, 'mrs.x'));
+      expect(api.debugLog.map((e) => e.json).join(), isNot(contains('mrs.x')));
+    });
+
     test('create: POST the body, logged without the token', () async {
       handler = (r) => withToken(r, () => ok({'examId': 7}));
       final wizard = parseExamWizard(wizardJson());
@@ -520,11 +565,17 @@ void main() {
       );
       expect(last().method, 'POST');
       expect(last().uri.path, '/WebUntis/api/rest/view/v1/exams');
-      expect(last().json, examCreateBody(wizard, exam));
+      // The token isn't a readable JWT here: id -1 and the login name.
+      final sent = examCreateBody(
+        wizard,
+        exam,
+        user: examUser(null, creds.username),
+      );
+      expect(last().json, sent);
       final logged = api.debugLog.firstWhere(
         (e) => e.method == 'REST exams request body',
       );
-      expect(jsonDecode(logged.json), examCreateBody(wizard, exam));
+      expect(jsonDecode(logged.json), examBodyForLog(sent));
       expect(api.debugLog.map((e) => e.json).join(), isNot(contains('jwt')));
       // The old guessed endpoints are gone.
       expect(
@@ -675,7 +726,10 @@ void main() {
       );
       expect(last().method, 'PUT');
       expect(last().uri.path, '/WebUntis/api/rest/view/v1/exams');
-      expect(last().json, examUpdateBody(form, edit));
+      expect(
+        last().json,
+        examUpdateBody(form, edit, user: examUser(null, creds.username)),
+      );
       expect(last().json!['examId'], 77);
       expect(
         api.debugLog.map((e) => e.method),

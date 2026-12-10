@@ -2582,6 +2582,42 @@ class UntisApiImpl
   /// Bearer REST call of the exam API: decoded JSON of a 2xx answer; a
   /// refused call throws with the server's messages (HTTP 400
   /// VALIDATION_ERROR: the validation messages; 403: [UntisException.noRight]).
+  /// The signed-in user for the exam bodies: `user_id` and `username` from
+  /// the bearer token's claims (what the website's `configStore.user` holds),
+  /// else id -1 and the login name, like the website without a user.
+  Future<Map<String, Object?>> _examUser(
+    String host,
+    String school,
+    UntisCredentials auth,
+  ) async {
+    final claims = jwtClaims(await _token(host, school, auth));
+    final id = switch (claims['user_id'] ?? claims['userId']) {
+      final int i => i,
+      final String s => int.tryParse(s),
+      _ => null,
+    };
+    final name = switch (claims['username']) {
+      final String s when s.isNotEmpty => s,
+      _ => auth.username,
+    };
+    return examUser(id, name);
+  }
+
+  /// The payload of a JWT, or an empty map when it can't be read. Only used
+  /// for the user's own id and name; nothing is verified.
+  static Map<String, Object?> jwtClaims(String token) {
+    final parts = token.split('.');
+    if (parts.length < 2) return const {};
+    try {
+      final json = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      return json is Map ? json.cast<String, Object?>() : const {};
+    } on FormatException {
+      return const {};
+    }
+  }
+
   Future<Object?> _examRest(
     String host,
     String school,
@@ -2655,8 +2691,12 @@ class UntisApiImpl
     if (!exam.end.isAfter(exam.start)) {
       throw const UntisException(-1, 'The end must be after the start.');
     }
-    final body = examCreateBody(wizard, exam);
-    _rpc.record('REST exams request body', jsonEncode(body));
+    final body = examCreateBody(
+      wizard,
+      exam,
+      user: await _examUser(host, school, auth),
+    );
+    _rpc.record('REST exams request body', jsonEncode(examBodyForLog(body)));
     await _examRest(
       host,
       school,
@@ -2738,8 +2778,15 @@ class UntisApiImpl
     if (!edit.end.isAfter(edit.start)) {
       throw const UntisException(-1, 'The end must be after the start.');
     }
-    final body = examUpdateBody(form, edit);
-    _rpc.record('REST exams update request body', jsonEncode(body));
+    final body = examUpdateBody(
+      form,
+      edit,
+      user: await _examUser(host, school, auth),
+    );
+    _rpc.record(
+      'REST exams update request body',
+      jsonEncode(examBodyForLog(body)),
+    );
     await _examRest(
       host,
       school,
