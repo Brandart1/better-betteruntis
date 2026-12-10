@@ -1,21 +1,20 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/app_update.dart';
-import '../../core/substitution_planning.dart';
 import '../../core/build_channel.dart';
-import '../../core/class_lead.dart';
-import '../../core/class_register.dart';
+import '../../core/drawer_menu.dart';
 import '../../core/providers.dart';
 import '../accounts/account_switcher.dart';
 import '../accounts/child_switcher.dart';
-import '../../sync/sync_client.dart' show kSyncDisabled;
-import '../../sync/sync_controller.dart' show kLatestReleaseUrl;
-import '../infocenter/info_providers.dart' show urlOpenerProvider;
+import 'drawer_items.dart';
 
-class AppDrawer extends StatelessWidget {
+export 'drawer_items.dart' show isWebProvider;
+
+/// The side menu: account switcher, the entries of [drawerItems] the
+/// account offers — the ones the user chose directly, the others under
+/// "More" — and, behind the pencil, an edit mode to choose and reorder them.
+class AppDrawer extends ConsumerStatefulWidget {
   const AppDrawer({super.key, this.onHome = true});
 
   /// False on browsed (class/teacher/room) timetables: "My timetable" then
@@ -23,194 +22,251 @@ class AppDrawer extends StatelessWidget {
   final bool onHome;
 
   @override
+  ConsumerState<AppDrawer> createState() => _AppDrawerState();
+}
+
+class _AppDrawerState extends ConsumerState<AppDrawer> {
+  bool _editing = false;
+  bool _moreOpen = false;
+
+  /// Available entries in the user's order.
+  List<DrawerItem> _arranged(DrawerMenuPrefs prefs) {
+    final account = ref.watch(activeAccountProvider).value;
+    final byId = {for (final i in drawerItems) i.id: i};
+    return [
+      for (final id in prefs.arrange([for (final i in drawerItems) i.id]))
+        if (byId[id]!.available(ref, account)) byId[id]!,
+    ];
+  }
+
+  bool _shown(DrawerMenuPrefs prefs, DrawerItem i) =>
+      prefs.isVisible(i.id, byDefault: i.visibleByDefault);
+
+  /// Moves the available entry at [from] to [to] (ReorderableListView
+  /// `onReorderItem` indices) and stores the order of all entries.
+  void _reorder(
+    DrawerMenuPrefs prefs,
+    List<DrawerItem> items,
+    int from,
+    int to,
+  ) {
+    final ids = [for (final i in items) i.id];
+    final moved = ids.removeAt(from);
+    ids.insert(to, moved);
+    final available = ids.toSet();
+    final full = prefs.arrange([for (final i in drawerItems) i.id]);
+    var next = 0;
+    ref.read(drawerMenuProvider.notifier).setOrder([
+      for (final id in full) available.contains(id) ? ids[next++] : id,
+    ]);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    void go(String route) {
-      Navigator.of(context).pop();
-      context.push(route);
+    final prefs = ref.watch(drawerMenuProvider);
+    final items = _arranged(prefs);
+
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+      child: Row(
+        children: [
+          const Expanded(child: AccountSwitcher()),
+          const SizedBox(width: 4),
+          if (_editing)
+            IconButton.filledTonal(
+              key: const ValueKey('drawer-edit-done'),
+              tooltip: 'Done',
+              icon: const Icon(Icons.check),
+              onPressed: () => setState(() => _editing = false),
+            )
+          else
+            IconButton(
+              key: const ValueKey('drawer-edit'),
+              tooltip: 'Edit menu',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => setState(() => _editing = true),
+            ),
+        ],
+      ),
+    );
+
+    return Drawer(
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            header,
+            Expanded(
+              child: Material(
+                type: MaterialType.transparency,
+                child: _editing
+                    ? _editList(context, prefs, items)
+                    : _menu(context, prefs, items),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _menu(
+    BuildContext context,
+    DrawerMenuPrefs prefs,
+    List<DrawerItem> items,
+  ) {
+    final c = DrawerTapContext(context, ref, onHome: widget.onHome);
+    final shown = [
+      for (final i in items)
+        if (_shown(prefs, i)) i,
+    ];
+    final more = [
+      for (final i in items)
+        if (!_shown(prefs, i)) i,
+    ];
+    final scheme = Theme.of(context).colorScheme;
+
+    Widget tile(DrawerItem item) {
+      final subtitle = item.subtitleOf?.call(ref) ?? item.subtitle;
+      return ListTile(
+        key: ValueKey('drawer-${item.id}'),
+        leading: Icon(item.icon),
+        title: Text(item.title),
+        subtitle: subtitle == null ? null : Text(subtitle),
+        selected: item.selectedOf?.call(c) ?? false,
+        trailing: item.trailing == null ? null : Icon(item.trailing, size: 18),
+        onTap: () => item.tap(c),
+      );
     }
 
-    return NavigationDrawer(
+    return ListView(
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: AccountSwitcher(),
-        ),
         ChildSwitcher(onSelected: () => Navigator.of(context).pop()),
         const Divider(indent: 28, endIndent: 28),
-        Consumer(
-          builder: (context, ref, _) {
-            // Parent accounts: whose timetable "My timetable" is.
-            final child = ref.watch(
-              activeAccountProvider.select((a) => a.value?.activeChild),
-            );
-            return ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: const Text('My timetable'),
-              subtitle: child == null ? null : Text(child.displayName),
-              selected: onHome,
-              onTap: () {
-                Navigator.of(context).pop();
-                if (!onHome) context.go('/');
-              },
-            );
-          },
-        ),
-        Consumer(
-          builder: (context, ref, _) {
-            final teacher = ref.watch(
-              activeAccountProvider.select(
-                (a) => a.value != null && hasClassRegister(a.value!),
+        for (final i in shown) tile(i),
+        if (more.isNotEmpty) ...[
+          Semantics(
+            expanded: _moreOpen,
+            child: ListTile(
+              key: const ValueKey('drawer-more'),
+              leading: const Icon(Icons.more_horiz),
+              title: const Text('More'),
+              trailing: AnimatedRotation(
+                turns: _moreOpen ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: const Icon(Icons.expand_more),
               ),
-            );
-            if (!teacher) return const SizedBox.shrink();
-            final classLead = ref.watch(
-              activeAccountProvider.select(
-                (a) => a.value != null && leadsClass(a.value!),
-              ),
-            );
-            final offer =
-                ref.watch(substitutionAvailabilityProvider).value ??
-                SubstitutionAvailability.none;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.menu_book_outlined),
-                  title: const Text('Class register'),
-                  subtitle: const Text("Today's and past lessons"),
-                  onTap: () => go('/classreg'),
-                ),
-                ListTile(
-                  key: const ValueKey('drawer-exams'),
-                  leading: const Icon(Icons.assignment_outlined),
-                  title: const Text('Exams'),
-                  subtitle: const Text('Your exams, create new ones'),
-                  onTap: () => go('/exams'),
-                ),
-                if (classLead)
-                  ListTile(
-                    key: const ValueKey('drawer-class-lead'),
-                    leading: const Icon(Icons.groups_outlined),
-                    title: const Text('My class'),
-                    subtitle: const Text('Class teacher overview'),
-                    onTap: () => go('/classlead'),
-                  ),
-                ListTile(
-                  key: const ValueKey('drawer-excuses'),
-                  leading: const Icon(Icons.fact_check_outlined),
-                  title: const Text('Excuses'),
-                  subtitle: const Text("Excuse your class's absences"),
-                  onTap: () => go('/excuses'),
-                ),
-                if (offer.substitutionRequests)
-                  ListTile(
-                    key: const ValueKey('drawer-substitution-requests'),
-                    leading: const Icon(Icons.swap_horiz),
-                    title: const Text('Substitution requests'),
-                    subtitle: const Text('Accept or decline covering a lesson'),
-                    onTap: () => go('/substitution-requests'),
-                  ),
-                if (offer.teacherAbsences)
-                  ListTile(
-                    key: const ValueKey('drawer-teacher-absences'),
-                    leading: const Icon(Icons.event_busy_outlined),
-                    title: const Text('My absences'),
-                    subtitle: const Text('Report yourself absent'),
-                    onTap: () => go('/teacher-absences'),
-                  ),
-                ListTile(
-                  key: const ValueKey('drawer-book-room'),
-                  leading: const Icon(Icons.meeting_room_outlined),
-                  title: const Text('Book a room'),
-                  subtitle: const Text('A free room without a lesson'),
-                  onTap: () => go('/rooms/book'),
-                ),
-              ],
-            );
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.inbox_outlined),
-          title: const Text('Info center'),
-          subtitle: const Text('Messages, homework, exams'),
-          onTap: () => go('/info'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.search),
-          title: const Text('Browse timetables'),
-          subtitle: const Text('Classes, teachers, rooms'),
-          onTap: () => go('/browse'),
-        ),
-        if (!kIsWeb)
-          ListTile(
-            leading: const Icon(Icons.event_repeat),
-            title: const Text('Calendar sync'),
-            onTap: () => go('/calendar'),
+              onTap: () => setState(() => _moreOpen = !_moreOpen),
+            ),
           ),
-        // Also on the web: the web version syncs too (not in builds
-        // without sync, e.g. the teacher web alpha).
-        if (!kSyncDisabled)
-          ListTile(
-            key: const ValueKey('drawer-sync'),
-            leading: const Icon(Icons.cloud_sync_outlined),
-            title: const Text('Sync'),
-            subtitle: const Text('Notes on all your devices'),
-            onTap: () => go('/sync'),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: !_moreOpen
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Material(
+                      key: const ValueKey('drawer-more-items'),
+                      color: scheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(16),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [for (final i in more) tile(i)],
+                      ),
+                    ),
+                  ),
           ),
-        ListTile(
-          leading: const Icon(Icons.manage_accounts_outlined),
-          title: const Text('Manage accounts'),
-          onTap: () => go('/accounts'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.settings_outlined),
-          title: const Text('Settings'),
-          onTap: () => go('/settings'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.accessibility_new),
-          title: const Text('Accessibility'),
-          onTap: () => go('/accessibility'),
-        ),
-        ListTile(
-          key: const ValueKey('drawer-whats-new'),
-          leading: const Icon(Icons.new_releases_outlined),
-          title: const Text("What's new"),
-          subtitle: const Text('Release notes'),
-          onTap: () => go('/whats-new'),
-        ),
-        // Web version only: point to the Android/iOS apps.
-        Consumer(
-          builder: (context, ref, _) => !ref.watch(isWebProvider)
-              ? const SizedBox.shrink()
-              : ListTile(
-                  key: const ValueKey('drawer-get-app'),
-                  leading: const Icon(Icons.install_mobile_outlined),
-                  title: const Text('Get the app'),
-                  subtitle: const Text('Android and iOS'),
-                  trailing: const Icon(Icons.open_in_new, size: 18),
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    ref.read(urlOpenerProvider)(Uri.parse(kLatestReleaseUrl));
-                  },
-                ),
-        ),
+        ],
         if (debugToolsEnabled) ...[
           const Divider(indent: 28, endIndent: 28),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
             title: const Text('Debug: raw API data'),
-            onTap: () => go('/debug'),
+            onTap: () => c.go('/debug'),
           ),
         ],
         const _VersionFooter(),
       ],
     );
   }
-}
 
-/// Whether this is the web version (overridable in tests).
-final isWebProvider = Provider<bool>((ref) => kIsWeb);
+  Widget _editList(
+    BuildContext context,
+    DrawerMenuPrefs prefs,
+    List<DrawerItem> items,
+  ) {
+    final theme = Theme.of(context);
+    final menu = ref.read(drawerMenuProvider.notifier);
+    return ReorderableListView.builder(
+      key: const ValueKey('drawer-edit-list'),
+      buildDefaultDragHandles: false,
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(28, 4, 16, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Choose what the menu shows. The others are under "More". '
+                'Drag to reorder.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            TextButton(
+              key: const ValueKey('drawer-edit-reset'),
+              onPressed: menu.reset,
+              child: const Text('Reset'),
+            ),
+          ],
+        ),
+      ),
+      itemCount: items.length,
+      onReorderItem: (from, to) => _reorder(prefs, items, from, to),
+      itemBuilder: (context, index) {
+        final item = items[index];
+        final shown = _shown(prefs, item);
+        void toggle() => menu.setVisible(item.id, !shown);
+        return Row(
+          key: ValueKey('drawer-edit-${item.id}'),
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.only(left: 16, right: 4),
+                  leading: Icon(item.icon),
+                  title: Text(item.title),
+                  subtitle: shown ? null : const Text('Under "More"'),
+                  trailing: Switch(
+                    key: ValueKey('drawer-toggle-${item.id}'),
+                    value: shown,
+                    onChanged: (_) => toggle(),
+                  ),
+                  onTap: toggle,
+                ),
+              ),
+            ),
+            ReorderableDragStartListener(
+              index: index,
+              child: Semantics(
+                label: 'Drag to move ${item.title}',
+                child: const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(Icons.drag_handle),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
+        );
+      },
+    );
+  }
+}
 
 /// "Version 0.4.4 (19) · beta" at the bottom of the drawer.
 class _VersionFooter extends ConsumerWidget {

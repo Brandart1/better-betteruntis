@@ -166,15 +166,11 @@ class SessionValue<T> extends Notifier<T> {
   void set(T value) => state = value;
 }
 
-/// The Info center tabs.
+/// The info screens (`/info/...`, one drawer entry each).
 enum InfoTab { messages, homework, exams, absences, officeHours }
 
-final infoTabProvider = NotifierProvider<SessionValue<InfoTab>, InfoTab>(
-  () => SessionValue(InfoTab.messages),
-);
-
-/// Tabs available to [a]. Rights only hide tabs when the set is known
-/// (non-empty); anonymous accounts get messages of the day only.
+/// Info screens available to [a]. Rights only hide screens when the set is
+/// known (non-empty); anonymous accounts get messages of the day only.
 List<InfoTab> visibleInfoTabs(Account a) {
   if (a.anonymous) return const [InfoTab.messages];
   final r = a.rights;
@@ -187,6 +183,28 @@ List<InfoTab> visibleInfoTabs(Account a) {
     if (has('R_OFFICEHOURS')) InfoTab.officeHours,
   ];
 }
+
+/// Whether [a]'s school offers office hours: the right when rights are
+/// known; otherwise only once the office hours actually loaded without a
+/// "no right" error (false while loading and on errors).
+final officeHoursOfferedProvider = Provider.autoDispose.family<bool, Account>((
+  ref,
+  a,
+) {
+  if (a.anonymous) return false;
+  if (a.rights.isNotEmpty) return a.rights.contains('R_OFFICEHOURS');
+  final now = DateTime.now();
+  // Same query as the office hours screen's default: one cache entry.
+  final v = ref.watch(
+    officeHoursProvider(
+      InfoQuery(a, start: DateTime(now.year, now.month, now.day)),
+    ),
+  );
+  final c = v.value;
+  if (v.hasError || c == null || c.data == null) return false;
+  final e = c.error;
+  return !(e is UntisException && e.code == UntisException.noRight);
+});
 
 /// User-facing text for an info center error.
 String describeInfoError(Object? e) {

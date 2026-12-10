@@ -603,7 +603,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   /// Opens the Info center's details of [a] (tapped absence strip).
   Future<void> _showAbsence(Account account, AbsenceItem a) async {
     final messenger = ScaffoldMessenger.of(context);
-    final deleted = await showAbsenceDetails(context, account, a, clock.now());
+    final deleted = await showAbsenceDetails(
+      context,
+      account,
+      a,
+      clock.now(),
+      showAllAbsences: true,
+    );
     if (deleted) {
       ref.invalidate(absencesProvider);
       messenger.showSnackBar(const SnackBar(content: Text('Absence deleted')));

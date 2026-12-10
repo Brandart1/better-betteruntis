@@ -11,7 +11,8 @@ import 'package:better_betteruntis/data/office_hour_booking_repository_impl.dart
 import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
-import 'package:better_betteruntis/ui/infocenter/info_center_screen.dart';
+import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
+import 'package:better_betteruntis/ui/infocenter/info_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -312,9 +313,12 @@ void main() {
     addTearDown(tester.view.reset);
     final api = FakeUntisApi(latency: Duration.zero);
     final router = GoRouter(
-      initialLocation: '/info',
+      initialLocation: '/info/office-hours',
       routes: [
-        GoRoute(path: '/info', builder: (_, _) => const InfoCenterScreen()),
+        GoRoute(
+          path: '/info/office-hours',
+          builder: (_, _) => const InfoScreen(tab: InfoTab.officeHours),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -333,13 +337,6 @@ void main() {
           ),
         ],
         child: MaterialApp.router(routerConfig: router),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Office hours'),
       ),
     );
     await tester.pumpAndSettle();

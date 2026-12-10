@@ -68,7 +68,9 @@ class HomeworkTab extends ConsumerWidget {
       isEmpty: (l) => l.isEmpty && custom.isEmpty,
       empty: InfoEmptyState(
         icon: Icons.task_alt,
-        title: range == HomeworkRange.past4Weeks ? 'No homework' : 'No homework 🎉',
+        title: range == HomeworkRange.past4Weeks
+            ? 'No homework'
+            : 'No homework 🎉',
         message: switch (range) {
           HomeworkRange.thisWeek => 'Nothing is due this week.',
           HomeworkRange.next2Weeks => 'Nothing is due in the next two weeks.',
@@ -79,7 +81,9 @@ class HomeworkTab extends ConsumerWidget {
         final items = [...school, ...custom];
         final groups = groupBy(items, (HomeworkItem h) => dateOnly(h.dueOn));
         final days = groups.keys.toList()..sort();
-        final ordered = range == HomeworkRange.past4Weeks ? days.reversed : days;
+        final ordered = range == HomeworkRange.past4Weeks
+            ? days.reversed
+            : days;
         return [
           for (final day in ordered) ...[
             SliverToBoxAdapter(
@@ -183,10 +187,14 @@ class HomeworkCard extends StatelessWidget {
     final subject = h.subjectId == null
         ? null
         : resolveName(names, ElementType.subject, h.subjectId!);
-    final title = subject ??
+    final title =
+        subject ??
         (custom != null && custom.title.isNotEmpty ? custom.title : null);
     final teachers = resolveNames(names, ElementType.teacher, h.teacherIds);
     final fg = overdue ? cs.onErrorContainer : null;
+    // Under the title's icon; large text: the whole width.
+    final indent = MediaQuery.textScalerOf(context).scale(10) > 13 ? 0.0 : 28.0;
+
     return Card.outlined(
       key: ValueKey(
         custom == null
@@ -220,10 +228,14 @@ class HomeworkCard extends StatelessWidget {
                     )
                   else
                     Icon(
-                      h.completed ? Icons.check_circle : Icons.radio_button_unchecked,
+                      h.completed
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
                       size: 20,
                       color: h.completed ? cs.primary : (fg ?? cs.outline),
-                      semanticLabel: h.completed ? 'Completed' : 'Not completed',
+                      semanticLabel: h.completed
+                          ? 'Completed'
+                          : 'Not completed',
                     ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -247,7 +259,7 @@ class HomeworkCard extends StatelessWidget {
               ),
               if (teachers.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(left: 28, top: 2),
+                  padding: EdgeInsets.only(left: indent, top: 2),
                   child: Text(
                     teachers.join(', '),
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -257,19 +269,21 @@ class HomeworkCard extends StatelessWidget {
                 ),
               if (h.text.trim().isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(left: 28, top: 6),
+                  padding: EdgeInsets.only(left: indent, top: 6),
                   child: Text(
                     h.text.trim(),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: fg,
-                      decoration: h.completed ? TextDecoration.lineThrough : null,
+                      decoration: h.completed
+                          ? TextDecoration.lineThrough
+                          : null,
                       decorationColor: cs.outline,
                     ),
                   ),
                 ),
               if (h.remark.trim().isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(left: 28, top: 4),
+                  padding: EdgeInsets.only(left: indent, top: 4),
                   child: Text(
                     h.remark.trim(),
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -280,7 +294,7 @@ class HomeworkCard extends StatelessWidget {
                 ),
               if (h.attachments.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(left: 20),
+                  padding: EdgeInsets.only(left: indent == 0 ? 0 : 20),
                   child: AttachmentList(h.attachments),
                 ),
               const SizedBox(height: 4),

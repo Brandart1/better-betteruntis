@@ -98,3 +98,8 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - Pupils can now report and delete their own absences where the school allows it (at some schools, pupils of age). (from v0.5.18-beta)
 - Error messages from website functions no longer talk about absences when something else failed. (from v0.5.18-beta)
 - Creating an exam failed with "bookedUser darf nicht null sein": the app now sends you as the person who booked it, like the website. Editing an exam records you as the last editor.
+- The side menu can now be arranged: tap the pencil at the top to choose which entries are shown and in which order. Everything else moves under "More" at the bottom. Every entry can be hidden, including Settings and What's new. (from v0.5.19-beta)
+- The Info center is gone: Messages, Homework, Exams, Absences and Office hours are now separate entries in the side menu. Office hours only appear if your school offers them. (from v0.5.19-beta)
+- An absence's details now show how many lessons it covers. When opened from the timetable they also have a button to all absences. (from v0.5.19-beta)
+- Exams and homework read better with very large text. (from v0.5.19-beta)
+- Teachers: Class register, Exams, My class, Excuses, Substitution requests, My absences and Book a room are entries of the arrangeable side menu and can be hidden too. Teachers see one "Exams" entry (their own exams), not a second one from the former Info center.

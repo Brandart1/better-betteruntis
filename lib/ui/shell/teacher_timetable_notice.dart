@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/settings.dart';
 import '../infocenter/info_providers.dart';
+import '../infocenter/info_screen.dart';
 
 /// Device-wide settings key: set once the notice was accepted.
 const teacherTimetableNoticeKey = 'teacherTimetableNoticeAccepted';
@@ -38,8 +39,7 @@ Future<bool> ensureTeacherTimetableNotice(
     DateTime.now().toUtc().toIso8601String(),
   );
   if (choice == TeacherNoticeChoice.officeHours && context.mounted) {
-    ref.read(infoTabProvider.notifier).set(InfoTab.officeHours);
-    await GoRouter.of(context).push('/info');
+    await GoRouter.of(context).push(InfoTab.officeHours.route);
     return false;
   }
   return true;
@@ -130,7 +130,7 @@ class _TeacherTimetableNoticeDialogState
               const SizedBox(height: 12),
               const Text(
                 'To talk to a teacher, use their office hours '
-                '(Info center → Office hours) or contact them through the school.',
+                '(side menu → Office hours) or contact them through the school.',
               ),
               const SizedBox(height: 12),
               Container(

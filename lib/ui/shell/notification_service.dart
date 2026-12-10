@@ -19,6 +19,7 @@ import '../../core/notifications.dart';
 import '../../core/providers.dart';
 import '../../core/substitution_planning.dart';
 import '../infocenter/info_providers.dart';
+import '../infocenter/info_screen.dart';
 import '../timetable/timetable_providers.dart';
 import 'router.dart';
 
@@ -89,8 +90,7 @@ class NotificationService {
     if (t.kind == NotificationTarget.substitutionRequestsKind) {
       unawaited(router.push('/substitution-requests'));
     } else if (t.kind == NotificationTarget.inboxKind) {
-      ref.read(infoTabProvider.notifier).set(InfoTab.messages);
-      unawaited(router.push('/info'));
+      unawaited(router.push(InfoTab.messages.route));
     } else if (t.day != null) {
       ref.read(timetableJumpProvider.notifier).set(t.day);
     }

@@ -6,10 +6,9 @@ import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/infocenter/absences_tab.dart';
-import 'package:better_betteruntis/ui/infocenter/info_center_screen.dart';
 import 'package:better_betteruntis/ui/infocenter/info_common.dart';
 import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
-import 'package:better_betteruntis/ui/infocenter/messages_tab.dart';
+import 'package:better_betteruntis/ui/infocenter/info_screen.dart';
 import 'package:better_betteruntis/ui/infocenter/office_hours_tab.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -44,29 +43,16 @@ void main() {
     opened = [];
   });
 
+  late GoRouter router;
+
   Future<void> pump(
     WidgetTester tester, {
     Account? acct,
     Size size = const Size(420, 1800),
+    String location = '/info',
   }) async {
     setViewport(tester, size);
-    final router = GoRouter(
-      initialLocation: '/info',
-      routes: [
-        GoRoute(
-          path: '/info',
-          builder: (_, _) => const InfoCenterScreen(),
-          routes: [
-            GoRoute(
-              path: 'message/:id',
-              builder: (_, s) => MessageDetailScreen(
-                messageId: int.parse(s.pathParameters['id']!),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
+    router = GoRouter(initialLocation: location, routes: infoRoutes());
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
@@ -89,13 +75,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Opens the info screen titled [label] (as from the drawer).
   Future<void> openTab(WidgetTester tester, String label) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(label),
-      ),
-    );
+    router.go(InfoTab.values.firstWhere((t) => t.label == label).route);
     await tester.pumpAndSettle();
   }
 
@@ -109,34 +91,45 @@ void main() {
       DateFormat(d.year == today.year ? 'EEE, d MMM' : 'EEE, d MMM yyyy')
           .format(d);
 
-  testWidgets('tabs render and switch; last tab remembered', (tester) async {
+  testWidgets('/info opens the messages; each /info/... route its screen', (
+    tester,
+  ) async {
     await pump(tester);
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(router.state.uri.path, '/info/messages');
+    expect(find.widgetWithText(AppBar, 'Messages'), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('Wandertag am Freitag'), findsOneWidget);
     expect(find.text('Inbox'), findsOneWidget);
     expect(find.text('Elternsprechtag am 27.11.'), findsOneWidget);
     expect(find.textContaining('Updated'), findsOneWidget);
 
+    for (final t in InfoTab.values) {
+      await openTab(tester, t.label);
+      expect(find.byType(InfoScreen), findsOneWidget);
+      expect(find.widgetWithText(AppBar, t.label), findsOneWidget);
+    }
     await openTab(tester, 'Homework');
     expect(find.text('Buch S. 84, Nr. 3a–d und 5'), findsOneWidget);
     await openTab(tester, 'Exams');
     expect(find.text('Mathematik · Lineare Funktionen'), findsOneWidget);
+    await openTab(tester, 'Absences');
+    expect(find.byType(AbsencesTab), findsOneWidget);
     await openTab(tester, 'Office hours');
     expect(find.text('Anna Müller'), findsOneWidget);
   });
 
-  testWidgets('wide screens use a navigation rail', (tester) async {
-    await pump(tester, size: const Size(1000, 900));
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-  });
-
-  testWidgets('known rights hide absences / office hours', (tester) async {
-    await pump(tester, acct: account(rights: {'R_MY_ABSENCES', 'R_OTHER'}));
-    expect(find.byType(NavigationDestination), findsNWidgets(4));
-    expect(find.text('Absences'), findsOneWidget);
-    expect(find.text('Office hours'), findsNothing);
+  testWidgets('known rights: a screen the school does not offer says so', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      acct: account(rights: {'R_MY_ABSENCES', 'R_OTHER'}),
+      location: '/info/office-hours',
+    );
+    expect(find.text('Not available'), findsOneWidget);
+    expect(find.text('Anna Müller'), findsNothing);
+    await openTab(tester, 'Absences');
+    expect(find.byType(AbsencesTab), findsOneWidget);
   });
 
   test('empty rights = unknown → all tabs; anonymous → messages only', () {
@@ -150,7 +143,6 @@ void main() {
 
   testWidgets('anonymous: messages of the day only', (tester) async {
     await pump(tester, acct: account(anonymous: true));
-    expect(find.byType(NavigationBar), findsNothing);
     expect(find.text('Messages of the day'), findsOneWidget);
     expect(find.text('Wandertag am Freitag'), findsOneWidget);
     expect(find.text('Inbox'), findsNothing);
@@ -632,9 +624,7 @@ void main() {
         '${acc ?? account().id}|${d.year}-${two(d.month)}-${two(d.day)}|'
         '$hhmm|$lesson|$what';
     ProviderContainer container(WidgetTester tester) =>
-        ProviderScope.containerOf(
-          tester.element(find.byType(InfoCenterScreen)),
-        );
+        ProviderScope.containerOf(tester.element(find.byType(InfoScreen)));
 
     testWidgets('homework tab: custom homework among the school\'s, with a '
         '"Custom" chip; tapping edits it', (tester) async {

@@ -2,12 +2,23 @@ import 'package:better_betteruntis/core/info.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
+import 'package:better_betteruntis/ui/infocenter/absence_lessons.dart';
 import 'package:better_betteruntis/ui/infocenter/absences_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../helpers/accounts.dart';
+
+Period lesson(int n, {bool cancelled = false}) => Period(
+  id: n,
+  lessonId: n,
+  start: DateTime(2026, 11, 13, 7 + n, 0),
+  end: DateTime(2026, 11, 13, 7 + n, 50),
+  elements: const [],
+  flags: {if (cancelled) PeriodFlag.cancelled},
+);
 
 final now = DateTime(2026, 11, 12, 17);
 final absence = AbsenceItem(
@@ -37,19 +48,25 @@ AbsenceRecord record({
 void main() {
   late FakeInfoCenterRepository repo;
   late bool? result;
+  late List<Period>? lessons;
+  late bool fromTimetable;
+  late List<String> pushed;
 
   setUp(() {
     repo = FakeInfoCenterRepository();
     repo.absenceItems = [absence];
     result = null;
+    lessons = null;
+    fromTimetable = false;
+    pushed = [];
   });
 
   Future<void> open(WidgetTester tester, Account account) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [infoCenterRepositoryProvider.overrideWithValue(repo)],
-        child: MaterialApp(
-          home: Scaffold(
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => Scaffold(
             body: Builder(
               builder: (context) => TextButton(
                 onPressed: () async => result = await showAbsenceDetails(
@@ -57,12 +74,29 @@ void main() {
                   account,
                   absence,
                   now,
+                  showAllAbsences: fromTimetable,
                 ),
                 child: const Text('open'),
               ),
             ),
           ),
         ),
+        GoRoute(
+          path: '/info/absences',
+          builder: (_, _) {
+            pushed.add('/info/absences');
+            return const Scaffold(body: Text('absences screen'));
+          },
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          infoCenterRepositoryProvider.overrideWithValue(repo),
+          absenceLessonsProvider.overrideWith((ref, q) => lessons),
+        ],
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
     await tester.tap(find.text('open'));
@@ -176,5 +210,53 @@ void main() {
     await open(tester, pupilAccount());
     expect(find.byKey(const ValueKey('absence-record')), findsNothing);
     expect(find.byKey(const ValueKey('absence-delete')), findsNothing);
+  });
+
+  testWidgets('shows how many lessons were missed (plural)', (tester) async {
+    // Absence 7:55-17:55: lessons at 8:00, 9:00, 10:00 are all inside;
+    // a cancelled one does not count.
+    lessons = [lesson(1), lesson(2), lesson(3), lesson(4, cancelled: true)];
+    await open(tester, parentAccount());
+    final row = find.byKey(const ValueKey('absence-missed-lessons'));
+    expect(row, findsOneWidget);
+    expect(
+      find.descendant(of: row, matching: find.text('3 lessons')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('singular for one lesson', (tester) async {
+    lessons = [lesson(1)];
+    await open(tester, parentAccount());
+    expect(find.text('1 lesson'), findsOneWidget);
+  });
+
+  testWidgets('no missed-lessons row when the timetable is unavailable', (
+    tester,
+  ) async {
+    lessons = null;
+    await open(tester, parentAccount());
+    expect(find.byKey(const ValueKey('absence-missed-lessons')), findsNothing);
+    expect(find.text('Duration'), findsOneWidget);
+  });
+
+  testWidgets('"All absences" only from the timetable, and it navigates', (
+    tester,
+  ) async {
+    await open(tester, parentAccount());
+    expect(find.byKey(const ValueKey('absence-all')), findsNothing);
+  });
+
+  testWidgets('"All absences" closes the sheet and opens the list', (
+    tester,
+  ) async {
+    fromTimetable = true;
+    await open(tester, parentAccount());
+    await tester.tap(find.byKey(const ValueKey('absence-all')));
+    await tester.pumpAndSettle();
+    expect(pushed, ['/info/absences']);
+    expect(find.text('absences screen'), findsOneWidget);
+    expect(find.byKey(const ValueKey('absence-details')), findsNothing);
+    expect(result, isFalse);
   });
 }

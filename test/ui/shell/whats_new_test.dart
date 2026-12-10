@@ -291,6 +291,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
+      // Under "More" by default.
+      await tester.tap(find.byKey(const ValueKey('drawer-more')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('drawer-whats-new')));
       await tester.pumpAndSettle();
 

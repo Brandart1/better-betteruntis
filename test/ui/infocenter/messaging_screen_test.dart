@@ -8,10 +8,9 @@ import 'package:better_betteruntis/data/messaging_repository_impl.dart';
 import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
-import 'package:better_betteruntis/ui/infocenter/info_center_screen.dart';
+import 'package:better_betteruntis/ui/infocenter/info_screen.dart';
 import 'package:better_betteruntis/ui/infocenter/message_compose_screen.dart';
 import 'package:better_betteruntis/ui/infocenter/messages_tab.dart';
-import 'package:better_betteruntis/ui/infocenter/sent_messages_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,41 +37,9 @@ void main() {
     tester.view.physicalSize = const Size(420, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    int id(GoRouterState s) => int.parse(s.pathParameters['id']!);
     final router = GoRouter(
-      initialLocation: '/info',
-      routes: [
-        GoRoute(
-          path: '/info',
-          builder: (_, _) => const InfoCenterScreen(),
-          routes: [
-            GoRoute(
-              path: 'message/:id',
-              builder: (_, s) => MessageDetailScreen(messageId: id(s)),
-              routes: [
-                GoRoute(
-                  path: 'reply',
-                  builder: (_, s) => ComposeMessageScreen(replyTo: id(s)),
-                ),
-              ],
-            ),
-            GoRoute(
-              path: 'messages/new',
-              builder: (_, _) => const ComposeMessageScreen(),
-            ),
-            GoRoute(
-              path: 'messages/sent',
-              builder: (_, _) => const SentMessagesScreen(),
-              routes: [
-                GoRoute(
-                  path: ':id',
-                  builder: (_, s) => SentMessageDetailScreen(messageId: id(s)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
+      initialLocation: '/info/messages',
+      routes: infoRoutes(),
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
@@ -151,7 +118,7 @@ void main() {
     expect(sent.requestConfirmation, isTrue);
     expect(sent.forbidReply, isFalse);
     expect(find.text('Message sent to 6 recipients'), findsOneWidget);
-    expect(find.byType(InfoCenterScreen), findsOneWidget);
+    expect(find.byType(InfoScreen), findsOneWidget);
 
     await tapKey(tester, 'inbox-sent');
     expect(find.byKey(const ValueKey('sent-900')), findsOneWidget);
@@ -286,6 +253,6 @@ void main() {
     expect(find.text('Discard message?'), findsOneWidget);
     await tapKey(tester, 'compose-discard');
     expect(find.byType(ComposeMessageScreen), findsNothing);
-    expect(find.byType(InfoCenterScreen), findsOneWidget);
+    expect(find.byType(InfoScreen), findsOneWidget);
   });
 }
