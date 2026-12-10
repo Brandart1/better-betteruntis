@@ -93,8 +93,8 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - Teachers: **Substitution requests** and **My absences** show only when your school offers them, as in the official app (WebUntis decides); the Settings switch “Online substitution planning” is gone. Notifications for requests follow that too.
 - Timetables show changes of the timetable's own class, teacher or room: e.g. a teacher sees who substitutes them in their own timetable, a room's timetable shows a lesson moved to another room, and lessons shared by several classes list all of them.
 - Includes everything from v0.5.2-beta (web version, optional encrypted sync, "What's new", keyboard navigation, Android in-app updater, large-text fixes).
-- Exams in the Info center now also use the website's own exam list: exam type, text, rooms, teachers and your grade show up where the school provides them. (from main, next beta)
-- Deleting an absence you reported is now only offered if the school allows it. (from main, next beta)
-- Pupils can now report and delete their own absences where the school allows it (at some schools, pupils of age). (from main, next beta)
-- Error messages from website functions no longer talk about absences when something else failed. (from main, next beta)
+- Exams in the Info center now also use the website's own exam list: exam type, text, rooms, teachers and your grade show up where the school provides them. (from v0.5.18-beta)
+- Deleting an absence you reported is now only offered if the school allows it. (from v0.5.18-beta)
+- Pupils can now report and delete their own absences where the school allows it (at some schools, pupils of age). (from v0.5.18-beta)
+- Error messages from website functions no longer talk about absences when something else failed. (from v0.5.18-beta)
 - Creating an exam failed with "bookedUser darf nicht null sein": the app now sends you as the person who booked it, like the website. Editing an exam records you as the last editor.

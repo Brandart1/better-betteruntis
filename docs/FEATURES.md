@@ -46,8 +46,8 @@ Legend: `[ ]` todo · `[~]` partial · `[x]` done · **P** = polish / beyond par
 - [ ] Exams also come from the website's own list (type, text, rooms, teachers, your grade) when the school answers it; otherwise as before
 - [ ] Absences with filter (only unexcused, reverse, time range: school year / 7 / 14 / 30 / 90 days)
 - [ ] Parents: report an absence for a child (reason, from/until, note); endpoint assumed, see API.md
-- [ ] Pupils: report an absence for yourself, only where the school allows it (`canReportAbsence`, e.g. pupils of age); the school's answer is re-asked after 24 h and on pull-to-refresh
-- [ ] Delete an absence you reported (with confirmation), parents and pupils, only where the school allows it (`canDelete`)
+- [x] Pupils: report an absence for yourself, only where the school allows it (`canReportAbsence`, e.g. pupils of age); the school's answer is re-asked after 24 h and on pull-to-refresh (confirmed by a pupil allowed to, 2026-12-10)
+- [x] Delete an absence you reported (with confirmation), parents and pupils, only where the school allows it (`canDelete`) (confirmed by a pupil allowed to, 2026-12-10)
 - [ ] Office hours
 
 ## Free rooms
