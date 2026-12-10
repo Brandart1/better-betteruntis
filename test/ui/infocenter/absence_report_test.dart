@@ -10,7 +10,7 @@ import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/infocenter/absence_report_screen.dart';
-import 'package:better_betteruntis/ui/infocenter/info_center_screen.dart';
+import 'package:better_betteruntis/ui/infocenter/info_screen.dart';
 import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -150,10 +150,8 @@ void main() {
     Future<void> pump(WidgetTester tester, Account acct) async {
       setViewport(tester, const Size(420, 1400));
       final router = GoRouter(
-        initialLocation: '/info',
-        routes: [
-          GoRoute(path: '/info', builder: (_, _) => const InfoCenterScreen()),
-        ],
+        initialLocation: '/info/absences',
+        routes: infoRoutes(),
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
@@ -164,7 +162,6 @@ void main() {
             nameResolverProvider.overrideWith(
               (ref) => Stream<NameResolver>.value(FakeNameResolver()),
             ),
-            infoTabProvider.overrideWith(() => SessionValue(InfoTab.absences)),
           ],
           child: MaterialApp.router(routerConfig: router),
         ),

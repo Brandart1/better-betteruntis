@@ -31,7 +31,8 @@ Legend: `[ ]` todo · `[~]` partial · `[x]` done · **P** = polish / beyond par
 - [ ] **P** Own absences in "My timetable" (pupils, parents' selected child): strip with the reason beside the covered lessons, excused / unexcused colours, tap for details; also in the lesson details
 
 ## Element browsing
-- [ ] Drawer: personal timetable, browse classes/teachers/rooms/subjects (search + tabs), bookmarks (add/remove), info center, free rooms, settings
+- [ ] Drawer: personal timetable, browse classes/teachers/rooms/subjects (search + tabs), bookmarks (add/remove), messages / homework / exams / absences / office hours, free rooms, settings
+- [ ] Drawer is customizable (pencil): choose which entries are shown directly (the rest under "More", by default Accessibility and What's new) and their order, per device; entries the account or school doesn't offer are left out
 - [ ] Home-screen shortcut to an element (Android) / Quick Action (iOS) — **P**
 
 ## Lesson detail
@@ -41,6 +42,7 @@ Legend: `[ ]` todo · `[~]` partial · `[x]` done · **P** = polish / beyond par
 - [ ] Teacher-only: edit topic, absence check — **P** (lower priority, student-first)
 
 ## Info center
+One screen per drawer entry (`/info/messages`, `/info/homework`, `/info/exams`, `/info/absences`, `/info/office-hours`; `/info` opens the messages).
 - [ ] Messages of the day + inbox, attachments, clickable links
 - [ ] Events: exams, homework
 - [ ] Exams also come from the website's own list (type, text, rooms, teachers, your grade) when the school answers it; otherwise as before

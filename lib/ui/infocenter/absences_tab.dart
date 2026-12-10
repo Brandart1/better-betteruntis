@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/absence_stats.dart';
 import '../../core/info.dart';
@@ -315,14 +316,19 @@ Future<bool> showAbsenceDetails(
   BuildContext context,
   Account account,
   AbsenceItem a,
-  DateTime now,
-) async =>
+  DateTime now, {
+  bool showAllAbsences = false,
+}) async =>
     await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) =>
-          AbsenceDetailsSheet(account: account, absence: a, now: now),
+      builder: (_) => AbsenceDetailsSheet(
+        account: account,
+        absence: a,
+        now: now,
+        showAllAbsences: showAllAbsences,
+      ),
     ) ??
     false;
 
@@ -344,10 +350,14 @@ class AbsenceDetailsSheet extends ConsumerStatefulWidget {
     required this.account,
     required this.absence,
     required this.now,
+    this.showAllAbsences = false,
   });
   final Account account;
   final AbsenceItem absence;
   final DateTime now;
+
+  /// Adds an "All absences" button (when opened from the timetable).
+  final bool showAllAbsences;
 
   @override
   ConsumerState<AbsenceDetailsSheet> createState() =>
@@ -422,6 +432,18 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final minutes = a.end.difference(a.start).inMinutes;
+    // Lessons of the account's own timetable the absence touches; the row
+    // stays out while loading and when the timetable isn't available.
+    final missed = ref
+        .watch(
+          absenceLessonsProvider(
+            AbsenceWeeks(widget.account, absenceMondays([a])),
+          ),
+        )
+        .value;
+    final missedLessons = missed == null
+        ? null
+        : dayCoverage(a, missed)?.affected;
     Widget row(IconData icon, String label, String value) => ListTile(
       dense: true,
       leading: Icon(icon),
@@ -523,6 +545,15 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
             row(Icons.event, 'When', absenceWhen(context, a, now)),
             if (minutes > 0)
               row(Icons.timelapse, 'Duration', formatHours(minutes / 60)),
+            if (missedLessons != null && missedLessons > 0)
+              KeyedSubtree(
+                key: const ValueKey('absence-missed-lessons'),
+                child: row(
+                  Icons.school_outlined,
+                  'Missed lessons',
+                  '$missedLessons ${missedLessons == 1 ? 'lesson' : 'lessons'}',
+                ),
+              ),
             if (a.start.isAfter(now))
               row(Icons.upcoming_outlined, 'Status', 'Upcoming'),
             row(
@@ -537,6 +568,23 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
             if (a.text.trim().isNotEmpty)
               row(Icons.notes, 'Note', a.text.trim()),
             ...record,
+            if (widget.showAllAbsences)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('absence-all'),
+                  onPressed: () {
+                    final router = GoRouter.of(context);
+                    Navigator.of(context).pop(false);
+                    router.push('/info/absences');
+                  },
+                  icon: const Icon(Icons.list_alt),
+                  label: const Text('All absences'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

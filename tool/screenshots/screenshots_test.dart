@@ -12,7 +12,8 @@ import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
-import 'package:better_betteruntis/ui/infocenter/info_center_screen.dart';
+import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
+import 'package:better_betteruntis/ui/infocenter/info_screen.dart';
 import 'package:better_betteruntis/ui/settings/timetable_settings_screen.dart';
 import 'package:better_betteruntis/ui/shell/app.dart';
 import 'package:better_betteruntis/ui/shell/app_drawer.dart';
@@ -368,8 +369,7 @@ void main() {
       t,
       'info',
       'Homework with\ndue dates and files',
-      const InfoCenterScreen(),
-      before: (t) => t.tap(find.text('Homework').first),
+      const InfoScreen(tab: InfoTab.homework),
       split: false,
     ),
   );
@@ -380,8 +380,7 @@ void main() {
       t,
       'absences',
       'All absences,\nexcused or not',
-      const InfoCenterScreen(),
-      before: (t) => t.tap(find.text('Absences').first),
+      const InfoScreen(tab: InfoTab.absences),
       split: false,
     ),
   );
@@ -405,8 +404,7 @@ void main() {
       t,
       'exams',
       'Every exam\nin one place',
-      const InfoCenterScreen(),
-      before: (t) => t.tap(find.text('Exams').first),
+      const InfoScreen(tab: InfoTab.exams),
       split: false,
     ),
   );

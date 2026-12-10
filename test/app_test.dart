@@ -96,20 +96,29 @@ void main() {
     expect(browsed, findsNothing);
     expect(find.byKey(const ValueKey('week-label')), findsOneWidget);
 
-    // Drawer → Info center, served by the real repository over the demo API.
-    await tester.tap(find.byTooltip('Open navigation menu'));
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
+    // Drawer → Messages, then Homework, served by the real repository over
+    // the demo API.
+    Future<void> openFromDrawer(String key) async {
+      await tester.tap(find.byTooltip('Open navigation menu').last);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.byKey(ValueKey(key)).last);
     }
-    await tester.tap(find.text('Info center'));
+
+    await openFromDrawer('drawer-info-messages');
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Homework'), findsWidgets);
-    await tester.tap(find.text('Homework').last);
+    expect(find.widgetWithText(AppBar, 'Messages'), findsOneWidget);
+    await tester.pageBack();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await openFromDrawer('drawer-info-homework');
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),

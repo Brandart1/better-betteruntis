@@ -2,7 +2,6 @@ import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
-import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
 import 'package:better_betteruntis/ui/shell/element_picker_screen.dart';
 import 'package:better_betteruntis/ui/shell/teacher_timetable_notice.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +13,6 @@ import '../../helpers/viewport.dart';
 
 void main() {
   late MemorySettingsStore store;
-  late ProviderContainer container;
 
   setUp(() => store = MemorySettingsStore());
 
@@ -26,8 +24,8 @@ void main() {
       routes: [
         GoRoute(path: '/', builder: (_, _) => const ElementPickerScreen()),
         GoRoute(
-          path: '/info',
-          builder: (_, _) => const Scaffold(body: Text('info center')),
+          path: '/info/office-hours',
+          builder: (_, _) => const Scaffold(body: Text('office hours')),
         ),
       ],
     );
@@ -47,9 +45,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    container = ProviderScope.containerOf(
-      tester.element(find.byType(ElementPickerScreen)),
-    );
   }
 
   Future<void> tap(WidgetTester tester, Finder f) async {
@@ -105,15 +100,12 @@ void main() {
     expect(key('teacher-notice-dialog'), findsOneWidget);
   });
 
-  testWidgets('"Open office hours" opens the info center on that tab', (
-    tester,
-  ) async {
+  testWidgets('"Open office hours" opens the office hours', (tester) async {
     await pump(tester);
     await openTeachers(tester);
     await tap(tester, key('teacher-notice-promise'));
     await tap(tester, key('teacher-notice-office-hours'));
-    expect(find.text('info center'), findsOneWidget);
-    expect(container.read(infoTabProvider), InfoTab.officeHours);
+    expect(find.text('office hours'), findsOneWidget);
     expect(store.values[teacherTimetableNoticeKey], isNotNull);
   });
 

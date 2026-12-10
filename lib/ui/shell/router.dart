@@ -9,8 +9,7 @@ import '../accessibility/accessibility_screen.dart';
 import '../accounts/manage_accounts_screen.dart';
 import '../calendar/calendar_sync_screen.dart';
 import '../calendar/calendar_syncs_screen.dart';
-import '../infocenter/info_center_screen.dart';
-import '../infocenter/messages_tab.dart';
+import '../infocenter/info_screen.dart';
 import '../login/login_form_screen.dart';
 import '../login/login_screen.dart';
 import '../login/id_austria_screen.dart';
@@ -29,7 +28,9 @@ import 'whats_new.dart';
 ///   /timetable/:type/:id   any element's timetable (?date=yyyy-MM-dd[&view=day]
 ///                          starts on that date, e.g. from a lesson sheet)
 ///   /browse                pick a class / teacher / room / subject
-///   /info                  info center (messages, homework, exams, …)
+///   /info/messages, /info/homework, /info/exams, /info/absences,
+///   /info/office-hours     one info screen each (drawer entries); /info
+///                          redirects to /info/messages
 ///   /info/message/:id      one inbox message
 ///   /login, /login/add, /login/form (extra: School?), /login/qr,
 ///   /login/idaustria       how to log in when the school uses ID Austria
@@ -85,18 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const AccessibilityScreen(),
       ),
       GoRoute(path: '/browse', builder: (_, _) => const ElementPickerScreen()),
-      GoRoute(
-        path: '/info',
-        builder: (_, _) => const InfoCenterScreen(),
-        routes: [
-          GoRoute(
-            path: 'message/:id',
-            builder: (_, s) => MessageDetailScreen(
-              messageId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0,
-            ),
-          ),
-        ],
-      ),
+      ...infoRoutes(),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: '/login/add',
