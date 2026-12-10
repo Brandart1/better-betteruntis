@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'absence_report_test.dart' show parentAccount, pupilAccount;
+import '../../helpers/accounts.dart';
 
 final now = DateTime(2026, 11, 12, 17);
 final absence = AbsenceItem(

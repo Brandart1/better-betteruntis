@@ -30,6 +30,12 @@ if [ -n "$changed" ]; then
   dart format $changed | grep -v '^Formatted [0-9]* files' | sed 's/^/format: /'
 fi
 
+# Tests share fakes through test/helpers/, never by importing another test.
+if bad=$(git grep -n "^import '[^:']*_test\.dart'" -- test); then
+  echo "$bad" | sed 's/^/test imports a test (move the shared part to test\/helpers\/): /'
+  status=1
+fi
+
 echo "ANALYZE: running..."
 if ! out=$(flutter analyze 2>&1); then
   echo "$out" | grep -E '^\s*(error|warning|info) ' | head -40

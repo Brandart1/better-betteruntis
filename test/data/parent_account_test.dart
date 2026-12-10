@@ -6,7 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
-import 'migration_test.dart' show v1Schema;
+import '../helpers/schemas.dart';
 
 const _kids = [
   AccountChild(id: 11, displayName: 'Child A', klasseId: 3),
@@ -127,9 +127,7 @@ void main() {
       expect(a.children, isEmpty);
       expect(a.selectedChildId, isNull);
       expect(a.personalTarget, const TimetableTarget(ElementType.student, 7));
-      await repo.update(
-        a.copyWith(children: _kids, selectedChildId: 12),
-      );
+      await repo.update(a.copyWith(children: _kids, selectedChildId: 12));
       final b = (await repo.watchAccounts().first).single;
       expect(b.children, _kids);
       expect(b.selectedChildId, 12);
