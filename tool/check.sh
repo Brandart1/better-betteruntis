@@ -4,9 +4,10 @@
 #
 # Output is streamed: every step announces itself when it starts and prints
 # failures as they happen, so a slow run and a hung one look different. The
-# last line is always "CHECK: ok" or "CHECK: FAILED". Analyzer errors stop the
-# run before the tests (warnings and infos don't); long test runs print a
-# progress line every 100 passed tests.
+# last line is always "CHECK: ok" or "CHECK: FAILED (<failed steps>)", so a
+# `tail` still shows why. Analyzer errors stop the run before the tests
+# (warnings and infos don't); long test runs print a progress line every 100
+# passed tests.
 #
 #   tool/check.sh          changed files only: format them, analyze, then the
 #                          tests that import a changed lib file (plus changed
@@ -25,26 +26,27 @@ changed=$( (git diff --name-only HEAD; git ls-files --others --exclude-standard)
   | sort -u | grep '\.dart$' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 
 status=0
+failed=""  # names of the failed steps, repeated on the last line
 if [ -n "$changed" ]; then
   # shellcheck disable=SC2086
   dart format $changed | grep -v '^Formatted [0-9]* files' | sed 's/^/format: /'
 fi
 
 # Tests share fakes through test/helpers/, never by importing another test.
-if bad=$(git grep -n "^import '[^:']*_test\.dart'" -- test); then
+if bad=$(grep -rn --include='*.dart' "^import '[^:']*_test\.dart'" test); then
   echo "$bad" | sed 's/^/test imports a test (move the shared part to test\/helpers\/): /'
-  status=1
+  status=1 failed="$failed test-imports"
 fi
 
 echo "ANALYZE: running..."
 if ! out=$(flutter analyze 2>&1); then
   echo "$out" | grep -E '^\s*(error|warning|info) ' | head -40
   echo "ANALYZE: issues found"
-  status=1
+  status=1 failed="$failed analyze"
   # Errors mean the tests won't compile either: don't wait for them.
   if echo "$out" | grep -qE '^\s*error '; then
     echo "TESTS: skipped (analyzer errors)"
-    echo "CHECK: FAILED"
+    echo "CHECK: FAILED (analyze errors)"
     exit 1
   fi
 else
@@ -82,13 +84,13 @@ tests=$(echo "$tests" | grep . | sort -u | while read -r t; do [ -f "$t" ] && ec
 if [ -n "$tests" ]; then
   echo "TESTS (affected, $(echo "$tests" | wc -l) files):"
   # shellcheck disable=SC2086
-  run_tests $tests || status=1
+  run_tests $tests || { status=1 failed="$failed affected-tests"; }
 fi
 
 if [ "${1:-}" = full ]; then
   echo "TESTS (full suite):"
-  run_tests || status=1
+  run_tests || { status=1 failed="$failed full-suite"; }
 fi
 
-[ $status = 0 ] && echo "CHECK: ok" || echo "CHECK: FAILED"
+[ $status = 0 ] && echo "CHECK: ok" || echo "CHECK: FAILED (${failed# })"
 exit $status
