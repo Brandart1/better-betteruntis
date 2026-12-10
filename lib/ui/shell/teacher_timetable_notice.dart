@@ -130,7 +130,7 @@ class _TeacherTimetableNoticeDialogState
               const SizedBox(height: 12),
               const Text(
                 'To talk to a teacher, use their office hours '
-                '(Info center → Office hours) or contact them through the school.',
+                '(side menu → Office hours) or contact them through the school.',
               ),
               const SizedBox(height: 12),
               Container(
