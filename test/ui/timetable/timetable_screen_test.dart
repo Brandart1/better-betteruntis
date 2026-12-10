@@ -14,6 +14,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 void main() {
   late FakeTimetableRepository repo;
   late List<TimetableTarget> opened;
@@ -31,9 +33,7 @@ void main() {
     bool web = false,
     Widget? drawer,
   }) async {
-    tester.view.physicalSize = const Size(1000, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(1000, 1400));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -241,9 +241,7 @@ void main() {
   testWidgets('pushed element timetable: back arrow leaves day mode first', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1000, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(1000, 1400));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -414,9 +412,7 @@ void main() {
   testWidgets('renders at phone size in dark mode without layout errors', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(360 * 3, 640 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(360 * 3, 640 * 3), devicePixelRatio: 3);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -562,9 +558,7 @@ void main() {
     });
 
     testWidgets('ignored while a text field has focus', (tester) async {
-      tester.view.physicalSize = const Size(1000, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(1000, 1400));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -652,9 +646,7 @@ void main() {
 
   testWidgets('class, teacher and room timetables have a favourite star; '
       'the own timetable has none', (tester) async {
-    tester.view.physicalSize = const Size(1000, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(1000, 1400));
     final store = MemorySettingsStore();
     Widget app(TimetableTarget? target) => ProviderScope(
       key: ValueKey(target),

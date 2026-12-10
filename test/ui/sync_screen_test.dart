@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../helpers/viewport.dart';
+
 import 'package:better_betteruntis/app/app_update.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/models.dart';
@@ -232,9 +234,7 @@ void main() {
     Size size = const Size(900, 2400),
     List<Account>? accounts,
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, size);
     final router = GoRouter(
       routes: [
         GoRoute(

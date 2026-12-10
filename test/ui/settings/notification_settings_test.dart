@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 class _Notifier implements LocalNotifier {
   _Notifier(this.grant, {this.exact = true});
   final bool grant;
@@ -171,9 +173,7 @@ void main() {
   });
 
   testWidgets('daily summary, time and reminders', (tester) async {
-    tester.view.physicalSize = const Size(800, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(800, 2000));
     final notifier = _Notifier(true, exact: false);
     final (c, _) = await pump(tester, notifier);
     NotificationSettings s() => c.read(notificationPrefsProvider).of('acc');

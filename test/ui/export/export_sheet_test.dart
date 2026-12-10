@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../helpers/viewport.dart';
+
 import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/settings.dart';
@@ -59,9 +61,7 @@ void main() {
     WidgetTester tester, {
     TimetableSettings? settings,
   }) async {
-    tester.view.physicalSize = const Size(900, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(900, 1600));
     final account = demoAccount();
     await tester.pumpWidget(
       ProviderScope(

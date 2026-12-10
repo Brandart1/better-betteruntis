@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../helpers/viewport.dart';
+
 /// Test app wiring the login/accounts routes against the fakes.
 class Harness {
   Harness({List<Account> accounts = const [], String? activeId})
@@ -29,9 +31,7 @@ class Harness {
     Size size = const Size(600, 1200),
     List overrides = const [],
   }) async {
-    tester.view.physicalSize = size * 2;
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    setViewport(tester, size * 2, devicePixelRatio: 2);
     router = GoRouter(
       initialLocation: initial,
       routes: [

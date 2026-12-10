@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'helpers/viewport.dart';
+
 import 'package:better_betteruntis/app/routing_api.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/data/data_providers.dart';
@@ -21,9 +23,7 @@ void main() {
   testWidgets('fresh install → demo login → timetable shows teachers', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(1080, 2340), devicePixelRatio: 2.75);
 
     final fake = FakeUntisApi(latency: Duration.zero);
     final api = RoutingUntisApi(real: fake, demo: fake);

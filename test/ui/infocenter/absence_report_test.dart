@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../helpers/viewport.dart';
+
 import 'package:better_betteruntis/core/info.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/models.dart';
@@ -178,9 +180,7 @@ void main() {
     setUp(() => repo = FakeInfoCenterRepository(absences: const []));
 
     Future<void> pump(WidgetTester tester, Account acct) async {
-      tester.view.physicalSize = const Size(420, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(420, 1400));
       final router = GoRouter(
         initialLocation: '/info',
         routes: [

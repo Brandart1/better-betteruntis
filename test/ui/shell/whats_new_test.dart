@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../helpers/viewport.dart';
+
 import 'package:better_betteruntis/app/app_update.dart';
 import 'package:better_betteruntis/app/release_notes.dart';
 import 'package:better_betteruntis/core/models.dart';
@@ -255,9 +257,7 @@ void main() {
     testWidgets('drawer entry opens the screen with current and older notes', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(1000, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(1000, 1600));
       final router = GoRouter(
         routes: [
           GoRoute(

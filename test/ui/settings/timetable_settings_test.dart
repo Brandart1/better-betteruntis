@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../helpers/viewport.dart';
+
 import 'package:better_betteruntis/app/settings_store.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/providers.dart';
@@ -227,9 +229,7 @@ void main() {
       Brightness brightness = Brightness.light,
       NameResolver? names,
     }) async {
-      tester.view.physicalSize = const Size(400 * 3, 900 * 3);
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(400 * 3, 900 * 3), devicePixelRatio: 3);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -518,9 +518,7 @@ void main() {
     testWidgets(
       'hide cancelled hides the cancelled card; colors rebuild without refetch',
       (tester) async {
-        tester.view.physicalSize = const Size(1000, 1400);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
+        setViewport(tester, const Size(1000, 1400));
         final container = ProviderContainer(
           overrides: [
             timetableRepositoryProvider.overrideWithValue(repo),

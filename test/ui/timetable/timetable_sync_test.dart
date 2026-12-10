@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../helpers/viewport.dart';
+
 void main() {
   const target = TimetableTarget(ElementType.teacher, 1);
   final ahead = addDays(mondayOf(DateTime.now()), 28);
@@ -20,9 +22,7 @@ void main() {
   String labelText() => tester0.widget<Text>(label()).data!;
 
   Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(1000, 1400));
     router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const TimetableScreen()),

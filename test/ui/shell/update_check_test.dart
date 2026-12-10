@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../helpers/viewport.dart';
+
 import 'package:better_betteruntis/app/apk_update.dart';
 import 'package:better_betteruntis/app/app_update.dart';
 import 'package:better_betteruntis/core/build_channel.dart';
@@ -148,9 +150,7 @@ void main() {
   });
 
   testWidgets('the drawer shows the app version and channel', (tester) async {
-    tester.view.physicalSize = const Size(1000, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(1000, 1400));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
