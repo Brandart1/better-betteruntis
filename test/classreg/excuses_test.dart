@@ -18,31 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, ok, rpc;
-import 'class_register_test.dart' show teacherAccount;
 
-const creds = UntisCredentials.user('teacher', 'JBSWY3DPEHPK3PXP');
-const host = 'demo.webuntis.com';
-
-const metaJson = {
-  'classes': [
-    {'id': 1, 'name': '9b'},
-    {'id': 2, 'name': '10a'},
-    {'name': 'no id'},
-  ],
-  'assignmentGroups': [],
-  'reasons': [
-    {'id': 1, 'name': 'Krankheit', 'automaticNotificationEnabled': false},
-  ],
-  'excuseStatuses': [
-    {'id': 3, 'name': 'offen', 'type': 'OPEN'},
-    {'id': 1, 'name': 'entschuldigt', 'type': 'EXCUSED'},
-    {'id': 4, 'name': 'Attest', 'type': 'EXCUSED'},
-    {'id': 2, 'name': 'nicht entschuldigt', 'type': 'NOT_EXCUSED'},
-    {'id': 9, 'name': 'odd', 'type': 'WHATEVER'},
-  ],
-  'defaultExcuseStatusId': 3,
-  'canEditReason': true,
-};
+import '../helpers/teacher_fixtures.dart';
 
 Map<String, Object?> dto({int id = 77, bool editable = true}) => {
   'id': id,

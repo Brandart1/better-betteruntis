@@ -21,15 +21,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, ok, rpc;
-import 'teacher_tools_test.dart'
-    show
-        ApiTimetables,
-        creds,
-        demoSchoolNames,
-        maths,
-        ownDay,
-        teacherAccount,
-        tuesday;
+
+import '../helpers/teacher_fixtures.dart';
 
 void main() {
   group('parser', () {

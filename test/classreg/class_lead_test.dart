@@ -20,8 +20,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, rpc;
-import 'class_register_test.dart' show teacherAccount;
-import 'excuses_test.dart' show creds, host, metaJson;
+
+import '../helpers/teacher_fixtures.dart';
 
 /// The demo teacher as class teacher of 9b (id 1).
 Account classTeacher() {

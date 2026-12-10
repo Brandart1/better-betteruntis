@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'class_register_test.dart' show lesson, teacherAccount, week;
+import '../helpers/teacher_fixtures.dart';
 
 ClassRegStudent pupil(int id, [DateTime? born]) => ClassRegStudent(
   id: id,

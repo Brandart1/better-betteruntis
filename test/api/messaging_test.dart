@@ -13,7 +13,7 @@ import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../classreg/class_register_test.dart' show teacherAccount;
+import '../helpers/teacher_fixtures.dart';
 
 const host = 'demo.webuntis.com';
 const schoolName = 'demo school';

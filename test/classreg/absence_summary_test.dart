@@ -16,7 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'class_register_test.dart' show teacherAccount;
+import '../helpers/teacher_fixtures.dart';
 
 const _me = FakeUntisApi.demoTeacherId; // 11
 const _sub = 12;

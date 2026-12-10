@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'class_register_test.dart' show lesson, now, teacherAccount, week;
+import '../helpers/teacher_fixtures.dart';
 
 void main() {
   late FakeUntisApi api;

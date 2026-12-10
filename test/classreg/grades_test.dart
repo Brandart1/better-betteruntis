@@ -13,7 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, ok, rpc;
-import 'class_register_test.dart' show teacherAccount;
+
+import '../helpers/teacher_fixtures.dart';
 
 const creds = UntisCredentials.user('teacher', 'JBSWY3DPEHPK3PXP');
 const host = 'demo.webuntis.com';

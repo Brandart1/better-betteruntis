@@ -23,8 +23,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, ok, rpc;
-import 'teacher_tools_test.dart'
-    show ApiTimetables, creds, demoSchoolNames, maths, ownDay, teacherAccount;
+
+import '../helpers/teacher_fixtures.dart';
 
 /// Tue 2026-11-10, 08:00–08:45: the demo teacher has no lesson then.
 final freeSlot = TimeSlot(

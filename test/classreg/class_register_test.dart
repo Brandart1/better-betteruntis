@@ -14,44 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Account teacherAccount() {
-  final d = demoAccount();
-  return Account(
-    id: 'teacher',
-    school: d.school,
-    username: 'teacher',
-    anonymous: false,
-    displayName: 'Demo Teacher',
-    elementType: ElementType.teacher,
-    elementId: FakeUntisApi.demoTeacherId,
-  );
-}
-
-/// Wednesday 2026-11-11, 12:00.
-final now = DateTime(2026, 11, 11, 12);
-
-Period lesson(int id, DateTime start, {bool cancelled = false}) => Period(
-  id: id,
-  lessonId: 1,
-  start: start,
-  end: start.add(const Duration(minutes: 45)),
-  elements: const [
-    ElementRef(type: ElementType.klasse, id: 1, orgId: 1),
-    ElementRef(type: ElementType.subject, id: 21, orgId: 21),
-  ],
-  flags: {cancelled ? PeriodFlag.cancelled : PeriodFlag.regular},
-);
-
-/// Two lessons per weekday at 08:00 and 13:00, ids yyyymmddN.
-List<Period> week(TimetableTarget _, DateTime monday) => [
-  for (var d = 0; d < 5; d++)
-    for (final (n, h) in [(1, 8), (2, 13)])
-      lesson(
-        (monday.year * 10000 + monday.month * 100 + monday.day + d) * 10 + n,
-        DateTime(monday.year, monday.month, monday.day + d, h),
-        cancelled: d == 0 && n == 2,
-      ),
-];
+import '../helpers/teacher_fixtures.dart';
 
 void main() {
   late FakeUntisApi api;
