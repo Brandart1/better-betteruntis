@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../helpers/viewport.dart';
+
 class BrowseDateStub extends BrowseDate {
   BrowseDateStub(this.initial);
   final ({DateTime date, bool day}) initial;
@@ -35,9 +37,7 @@ void main() {
     WidgetTester tester, {
     ({DateTime date, bool day})? shown,
   }) async {
-    tester.view.physicalSize = const Size(800, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(800, 1400));
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const ElementPickerScreen()),

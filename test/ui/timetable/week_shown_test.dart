@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 /// "This week" switches to the next week once the school week is over
 /// (Saturday for Mon–Fri schools).
 void main() {
@@ -60,9 +62,7 @@ void main() {
 
   group('timetable screen', () {
     Future<void> pump(WidgetTester tester, {TimeGrid? grid}) async {
-      tester.view.physicalSize = const Size(1000, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(1000, 1400));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

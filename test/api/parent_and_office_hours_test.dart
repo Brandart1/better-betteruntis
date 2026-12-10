@@ -8,7 +8,7 @@ import 'package:better_betteruntis/core/models.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'info_center_api_test.dart' show Adapter, Req, Resp, rpc;
+import '../helpers/fake_untis_rpc_server.dart';
 
 const _creds = UntisCredentials.user('max', 'JBSWY3DPEHPK3PXP');
 
@@ -32,7 +32,11 @@ void main() {
           'klassenIds': <int>[],
           'children': [
             {'id': 11, 'displayName': 'Child A', 'klasseId': 3},
-            {'id': '12', 'longName': 'Child B', 'klassenIds': [4, 5]},
+            {
+              'id': '12',
+              'longName': 'Child B',
+              'klassenIds': [4, 5],
+            },
             {'studentId': 13, 'firstName': 'Child', 'lastName': 'C'},
             {'name': 'no id'},
             {'id': 11, 'displayName': 'duplicate'},
@@ -62,7 +66,10 @@ void main() {
       final c = parseChildren([
         {'id': 1, 'type': 'STUDENT'},
         {'id': 2, 'type': 'LEGAL_GUARDIAN'},
-        {'id': 3, 'klasse': {'id': 9}},
+        {
+          'id': 3,
+          'klasse': {'id': 9},
+        },
       ]);
       expect(c.map((e) => e.type), everyElement(ElementType.student));
       expect(c[0].displayName, '#1');
@@ -79,7 +86,10 @@ void main() {
           'startTime': 1345,
           'endTime': 1430,
           'teacher': {'displayName': 'Teacher One'},
-          'rooms': ['R1', {'name': 'R2'}],
+          'rooms': [
+            'R1',
+            {'name': 'R2'},
+          ],
         },
       ]);
       final o = items.single;
@@ -197,83 +207,89 @@ void main() {
       expect(adapter.requests.last.params!.containsKey('studentId'), isFalse);
     });
 
-    test('login parses children; debug log keeps userData and hides secret', () async {
-      handler = (r) => switch (r.rpcMethod) {
-        'getAppSharedSecret' => rpc('TOPSECRETVALUE'),
-        _ => rpc({
-          'userData': {
-            'elemType': 'LEGAL_GUARDIAN',
-            'elemId': 1,
-            'children': [
-              {'id': 11, 'displayName': 'Child A'},
-            ],
-          },
-          'masterData': {
-            'timeStamp': 1,
-            'teachers': [
-              {'id': 1, 'name': 'T'},
-            ],
-          },
-          'messengerSettings': {'serverUrl': 'x', 'token': 'MSGTOKEN'},
-        }),
-      };
-      final r = await api.login(
-        school: const School(
-          schoolId: 1,
-          loginName: 's',
-          displayName: 'S',
-          address: '',
-          host: 'h',
-        ),
-        username: 'parent',
-        passwordOrKey: 'pw',
-      );
-      expect(r.children.single.id, 11);
-      final log = api.debugLog;
-      final all = log.map((e) => e.json).join('\n');
-      expect(all, isNot(contains('TOPSECRETVALUE')));
-      expect(all, isNot(contains('MSGTOKEN')));
-      expect(all, isNot(contains('pw')));
-      final summary = log.firstWhere(
-        (e) => e.method.contains('userData only'),
-      );
-      final j = jsonDecode(summary.json) as Map;
-      expect(j['result']['userData']['children'], hasLength(1));
-      expect(j['result']['masterData']['teachers'], '<1 entries>');
-
-      // Pinned: 40 more calls don't push the login response out.
-      handler = (_) => rpc({'messages': <Object>[]});
-      for (var i = 0; i < 40; i++) {
-        await api.messagesOfDay(
-          host: 'h',
-          school: 's',
-          auth: _creds,
-          date: DateTime(2026),
+    test(
+      'login parses children; debug log keeps userData and hides secret',
+      () async {
+        handler = (r) => switch (r.rpcMethod) {
+          'getAppSharedSecret' => rpc('TOPSECRETVALUE'),
+          _ => rpc({
+            'userData': {
+              'elemType': 'LEGAL_GUARDIAN',
+              'elemId': 1,
+              'children': [
+                {'id': 11, 'displayName': 'Child A'},
+              ],
+            },
+            'masterData': {
+              'timeStamp': 1,
+              'teachers': [
+                {'id': 1, 'name': 'T'},
+              ],
+            },
+            'messengerSettings': {'serverUrl': 'x', 'token': 'MSGTOKEN'},
+          }),
+        };
+        final r = await api.login(
+          school: const School(
+            schoolId: 1,
+            loginName: 's',
+            displayName: 'S',
+            address: '',
+            host: 'h',
+          ),
+          username: 'parent',
+          passwordOrKey: 'pw',
         );
-      }
-      expect(
-        api.debugLog.where((e) => e.method.startsWith('getUserData2017')),
-        hasLength(2),
-      );
-    });
-
-    test('office hours: label shows klasseId and each klasse is kept', () async {
-      handler = (_) => rpc({'officeHours': <Object>[]});
-      for (final k in [3, -1]) {
-        await api.officeHours(
-          host: 'h',
-          school: 's',
-          auth: _creds,
-          klasseId: k,
-          start: DateTime(2026, 11, 9),
+        expect(r.children.single.id, 11);
+        final log = api.debugLog;
+        final all = log.map((e) => e.json).join('\n');
+        expect(all, isNot(contains('TOPSECRETVALUE')));
+        expect(all, isNot(contains('MSGTOKEN')));
+        expect(all, isNot(contains('pw')));
+        final summary = log.firstWhere(
+          (e) => e.method.contains('userData only'),
         );
-      }
-      final labels = api.debugLog.map((e) => e.method).toList();
-      expect(labels, [
-        'getOfficeHours2017 klasseId=3 2026-11-09 [HTTP 200]',
-        'getOfficeHours2017 klasseId=-1 2026-11-09 [HTTP 200]',
-      ]);
-    });
+        final j = jsonDecode(summary.json) as Map;
+        expect(j['result']['userData']['children'], hasLength(1));
+        expect(j['result']['masterData']['teachers'], '<1 entries>');
+
+        // Pinned: 40 more calls don't push the login response out.
+        handler = (_) => rpc({'messages': <Object>[]});
+        for (var i = 0; i < 40; i++) {
+          await api.messagesOfDay(
+            host: 'h',
+            school: 's',
+            auth: _creds,
+            date: DateTime(2026),
+          );
+        }
+        expect(
+          api.debugLog.where((e) => e.method.startsWith('getUserData2017')),
+          hasLength(2),
+        );
+      },
+    );
+
+    test(
+      'office hours: label shows klasseId and each klasse is kept',
+      () async {
+        handler = (_) => rpc({'officeHours': <Object>[]});
+        for (final k in [3, -1]) {
+          await api.officeHours(
+            host: 'h',
+            school: 's',
+            auth: _creds,
+            klasseId: k,
+            start: DateTime(2026, 11, 9),
+          );
+        }
+        final labels = api.debugLog.map((e) => e.method).toList();
+        expect(labels, [
+          'getOfficeHours2017 klasseId=3 2026-11-09 [HTTP 200]',
+          'getOfficeHours2017 klasseId=-1 2026-11-09 [HTTP 200]',
+        ]);
+      },
+    );
   });
 
   test('redactResult keeps errors and the shape only', () {

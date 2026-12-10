@@ -10,13 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 void main() {
   Future<List<Uri>> pump(WidgetTester tester, {required bool web}) async {
     final opened = <Uri>[];
     // Tall enough that the whole (lazily built) drawer list exists.
-    tester.view.physicalSize = const Size(800, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(800, 2400));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

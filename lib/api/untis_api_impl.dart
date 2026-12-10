@@ -3224,9 +3224,9 @@ class UntisApiImpl
         sessionMessage ??
             sessionText ??
             "The school's server didn't accept the app's sign-in for this "
-                'function (it asked for a browser login). Please report the '
-                'absence on the WebUntis website for now, and send the Debug '
-                'log so this can be fixed.',
+                'function (it asked for a browser login). Please use the '
+                'WebUntis website for this for now, and send the Debug log so '
+                'this can be fixed.',
       );
     }
     Object? decoded;
@@ -3246,8 +3246,7 @@ class UntisApiImpl
         UntisException.noRight,
         parseRestErrorMessage(decoded) ??
             deniedMessage ??
-            "Your school doesn't allow reporting absences for this account "
-                '(HTTP 403).',
+            "Your school doesn't allow this for your account (HTTP 403).",
       );
     }
     if (status == 404 || status == 405) {

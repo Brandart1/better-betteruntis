@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 void main() {
   const target = TimetableTarget(ElementType.teacher, 1);
 
@@ -53,9 +55,7 @@ void main() {
       DateTime? initialDate,
       bool dayView = false,
     }) async {
-      tester.view.physicalSize = const Size(1000, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(1000, 1400));
       await tester.pumpWidget(
         ProviderScope(
           key: UniqueKey(),

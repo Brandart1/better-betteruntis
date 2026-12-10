@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:better_betteruntis/api/parsers.dart';
 import 'package:better_betteruntis/api/untis_api_impl.dart';
@@ -9,57 +8,7 @@ import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-typedef Req = ({
-  String method,
-  Uri uri,
-  Map<String, dynamic> headers,
-  Map<String, Object?>? json,
-});
-typedef Resp = ({int status, Object? body, Map<String, List<String>> headers});
-
-Resp ok(Object? body) => (status: 200, body: body, headers: const {});
-Resp rpc(Object? result) => ok({'id': '1', 'jsonrpc': '2.0', 'result': result});
-
-class Adapter implements HttpClientAdapter {
-  Adapter(this.handler);
-  final Resp Function(Req r) handler;
-  final requests = <Req>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions o,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    final bytes = <int>[];
-    if (requestStream != null) {
-      await for (final c in requestStream) {
-        bytes.addAll(c);
-      }
-    }
-    final req = (
-      method: o.method,
-      uri: o.uri,
-      headers: o.headers,
-      json: bytes.isEmpty
-          ? null
-          : jsonDecode(utf8.decode(bytes)) as Map<String, Object?>,
-    );
-    requests.add(req);
-    final r = handler(req);
-    return ResponseBody.fromString(
-      r.body is String ? r.body as String : jsonEncode(r.body),
-      r.status,
-      headers: {
-        Headers.contentTypeHeader: ['application/json'],
-        ...r.headers,
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../helpers/fake_untis_server.dart';
 
 const host = 'demo.webuntis.com';
 const schoolName = 'demo school';
@@ -417,21 +366,10 @@ void main() {
     });
 
     bool isSession(Req r) => r.json?['method'] == 'getUserData2017';
-    Resp session(String id) => (
-      status: 200,
-      body: {'id': '1', 'jsonrpc': '2.0', 'result': {}},
-      headers: {
-        'set-cookie': [
-          'JSESSIONID=$id; Path=/WebUntis; Secure; HttpOnly',
-          'traceId=t1; Path=/',
-        ],
-      },
-    );
-
     test('report: sends the web session cookie from getUserData2017', () async {
       handler = (r) {
         if (isToken(r)) return rpc({'token': 't'});
-        if (isSession(r)) return session('SESSION-SECRET');
+        if (isSession(r)) return webSessionResponse(id: 'SESSION-SECRET');
         return ok({
           'data': {'conflicts': []},
         });
@@ -525,7 +463,7 @@ void main() {
     test('CSRF token and tenant id from api/app/config are sent', () async {
       handler = (r) {
         if (isToken(r)) return rpc({'token': 't'});
-        if (isSession(r)) return session('S');
+        if (isSession(r)) return webSessionResponse(id: 'S');
         if (r.uri.path == '/WebUntis/api/app/config') {
           return ok({
             'data': {
@@ -560,15 +498,9 @@ void main() {
     test('pupil report: own student id, POST students/self, CSRF', () async {
       handler = (r) {
         if (isToken(r)) return rpc({'token': 't'});
-        if (isSession(r)) return session('S');
+        if (isSession(r)) return webSessionResponse(id: 'S');
         if (r.uri.path == '/WebUntis/api/app/config') {
-          return ok({
-            'data': {
-              'tenant': {'id': 4711},
-              'csrfHeader': 'X-CSRF-TOKEN',
-              'csrfToken': 'CSRF-SECRET',
-            },
-          });
+          return appConfigResponse();
         }
         return ok({
           'data': {'conflicts': []},
@@ -619,7 +551,7 @@ void main() {
       var sessions = 0;
       handler = (r) {
         if (isToken(r)) return rpc({'token': 't'});
-        if (isSession(r)) return session('S${++sessions}');
+        if (isSession(r)) return webSessionResponse(id: 'S${++sessions}');
         if (r.headers['Cookie'].toString().contains('JSESSIONID=S2')) {
           return ok({
             'data': {'conflicts': []},
@@ -655,7 +587,7 @@ void main() {
       () async {
         handler = (r) {
           if (isToken(r)) return rpc({'token': 't'});
-          if (isSession(r)) return session('S');
+          if (isSession(r)) return webSessionResponse(id: 'S');
           return ok({
             'data': {'success': true},
           });
@@ -683,15 +615,9 @@ void main() {
     test('delete: sends the CSRF header and tenant of the session', () async {
       handler = (r) {
         if (isToken(r)) return rpc({'token': 't'});
-        if (isSession(r)) return session('S');
+        if (isSession(r)) return webSessionResponse(id: 'S');
         if (r.uri.path == '/WebUntis/api/app/config') {
-          return ok({
-            'data': {
-              'tenant': {'id': 4711},
-              'csrfHeader': 'X-CSRF-TOKEN',
-              'csrfToken': 'CSRF-SECRET',
-            },
-          });
+          return appConfigResponse();
         }
         return ok({
           'data': {'success': true},
@@ -743,7 +669,7 @@ void main() {
       expect(parseAbsenceRights('nonsense'), AbsenceRights.none);
       handler = (r) {
         if (isToken(r)) return rpc({'token': 't'});
-        if (isSession(r)) return session('S');
+        if (isSession(r)) return webSessionResponse(id: 'S');
         return ok({
           'data': {'canDelete': true, 'canReportAbsence': true},
         });
@@ -762,7 +688,7 @@ void main() {
       () async {
         handler = (r) {
           if (isToken(r)) return rpc({'token': 't'});
-          if (isSession(r)) return session('S');
+          if (isSession(r)) return webSessionResponse(id: 'S');
           if (r.uri.path.endsWith('/absences/students')) {
             return ok({
               'data': {

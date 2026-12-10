@@ -11,7 +11,7 @@ import 'package:better_betteruntis/core/teacher_tools.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../api/absence_report_api_test.dart' show Adapter, Req, Resp, ok, rpc;
+import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, ok, rpc;
 
 const creds = UntisCredentials.user('teacher', 'JBSWY3DPEHPK3PXP');
 

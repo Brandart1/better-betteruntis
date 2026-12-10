@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 class FakeSpeaker implements Speaker {
   final spoken = <(String, SpeechLanguage)>[];
   final rates = <double>[];
@@ -346,9 +348,7 @@ void main() {
     });
 
     Future<void> pumpTimetable(WidgetTester t, AccessibilitySettings a) async {
-      t.view.physicalSize = const Size(1000, 1400);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
+      setViewport(t, const Size(1000, 1400));
       store.values[AccessibilityNotifier.storeKey] = a.toJson();
       await t.pumpWidget(
         ProviderScope(
@@ -420,9 +420,7 @@ void main() {
     });
 
     testWidgets('accessibility screen changes and themes the app', (t) async {
-      t.view.physicalSize = const Size(1000, 2000);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
+      setViewport(t, const Size(1000, 2000));
       await t.pumpWidget(
         ProviderScope(
           overrides: [
@@ -474,9 +472,7 @@ void main() {
     });
 
     testWidgets('text size slider', (t) async {
-      t.view.physicalSize = const Size(1000, 2000);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
+      setViewport(t, const Size(1000, 2000));
       await t.pumpWidget(
         ProviderScope(
           overrides: [

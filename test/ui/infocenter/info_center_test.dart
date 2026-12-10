@@ -18,6 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../helpers/viewport.dart';
+
 Account account({Set<String> rights = const {}, bool anonymous = false}) {
   final d = demoAccount();
   return Account(
@@ -47,9 +49,7 @@ void main() {
     Account? acct,
     Size size = const Size(420, 1800),
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, size);
     final router = GoRouter(
       initialLocation: '/info',
       routes: [

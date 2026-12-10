@@ -19,7 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../api/absence_report_api_test.dart' show Adapter, Req, Resp, rpc;
+import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, rpc;
 import 'class_register_test.dart' show teacherAccount;
 import 'excuses_test.dart' show creds, host, metaJson;
 

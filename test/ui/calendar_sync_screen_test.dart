@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../helpers/viewport.dart';
+
 import 'package:better_betteruntis/calendar/calendar_sync_service.dart';
 import 'package:better_betteruntis/calendar/device_calendar.dart';
 import 'package:better_betteruntis/core/models.dart';
@@ -24,9 +26,7 @@ void main() {
   const target = TimetableTarget(ElementType.klasse, DemoIds.klasse);
 
   Future<ProviderContainer> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(900, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(900, 1800));
     api = FakeDeviceCalendar();
     final router = GoRouter(
       routes: [

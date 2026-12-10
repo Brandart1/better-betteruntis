@@ -4,7 +4,9 @@
 #
 # Output is streamed: every step announces itself when it starts and prints
 # failures as they happen, so a slow run and a hung one look different. The
-# last line is always "CHECK: ok" or "CHECK: FAILED".
+# last line is always "CHECK: ok" or "CHECK: FAILED". Analyzer errors stop the
+# run before the tests (warnings and infos don't); long test runs print a
+# progress line every 100 passed tests.
 #
 #   tool/check.sh          changed files only: format them, analyze, then the
 #                          tests that import a changed lib file (plus changed
@@ -28,11 +30,23 @@ if [ -n "$changed" ]; then
   dart format $changed | grep -v '^Formatted [0-9]* files' | sed 's/^/format: /'
 fi
 
+# Tests share fakes through test/helpers/, never by importing another test.
+if bad=$(git grep -n "^import '[^:']*_test\.dart'" -- test); then
+  echo "$bad" | sed 's/^/test imports a test (move the shared part to test\/helpers\/): /'
+  status=1
+fi
+
 echo "ANALYZE: running..."
 if ! out=$(flutter analyze 2>&1); then
   echo "$out" | grep -E '^\s*(error|warning|info) ' | head -40
   echo "ANALYZE: issues found"
   status=1
+  # Errors mean the tests won't compile either: don't wait for them.
+  if echo "$out" | grep -qE '^\s*error '; then
+    echo "TESTS: skipped (analyzer errors)"
+    echo "CHECK: FAILED"
+    exit 1
+  fi
 else
   echo "ANALYZE: ok"
 fi
@@ -44,7 +58,12 @@ run_tests() {
   flutter test -r expanded "$@" 2>&1 | awk '
     /\[E\]$/ { print; fflush(); fail=1; n=0; next }
     fail && /(Expected|Actual|Which|Error|Exception|test\/[^ ]*\.dart [0-9]+:[0-9]+)/ { print "    " $0; fflush(); if (++n > 12) fail=0; next }
-    /^[0-9:]+ \+[0-9]+.*: (Some tests failed|All tests passed)/ { print; fflush(); fail=0 }
+    /^[0-9:]+ \+[0-9]+.*: (Some tests failed|All tests passed)/ { print; fflush(); fail=0; next }
+    # Progress every 100 passed tests, so a long run shows it is moving.
+    match($0, /^[0-9:]+ \+[0-9]+/) {
+      p = substr($0, RSTART, RLENGTH); sub(/^[0-9:]+ \+/, "", p)
+      if (p + 0 >= next_p + 100) { next_p = p - p % 100; print "  ... " p " passed"; fflush() }
+    }
     /No tests ran|Compilation failed/ { print; fflush() }
   ' | tee "$log"
   grep -q 'All tests passed' "$log"; rc=$?

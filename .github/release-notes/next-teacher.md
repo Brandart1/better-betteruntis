@@ -96,3 +96,4 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - Exams in the Info center now also use the website's own exam list: exam type, text, rooms, teachers and your grade show up where the school provides them. (from main, next beta)
 - Deleting an absence you reported is now only offered if the school allows it. (from main, next beta)
 - Pupils can now report and delete their own absences where the school allows it (at some schools, pupils of age). (from main, next beta)
+- Error messages from website functions no longer talk about absences when something else failed. (from main, next beta)

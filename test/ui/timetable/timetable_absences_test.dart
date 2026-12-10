@@ -18,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 import '../../calendar/fake_device_calendar.dart';
 
 Account _student({
@@ -234,9 +236,7 @@ void main() {
       WidgetTester tester, {
       ValueChanged<AbsenceItem>? onTap,
     }) async {
-      tester.view.physicalSize = const Size(800, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(800, 1200));
       final tue = addDays(mon, 1);
       await tester.pumpWidget(
         ProviderScope(
@@ -300,9 +300,7 @@ void main() {
     final p = _period(1, mon);
 
     Future<void> pumpSheet(WidgetTester tester, List<AbsenceItem> a) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(800, 1600));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -368,9 +366,7 @@ void main() {
       WidgetTester tester, {
       TimetableTarget? target,
     }) async {
-      tester.view.physicalSize = const Size(1000, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      setViewport(tester, const Size(1000, 1400));
       final info = FakeInfoCenterRepository(absences: [absence]);
       await tester.pumpWidget(
         ProviderScope(

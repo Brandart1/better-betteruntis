@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/viewport.dart';
+
 Account _parent({List<AccountChild>? children}) {
   final base = demoAccount();
   return Account(
@@ -40,9 +42,7 @@ void main() {
     WidgetTester tester,
     Account account,
   ) async {
-    tester.view.physicalSize = const Size(1000, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    setViewport(tester, const Size(1000, 1400));
     final accounts = InMemoryAccountRepository(initial: [account]);
     await tester.pumpWidget(
       ProviderScope(
@@ -60,11 +60,9 @@ void main() {
   testWidgets('parent: "My timetable" is the first child', (tester) async {
     await pump(tester, _parent());
     expect(requested, isNotEmpty);
-    expect(
-      requested.toSet(),
-      {const TimetableTarget(ElementType.student, 1001)},
-      reason: 'never the unknown parent element',
-    );
+    expect(requested.toSet(), {
+      const TimetableTarget(ElementType.student, 1001),
+    }, reason: 'never the unknown parent element');
     expect(find.byKey(const ValueKey('child-label')), findsOneWidget);
     expect(find.text('Demo Child One'), findsOneWidget);
   });
@@ -78,7 +76,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('child-1002')));
     await tester.pumpAndSettle();
     expect(accounts.active!.selectedChildId, 1002);
-    expect(requested, contains(const TimetableTarget(ElementType.student, 1002)));
+    expect(
+      requested,
+      contains(const TimetableTarget(ElementType.student, 1002)),
+    );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('child-label'))).data,
       'Demo Child Two',
@@ -86,10 +87,7 @@ void main() {
   });
 
   testWidgets('one child: no switcher', (tester) async {
-    await pump(
-      tester,
-      _parent(children: [FakeUntisApi.demoChildren.first]),
-    );
+    await pump(tester, _parent(children: [FakeUntisApi.demoChildren.first]));
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('child-switcher')), findsNothing);
@@ -104,9 +102,7 @@ void main() {
     expect(requested, isEmpty);
   });
 
-  testWidgets('student: own element as before, no child label', (
-    tester,
-  ) async {
+  testWidgets('student: own element as before, no child label', (tester) async {
     await pump(tester, demoAccount());
     expect(requested.toSet(), {
       const TimetableTarget(ElementType.klasse, DemoIds.klasse),

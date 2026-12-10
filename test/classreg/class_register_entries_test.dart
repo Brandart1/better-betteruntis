@@ -17,7 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../api/absence_report_api_test.dart' show Adapter, rpc;
+import '../helpers/fake_untis_server.dart' show Adapter, rpc;
 
 const creds = UntisCredentials.user('teacher', 'JBSWY3DPEHPK3PXP');
 
