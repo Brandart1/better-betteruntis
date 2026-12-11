@@ -12,16 +12,17 @@ import 'package:intl/intl.dart';
 import '../core/models.dart';
 import '../export/export_model.dart';
 import '../export/ics_export.dart';
+import '../l10n/l10n.dart';
 import 'device_calendar.dart';
 
-/// Default names of new calendars, e.g. "10a – Substitutions".
-String defaultCalendarName(String elementName, LessonStatus s) =>
-    '$elementName – ${switch (s) {
-      LessonStatus.regular => 'Timetable',
-      LessonStatus.substitution => 'Substitutions',
-      LessonStatus.exam => 'Exams',
-      LessonStatus.cancelled => 'Cancelled',
-    }}';
+/// Default names of new calendars, e.g. "10a – Substitutions". They are
+/// written into the phone's calendar, so in the system language unless [l]
+/// is given.
+String defaultCalendarName(
+  String elementName,
+  LessonStatus s, [
+  AppLocalizations? l,
+]) => (l ?? systemL10n()).calendarDefaultName(elementName, s.name);
 
 /// What the user picked for one lesson state.
 sealed class CalendarChoice {
@@ -217,7 +218,11 @@ Map<String, WantedEvent> wantedEvents(
   Iterable<ExportLesson> lessons,
   Map<LessonStatus, String> calendars, {
   bool showClasses = false,
+  AppLocalizations? l10n,
 }) {
+  // Event titles and descriptions in the phone's language (English when
+  // none is passed and the system language isn't supported).
+  final t = l10n ?? systemL10n();
   final out = <String, WantedEvent>{};
   final date = DateFormat('yyyy-MM-dd');
   for (final l in lessons) {
@@ -234,10 +239,10 @@ Map<String, WantedEvent> wantedEvents(
       cal,
       l.date,
       CalendarEventData(
-        title: lessonEventTitle(l, showClasses: showClasses),
+        title: lessonEventTitle(l, showClasses: showClasses, l10n: t),
         start: _at(l.date, l.start),
         end: _at(l.date, l.end),
-        description: lessonEventDescription(l),
+        description: lessonEventDescription(l, l10n: t),
         location: l.rooms.join(', '),
         free: l.status == LessonStatus.cancelled,
       ),
@@ -260,15 +265,18 @@ class SyncCounts {
 
   bool get changed => created + updated + deleted > 0;
 
-  @override
-  String toString() {
-    if (!changed) return 'Calendar is up to date';
+  /// "3 added, 1 removed" or "Calendar is up to date", in [l]'s language.
+  String describe(AppLocalizations l) {
+    if (!changed) return l.calendarUpToDate;
     return [
-      if (created > 0) '$created added',
-      if (updated > 0) '$updated updated',
-      if (deleted > 0) '$deleted removed',
+      if (created > 0) l.calendarCountAdded(created),
+      if (updated > 0) l.calendarCountUpdated(updated),
+      if (deleted > 0) l.calendarCountRemoved(deleted),
     ].join(', ');
   }
+
+  @override
+  String toString() => describe(englishL10n);
 }
 
 /// Result of [syncCalendar]. [events] always matches what is in the

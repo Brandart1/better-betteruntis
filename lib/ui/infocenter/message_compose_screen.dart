@@ -7,6 +7,7 @@ import '../../core/info.dart';
 import '../../core/messaging.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'html_text.dart';
 import 'info_common.dart';
 import 'info_providers.dart';
@@ -155,7 +156,7 @@ class _ComposeMessageScreenState extends ConsumerState<ComposeMessageScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
-      _snack('Could not send: ${describeInfoError(e)}');
+      _snack('Could not send: ${describeInfoError(context.l10n, e)}');
     }
   }
 

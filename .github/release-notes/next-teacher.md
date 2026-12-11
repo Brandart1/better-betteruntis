@@ -103,5 +103,14 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - An absence's details now show how many lessons it covers. When opened from the timetable they also have a button to all absences. (from v0.5.19-beta)
 - Exams and homework read better with very large text. (from v0.5.19-beta)
 - Teachers: Class register, Exams, My class, Excuses, Substitution requests, My absences and Book a room are entries of the arrangeable side menu and can be hidden too. Teachers see one "Exams" entry (their own exams), not a second one from the former Info center.
-- The side menu's arrangement (order, shown or under "More") now syncs to your other devices along with your other settings. (from main, next beta)
-- The pencil for arranging the side menu moved from the account switcher to the "More" row, so it no longer looks like it edits your accounts. (from main, next beta)
+- The side menu's arrangement (order, shown or under "More") now syncs to your other devices along with your other settings. (from v0.5.20-beta)
+- The pencil for arranging the side menu moved from the account switcher to the "More" row, so it no longer looks like it edits your accounts. (from v0.5.20-beta)
+- The app is now available in German. It follows your phone's language, including the per-app language setting on Android 13+ and iOS (Settings → BetterBetterUntis → Language). Notifications, calendar events, exports and read-aloud follow the language too. (from v0.6.0-beta)
+- Web version: choose the language in Settings (browser language, English or Deutsch); synced between your web versions. (from v0.6.0-beta)
+- The pencil for arranging the side menu is now a button of its own beside "More" instead of part of the "More" row. (from v0.6.0-beta)
+- Web version: deleting a reported absence works (the website's server refused it before). (from v0.6.0-beta)
+- Exam type, text and grade no longer disappear for the rest of the session after a single failed request. (from v0.6.0-beta)
+- Notifications: Saturday counts as a school day when your school teaches on Saturdays. (from v0.6.0-beta)
+- Notifications: when a cancellation or substitution is withdrawn, you get a "takes place as planned" notification. (from v0.6.0-beta)
+- iPhone: changes and new messages are now also checked in the background, so notifications can arrive while the app is closed. iOS decides how often (at most every 15 minutes, often less), not after you swipe the app away, and not before you unlock the phone once after turning it on. (from v0.6.0-beta)
+- Teachers: the teacher entries of the side menu, the lesson details, messages, office hours and settings are in German too; the teacher screens themselves (class register, exams, excuses …) are still English for now.

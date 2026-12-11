@@ -7,6 +7,7 @@ import '../../core/interfaces.dart';
 import '../../core/messaging.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'html_text.dart';
 import 'info_common.dart';
@@ -49,6 +50,7 @@ class MessagesTab extends ConsumerWidget {
     final motdStatus = InfoStatus.of(motd);
     final inboxStatus = inbox == null ? null : InfoStatus.of(inbox);
     final dayLabel = formatDay(context, day, now);
+    final l = context.l10n;
 
     return InfoFrame(
       statuses: [motdStatus, ?inboxStatus],
@@ -56,7 +58,7 @@ class MessagesTab extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(
           child: InfoSectionHeader(
-            offset == 0 ? 'Today' : dayLabel,
+            offset == 0 ? l.infocenterToday : dayLabel,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -64,16 +66,16 @@ class MessagesTab extends ConsumerWidget {
                   TextButton(
                     onPressed: () =>
                         ref.read(motdDayOffsetProvider.notifier).set(0),
-                    child: const Text('Today'),
+                    child: Text(l.infocenterToday),
                   ),
                 IconButton(
-                  tooltip: 'Previous day',
+                  tooltip: l.infocenterPreviousDay,
                   icon: const Icon(Icons.chevron_left),
                   onPressed: () =>
                       ref.read(motdDayOffsetProvider.notifier).set(offset - 1),
                 ),
                 IconButton(
-                  tooltip: 'Next day',
+                  tooltip: l.infocenterNextDay,
                   icon: const Icon(Icons.chevron_right),
                   onPressed: () =>
                       ref.read(motdDayOffsetProvider.notifier).set(offset + 1),
@@ -85,12 +87,14 @@ class MessagesTab extends ConsumerWidget {
         ..._section<List<Message>>(
           context,
           value: motd,
-          errorText: 'Could not load messages of the day',
+          errorText: l.infocenterMotdLoadFailed,
           onRetry: () => forceRefresh(ref, #motd, motdP, motdQ),
           empty: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
             child: Text(
-              offset == 0 ? 'No messages today' : 'No messages on this day',
+              offset == 0
+                  ? l.infocenterNoMessagesToday
+                  : l.infocenterNoMessagesOnDay,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -105,21 +109,21 @@ class MessagesTab extends ConsumerWidget {
         if (inbox != null) ...[
           SliverToBoxAdapter(
             child: InfoSectionHeader(
-              'Inbox',
+              l.infocenterInbox,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (perms.hasSentBox)
                     IconButton(
                       key: const ValueKey('inbox-sent'),
-                      tooltip: 'Sent messages',
+                      tooltip: l.teacherSentMessages,
                       icon: const Icon(Icons.outbox_outlined),
                       onPressed: () => context.push('/info/messages/sent'),
                     ),
                   if (perms.canCompose)
                     IconButton(
                       key: const ValueKey('inbox-compose'),
-                      tooltip: 'New message',
+                      tooltip: l.teacherNewMessage,
                       icon: const Icon(Icons.edit_outlined),
                       onPressed: () => context.push('/info/messages/new'),
                     ),
@@ -130,11 +134,11 @@ class MessagesTab extends ConsumerWidget {
           ..._section<List<InboxMessage>>(
             context,
             value: inbox,
-            errorText: 'Could not load the inbox',
+            errorText: l.infocenterInboxLoadFailed,
             onRetry: () => forceRefresh(ref, #inbox, inboxP, inboxQ),
-            empty: const InfoEmptyState(
+            empty: InfoEmptyState(
               icon: Icons.inbox_outlined,
-              title: 'Your inbox is empty',
+              title: l.infocenterInboxEmpty,
             ),
             build: (list) {
               final sorted = [...list]
@@ -181,10 +185,10 @@ class MessagesTab extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.error,
               ),
               title: Text(errorText),
-              subtitle: Text(describeInfoError(status.error)),
+              subtitle: Text(describeInfoError(context.l10n, status.error)),
               trailing: TextButton(
                 onPressed: onRetry,
-                child: const Text('Retry'),
+                child: Text(context.l10n.infocenterRetry),
               ),
             ),
           ),
@@ -231,7 +235,9 @@ class _MessageOfDayCardState extends ConsumerState<MessageOfDayCard> {
                 children: [
                   Expanded(
                     child: Text(
-                      m.subject.isEmpty ? 'Message' : m.subject,
+                      m.subject.isEmpty
+                          ? context.l10n.infocenterMessage
+                          : m.subject,
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
@@ -289,6 +295,7 @@ class InboxTile extends StatelessWidget {
     final theme = Theme.of(context);
     final unread = !m.isRead;
     final weight = unread ? FontWeight.bold : null;
+    final l = context.l10n;
     return ListTile(
       key: ValueKey('inbox-${m.id}'),
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -331,19 +338,19 @@ class InboxTile extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              m.sender.isEmpty ? 'Unknown sender' : m.sender,
+              m.sender.isEmpty ? l.infocenterUnknownSender : m.sender,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: weight),
             ),
           ),
           if (m.hasAttachments)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Icon(
                 Icons.attach_file,
                 size: 16,
-                semanticLabel: 'Has attachments',
+                semanticLabel: l.infocenterHasAttachments,
               ),
             ),
           Text(
@@ -361,7 +368,7 @@ class InboxTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            m.subject.isEmpty ? '(No subject)' : m.subject,
+            m.subject.isEmpty ? l.infocenterNoSubject : m.subject,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -389,17 +396,20 @@ class MessageDetailScreen extends ConsumerWidget {
     Account account,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     try {
       await ref
           .read(messagingRepositoryProvider)
           .confirmRead(account, messageId);
       ref.invalidate(inboxMessageProvider((account, messageId)));
       messenger.showSnackBar(
-        const SnackBar(content: Text('Read confirmation sent')),
+        SnackBar(content: Text(l.teacherReadConfirmationSent)),
       );
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not confirm: ${describeInfoError(e)}')),
+        SnackBar(
+          content: Text(l.teacherCouldNotConfirm(describeInfoError(l, e))),
+        ),
       );
     }
   }
@@ -410,6 +420,7 @@ class MessageDetailScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final perms = watchMessagePermissions(ref, account);
     InboxMessageDetail? loaded;
+    final l = context.l10n;
     Widget body;
     if (account == null) {
       body = const Center(child: CircularProgressIndicator());
@@ -423,7 +434,7 @@ class MessageDetailScreen extends ConsumerWidget {
             SliverList.list(
               children: [
                 SelectableText(
-                  d.subject.isEmpty ? '(No subject)' : d.subject,
+                  d.subject.isEmpty ? l.infocenterNoSubject : d.subject,
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
@@ -431,7 +442,7 @@ class MessageDetailScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        d.sender.isEmpty ? 'Unknown sender' : d.sender,
+                        d.sender.isEmpty ? l.infocenterUnknownSender : d.sender,
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
@@ -439,7 +450,7 @@ class MessageDetailScreen extends ConsumerWidget {
                       Text(
                         dateFormat(
                           context,
-                          'EEE, d MMM yyyy, HH:mm',
+                          l.infocenterPatternDayStamp,
                         ).format(d.sentAt!),
                         style: theme.textTheme.bodySmall,
                       ),
@@ -455,17 +466,14 @@ class MessageDetailScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'The sender asks you to confirm that you have '
-                            'read this message.',
-                          ),
+                          Text(l.teacherConfirmReadingRequest),
                           Align(
                             alignment: AlignmentDirectional.centerEnd,
                             child: TextButton(
                               key: const ValueKey('message-confirm-read'),
                               onPressed: () =>
                                   _confirmRead(context, ref, account),
-                              child: const Text('Confirm reading'),
+                              child: Text(l.teacherConfirmReading),
                             ),
                           ),
                         ],
@@ -476,8 +484,12 @@ class MessageDetailScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'You confirmed reading on '
-                      '${dateFormat(context, 'd MMM yyyy, HH:mm').format(d.confirmedAt!)}',
+                      l.teacherConfirmedReadingOn(
+                        dateFormat(
+                          context,
+                          l.infocenterPatternStamp,
+                        ).format(d.confirmedAt!),
+                      ),
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -489,7 +501,9 @@ class MessageDetailScreen extends ConsumerWidget {
                 ),
                 if (d.attachments.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  InfoSectionHeader('Attachments (${d.attachments.length})'),
+                  InfoSectionHeader(
+                    l.infocenterAttachmentsCount(d.attachments.length),
+                  ),
                   AttachmentList(d.attachments, dense: false),
                 ],
               ],
@@ -497,7 +511,7 @@ class MessageDetailScreen extends ConsumerWidget {
           ],
         ),
         AsyncValue(error: final e?) => InfoErrorState(
-          title: 'Could not load the message',
+          title: l.infocenterMessageLoadFailed,
           error: e,
           onRetry: () => ref.invalidate(p),
         ),
@@ -511,12 +525,12 @@ class MessageDetailScreen extends ConsumerWidget {
         !loaded.isRevoked;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Message'),
+        title: Text(l.infocenterMessage),
         actions: [
           if (canReply)
             IconButton(
               key: const ValueKey('message-reply'),
-              tooltip: 'Reply',
+              tooltip: l.teacherReply,
               icon: const Icon(Icons.reply),
               onPressed: () => context.push('/info/message/$messageId/reply'),
             ),

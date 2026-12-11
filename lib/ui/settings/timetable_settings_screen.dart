@@ -5,12 +5,15 @@ import '../../core/models.dart';
 import '../../core/notifications.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
+import '../../core/web_language.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/lesson_style.dart';
 import 'color_picker_sheet.dart';
 import 'lesson_preview.dart';
 import 'notification_settings_screen.dart';
 import 'subject_colors_screen.dart';
 import '../common/large_text.dart';
+import '../shell/drawer_items.dart' show isWebProvider;
 
 /// Lesson states with a configurable color.
 enum LessonColorKind {
@@ -23,19 +26,19 @@ enum LessonColorKind {
 }
 
 extension on LessonColorKind {
-  String get label => switch (this) {
-    LessonColorKind.regular => 'Regular',
-    LessonColorKind.irregular => 'Substitution',
-    LessonColorKind.cancelled => 'Cancelled',
-    LessonColorKind.exam => 'Exam',
-    LessonColorKind.supervision => 'Supervision',
-    LessonColorKind.roomBooking => 'Room booking',
+  String labelOf(AppLocalizations l) => switch (this) {
+    LessonColorKind.regular => l.settingsKindRegular,
+    LessonColorKind.irregular => l.settingsKindSubstitution,
+    LessonColorKind.cancelled => l.settingsKindCancelled,
+    LessonColorKind.exam => l.settingsKindExam,
+    LessonColorKind.supervision => l.teacherSupervision,
+    LessonColorKind.roomBooking => l.teacherRoomBooking,
   };
 
   /// Explanation under the label (only where the name isn't obvious).
-  String? get hint => switch (this) {
-    LessonColorKind.supervision => 'Break / corridor supervision',
-    LessonColorKind.roomBooking => 'A booked room without a class',
+  String? hintOf(AppLocalizations l) => switch (this) {
+    LessonColorKind.supervision => l.teacherSupervisionHint,
+    LessonColorKind.roomBooking => l.teacherRoomBookingHint,
     _ => null,
   };
 
@@ -110,6 +113,7 @@ class TimetableSettingsScreen extends ConsumerWidget {
         account != null &&
         !account.anonymous &&
         account.elementType == ElementType.teacher;
+    final l = context.l10n;
 
     void resetAll() {
       final before = ref.read(timetableSettingsProvider);
@@ -118,11 +122,11 @@ class TimetableSettingsScreen extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: const Text('Settings reset'),
+            content: Text(l.settingsResetDone),
             // With an action, SnackBars persist by default; time out instead.
             persist: false,
             action: SnackBarAction(
-              label: 'Undo',
+              label: l.settingsUndo,
               onPressed: () => notifier.set(before),
             ),
           ),
@@ -131,12 +135,12 @@ class TimetableSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l.settingsTitle),
         actions: [
           TextButton(
             key: const ValueKey('reset-all'),
             onPressed: s == const TimetableSettings() ? null : resetAll,
-            child: const Text('Reset all'),
+            child: Text(l.settingsResetAll),
           ),
         ],
       ),
@@ -151,7 +155,10 @@ class TimetableSettingsScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(left: 4, bottom: 8),
-                    child: Text('Preview', style: theme.textTheme.labelLarge),
+                    child: Text(
+                      l.settingsPreview,
+                      style: theme.textTheme.labelLarge,
+                    ),
                   ),
                   const LessonPreview(),
                 ],
@@ -166,7 +173,7 @@ class TimetableSettingsScreen extends ConsumerWidget {
                 ListTile(
                   key: const ValueKey('notification-settings'),
                   leading: const Icon(Icons.notifications_outlined),
-                  title: const Text('Notifications'),
+                  title: Text(l.settingsNotifications),
                   subtitle: Text(
                     account != null &&
                             ref.watch(
@@ -174,8 +181,8 @@ class TimetableSettingsScreen extends ConsumerWidget {
                                 (p) => p.of(account.id).enabled,
                               ),
                             )
-                        ? 'On'
-                        : 'Substitutions, cancellations, new messages',
+                        ? l.settingsNotificationsOn
+                        : l.settingsNotificationsOffHint,
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
@@ -184,7 +191,8 @@ class TimetableSettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const _Section('Lesson colors'),
+                if (ref.watch(isWebProvider)) const _WebLanguageTile(),
+                _Section(l.settingsSectionLessonColors),
                 for (final kind in LessonColorKind.values)
                   _ColorTile(
                     kind: kind,
@@ -199,11 +207,11 @@ class TimetableSettingsScreen extends ConsumerWidget {
                 ListTile(
                   key: const ValueKey('subject-colors'),
                   leading: const Icon(Icons.palette_outlined),
-                  title: const Text('Subject colors'),
+                  title: Text(l.settingsSubjectColors),
                   subtitle: Text(
                     s.subjectColors.isEmpty
-                        ? 'Own colors for single subjects'
-                        : '${s.subjectColors.length} custom',
+                        ? l.settingsSubjectColorsHint
+                        : l.settingsSubjectColorsCount(s.subjectColors.length),
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
@@ -214,18 +222,16 @@ class TimetableSettingsScreen extends ConsumerWidget {
                 ),
                 AdaptiveSwitchTile(
                   key: const ValueKey('school-colors'),
-                  title: const Text('School colors'),
-                  subtitle: const Text(
-                    'Use the subject colors set by your school for regular lessons and substitutions',
-                  ),
+                  title: Text(l.settingsSchoolColors),
+                  subtitle: Text(l.settingsSchoolColorsHint),
                   value: s.useSchoolColors,
                   onChanged: (v) =>
                       notifier.update((c) => c.copyWith(useSchoolColors: v)),
                 ),
-                const _Section('Text'),
+                _Section(l.settingsSectionText),
                 _SizeSlider(
                   key: const ValueKey('subject-size-slider'),
-                  label: 'Subject size',
+                  label: l.settingsSubjectSize,
                   value: s.subjectFontSize,
                   min: TimetableSettings.minSubjectFontSize,
                   max: TimetableSettings.maxSubjectFontSize,
@@ -234,7 +240,7 @@ class TimetableSettingsScreen extends ConsumerWidget {
                 ),
                 _SizeSlider(
                   key: const ValueKey('detail-size-slider'),
-                  label: 'Teacher & room size',
+                  label: l.settingsDetailSize,
                   value: s.detailFontSize,
                   min: TimetableSettings.minDetailFontSize,
                   max: TimetableSettings.maxDetailFontSize,
@@ -243,25 +249,23 @@ class TimetableSettingsScreen extends ConsumerWidget {
                 ),
                 AdaptiveSwitchTile(
                   key: const ValueKey('bold-subject'),
-                  title: const Text('Bold subject'),
+                  title: Text(l.settingsBoldSubject),
                   value: s.boldSubject,
                   onChanged: (v) =>
                       notifier.update((c) => c.copyWith(boldSubject: v)),
                 ),
                 AdaptiveSwitchTile(
                   key: const ValueKey('center-text'),
-                  title: const Text('Center text'),
-                  subtitle: const Text(
-                    'Center lesson text horizontally and vertically',
-                  ),
+                  title: Text(l.settingsCenterText),
+                  subtitle: Text(l.settingsCenterTextHint),
                   value: s.centerText,
                   onChanged: (v) =>
                       notifier.update((c) => c.copyWith(centerText: v)),
                 ),
-                const _Section('Lessons'),
+                _Section(l.settingsSectionLessons),
                 AdaptiveSwitchTile(
                   key: const ValueKey('show-cancelled'),
-                  title: const Text('Show cancelled lessons'),
+                  title: Text(l.settingsShowCancelled),
                   value: s.showCancelled,
                   onChanged: (v) =>
                       notifier.update((c) => c.copyWith(showCancelled: v)),
@@ -269,11 +273,8 @@ class TimetableSettingsScreen extends ConsumerWidget {
                 if (teacher)
                   AdaptiveSwitchTile(
                     key: const ValueKey('show-colleague-lessons'),
-                    title: const Text("Colleagues' lessons of my classes"),
-                    subtitle: const Text(
-                      'In your timetable, show lessons that other teachers '
-                      'give in the classes and subjects you teach (faded)',
-                    ),
+                    title: Text(l.teacherColleagueLessons),
+                    subtitle: Text(l.teacherColleagueLessonsHint),
                     value: s.showColleagueLessons,
                     onChanged: (v) => notifier.update(
                       (c) => c.copyWith(showColleagueLessons: v),
@@ -284,6 +285,59 @@ class TimetableSettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Names of the languages the web version offers, each in itself.
+const Map<String, String> _languageNames = {'en': 'English', 'de': 'Deutsch'};
+
+/// Web only: the app's language (the browser's, or one picked here).
+class _WebLanguageTile extends ConsumerWidget {
+  const _WebLanguageTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final code = ref.watch(webLanguageProvider);
+    return ListTile(
+      key: const ValueKey('web-language'),
+      leading: const Icon(Icons.language),
+      title: Text(l.settingsLanguage),
+      subtitle: Text(_languageNames[code] ?? l.settingsLanguageBrowser),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final picked = await showDialog<(String?,)>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(l.settingsLanguage),
+            children: [
+              for (final option in [null, ...webLanguageCodes])
+                ListTile(
+                  key: ValueKey('web-language-${option ?? 'browser'}'),
+                  leading: Icon(
+                    option == code
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(
+                    _languageNames[option] ?? l.settingsLanguageBrowser,
+                  ),
+                  onTap: () => Navigator.of(context).pop((option,)),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Text(
+                  l.settingsLanguageSynced,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        );
+        if (picked == null || !context.mounted) return;
+        ref.read(webLanguageProvider.notifier).set(picked.$1);
+      },
     );
   }
 }
@@ -329,9 +383,11 @@ class _ColorTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     final color = value == null ? defaultColor : Color(value!);
+    final hint = kind.hintOf(l);
     final hex = value == null
-        ? 'Theme default'
+        ? l.settingsThemeDefault
         : '#${(value! & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     return ListTile(
       key: ValueKey('color-${kind.name}'),
@@ -345,15 +401,15 @@ class _ColorTile extends StatelessWidget {
           border: Border.all(color: cs.outlineVariant),
         ),
       ),
-      title: Text(kind.label),
+      title: Text(kind.labelOf(l)),
       // The fill/border choice sits right under the color, so it reads as
       // part of the row without squeezing the title on narrow phones.
       subtitle: mode == null
-          ? Text(kind.hint == null ? hex : '${kind.hint} · $hex')
+          ? Text(hint == null ? hex : '$hint · $hex')
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (kind.hint != null) Text(kind.hint!),
+                if (hint != null) Text(hint),
                 Text(hex),
                 const SizedBox(height: 6),
                 // Scales down instead of overflowing on very narrow screens.
@@ -367,18 +423,18 @@ class _ColorTile extends StatelessWidget {
                       visualDensity: VisualDensity.compact,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: StateColorMode.fill,
-                        label: Text('Fill'),
-                        icon: Icon(Icons.format_color_fill, size: 18),
-                        tooltip: 'Color the whole lesson',
+                        label: Text(l.settingsModeFill),
+                        icon: const Icon(Icons.format_color_fill, size: 18),
+                        tooltip: l.settingsModeFillTooltip,
                       ),
                       ButtonSegment(
                         value: StateColorMode.border,
-                        label: Text('Border'),
-                        icon: Icon(Icons.border_outer, size: 18),
-                        tooltip: 'Color only the border',
+                        label: Text(l.settingsModeBorder),
+                        icon: const Icon(Icons.border_outer, size: 18),
+                        tooltip: l.settingsModeBorderTooltip,
                       ),
                     ],
                     selected: {mode!},
@@ -390,13 +446,13 @@ class _ColorTile extends StatelessWidget {
       trailing: value == null
           ? const Icon(Icons.chevron_right)
           : IconButton(
-              tooltip: 'Reset ${kind.label.toLowerCase()} color',
+              tooltip: l.settingsKindResetColor(kind.name),
               icon: const Icon(Icons.restart_alt),
               onPressed: () => onChanged(null),
             ),
       onTap: () => showLessonColorPicker(
         context,
-        title: '${kind.label} lessons',
+        title: l.settingsKindLessons(kind.name),
         value: value,
         defaultColor: defaultColor,
         onChanged: onChanged,

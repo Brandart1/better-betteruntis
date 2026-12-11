@@ -6,6 +6,7 @@ import '../../core/colleague_lessons.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/settings.dart';
+import '../../l10n/l10n.dart';
 import 'lesson_layout.dart';
 import 'lesson_style.dart';
 import 'timetable_utils.dart';
@@ -66,7 +67,13 @@ class LessonCard extends ConsumerWidget {
       vertical: detailed ? 6 : 2,
     );
     final text = TextSpan(
-      children: _spans(fg, style, settings, ViewingTarget.of(context)),
+      children: _spans(
+        fg,
+        style,
+        settings,
+        ViewingTarget.of(context),
+        context.l10n.timetableHomeworkMark,
+      ),
     );
     final textStyle = TextStyle(
       color: fg,
@@ -234,6 +241,7 @@ class LessonCard extends ConsumerWidget {
     LessonStyle style,
     TimetableSettings settings,
     TimetableTarget? viewing,
+    String homeworkLabel,
   ) {
     final p = block.first;
     final subjects = p.ofType(ElementType.subject).toList();
@@ -270,7 +278,7 @@ class LessonCard extends ConsumerWidget {
               key: const ValueKey('lesson-homework-icon'),
               size: settings.subjectFontSize,
               color: fg.withValues(alpha: 0.8),
-              semanticLabel: 'Homework',
+              semanticLabel: homeworkLabel,
             ),
           ),
         ),

@@ -18,6 +18,7 @@ import '../../core/lesson_notes.dart';
 import '../../core/notifications.dart';
 import '../../core/providers.dart';
 import '../../core/substitution_planning.dart';
+import '../../l10n/l10n.dart';
 import '../infocenter/info_providers.dart';
 import '../infocenter/info_screen.dart';
 import '../timetable/timetable_providers.dart';
@@ -200,7 +201,7 @@ class _NotificationAutoCheckState extends ConsumerState<NotificationAutoCheck>
           ],
         ),
         action: SnackBarAction(
-          label: 'Open',
+          label: messenger.context.l10n.commonOpen,
           onPressed: () {
             if (notifier is InAppNotifier) notifier.tap(n.payload);
           },

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'absence_report_screen.dart';
 import 'absences_tab.dart';
 import 'exams_tab.dart';
@@ -16,12 +17,12 @@ import 'sent_messages_screen.dart';
 
 /// Title, icon and route of each info screen (one drawer entry each).
 extension InfoTabUi on InfoTab {
-  String get label => switch (this) {
-    InfoTab.messages => 'Messages',
-    InfoTab.homework => 'Homework',
-    InfoTab.exams => 'Exams',
-    InfoTab.absences => 'Absences',
-    InfoTab.officeHours => 'Office hours',
+  String labelOf(AppLocalizations l) => switch (this) {
+    InfoTab.messages => l.infocenterTabMessages,
+    InfoTab.homework => l.infocenterTabHomework,
+    InfoTab.exams => l.infocenterTabExams,
+    InfoTab.absences => l.infocenterTabAbsences,
+    InfoTab.officeHours => l.infocenterTabOfficeHours,
   };
 
   IconData get icon => switch (this) {
@@ -92,31 +93,32 @@ class InfoScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final accountAsync = ref.watch(activeAccountProvider);
     final account = accountAsync.value;
     if (account == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(tab.label)),
+        appBar: AppBar(title: Text(tab.labelOf(l))),
         body: accountAsync.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : const InfoEmptyState(
+            : InfoEmptyState(
                 icon: Icons.person_off_outlined,
-                title: 'No account',
-                message: 'Add an account to see its messages.',
+                title: l.infocenterNoAccountTitle,
+                message: l.infocenterNoAccountMessage,
               ),
       );
     }
 
     final title = account.anonymous && tab == InfoTab.messages
-        ? 'Messages of the day'
-        : tab.label;
+        ? l.infocenterMessagesOfTheDay
+        : tab.labelOf(l);
     if (!visibleInfoTabs(account).contains(tab)) {
       return Scaffold(
         appBar: AppBar(title: Text(title)),
-        body: const InfoEmptyState(
+        body: InfoEmptyState(
           icon: Icons.block_outlined,
-          title: 'Not available',
-          message: "Your school doesn't offer this for your account.",
+          title: l.infocenterNotAvailableTitle,
+          message: l.infocenterNotAvailableMessage,
         ),
       );
     }
@@ -141,12 +143,12 @@ class InfoScreen extends ConsumerWidget {
               if (await showAbsenceReportScreen(context, account)) {
                 ref.invalidate(absencesProvider);
                 messenger.showSnackBar(
-                  const SnackBar(content: Text('Absence reported')),
+                  SnackBar(content: Text(l.infocenterAbsenceReported)),
                 );
               }
             },
             icon: const Icon(Icons.edit_calendar_outlined),
-            label: const Text('Report absence'),
+            label: Text(l.infocenterReportAbsence),
           )
         : null;
 

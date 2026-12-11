@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/l10n.dart';
 import '../../sync/sync_controller.dart';
+import 'sync_messages.dart';
 
 /// The privacy notice on GitHub.
 final kSyncPrivacyUrl = Uri.parse(
@@ -21,9 +23,22 @@ const kMinPassphraseLength = 8;
 /// not tell success from cancel).
 typedef SyncDone<T> = ({T value});
 
-/// User-facing text for an error thrown by the sync controller.
-String syncErrorText(Object e) =>
-    e is SyncException ? e.message : 'Something went wrong: $e';
+/// User-facing text for an error thrown by the sync controller, in the
+/// language of [l].
+String syncErrorText(AppLocalizations l, Object e) => e is SyncException
+    ? syncMessageText(l, e.message)
+    : l.syncSomethingWentWrong('$e');
+
+/// User-facing name of a [WebKeyRetention].
+extension WebKeyRetentionLabel on WebKeyRetention {
+  String labelOf(AppLocalizations l) => switch (this) {
+    WebKeyRetention.tab => l.syncRetentionTab,
+    WebKeyRetention.day => l.syncRetentionDay,
+    WebKeyRetention.week => l.syncRetentionWeek,
+    WebKeyRetention.month => l.syncRetentionMonth,
+    WebKeyRetention.untilSignOut => l.syncRetentionUntilSignOut,
+  };
+}
 
 /// The whole opt-in flow for [accountId]: disclaimer, then a check whether
 /// the account already syncs. If it does, the user only confirms (no
@@ -42,9 +57,10 @@ Future<void> turnOnSync(
     builder: (_) => const SyncDisclaimerDialog(),
   );
   if (agreed != true || !context.mounted) return;
+  final l = context.l10n;
   final check = (await runSyncAction(
     context,
-    title: 'Checking for an existing sync',
+    title: l.syncChecking,
     action: () => sync.checkServer(accountId),
   ))?.value;
   if (check == null) return;
@@ -70,11 +86,9 @@ Future<void> turnOnSync(
       context: context,
       barrierDismissible: false,
       builder: (_) => PassphraseDialog<SyncEnableResult>(
-        title: 'Set a sync passphrase',
-        intro:
-            'You need this passphrase on every device that syncs. Nobody, '
-            'not even the developer, can recover it for you.',
-        confirmLabel: 'Turn on sync',
+        title: l.syncSetPassphraseTitle,
+        intro: l.syncSetPassphraseIntro,
+        confirmLabel: l.syncTurnOn,
         offerRecoveryCode: true,
         offerWebKeyRetention: sync.webKeyChoice,
         action: (pass, recovery, retention) => sync.enable(
@@ -90,7 +104,7 @@ Future<void> turnOnSync(
   } else {
     done = await runSyncAction(
       context,
-      title: 'Turning on sync',
+      title: l.syncTurningOn,
       action: () => sync.enable(accountId, const SyncEnableOptions()),
     );
   }
@@ -124,15 +138,13 @@ Future<void> _joinExistingSync(
   String accountId, {
   required bool encrypted,
 }) async {
+  final l = context.l10n;
   if (!encrypted) {
     final ok = await confirmSync(
       context,
-      title: 'This account already syncs',
-      body:
-          'Sync is already set up for this account (without a passphrase), '
-          'e.g. on another device. Turn it on here too? Your notes on this '
-          'device and the synced ones are merged.',
-      confirmLabel: 'Turn on sync',
+      title: l.syncAlreadySyncsTitle,
+      body: l.syncAlreadySyncsBody,
+      confirmLabel: l.syncTurnOn,
     );
     if (!ok || !context.mounted) {
       await sync.discardCheck(accountId);
@@ -141,7 +153,7 @@ Future<void> _joinExistingSync(
   }
   final done = await runSyncAction(
     context,
-    title: 'Turning on sync',
+    title: l.syncTurningOn,
     action: () => sync.enable(accountId, const SyncEnableOptions()),
   );
   final result = done?.value;
@@ -228,7 +240,7 @@ Future<bool> confirmSync(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             key: const ValueKey('sync-confirm'),
@@ -270,7 +282,8 @@ class _ActionDialog<T> extends StatefulWidget {
 }
 
 class _ActionDialogState<T> extends State<_ActionDialog<T>> {
-  String? _error;
+  /// The failure, translated in [build].
+  Object? _failure;
 
   @override
   void initState() {
@@ -282,18 +295,20 @@ class _ActionDialogState<T> extends State<_ActionDialog<T>> {
   }
 
   Future<void> _run() async {
-    if (_error != null) setState(() => _error = null);
+    if (_failure != null) setState(() => _failure = null);
     try {
       final value = await widget.action();
       if (mounted) Navigator.of(context).pop((value: value));
     } catch (e) {
-      if (mounted) setState(() => _error = syncErrorText(e));
+      if (mounted) setState(() => _failure = e);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final error = _error;
+    final l = context.l10n;
+    final failure = _failure;
+    final error = failure == null ? null : syncErrorText(l, failure);
     return PopScope(
       canPop: error != null,
       child: AlertDialog(
@@ -302,15 +317,15 @@ class _ActionDialogState<T> extends State<_ActionDialog<T>> {
         content: error == null
             ? Semantics(
                 liveRegion: true,
-                label: 'Please wait',
-                child: const Row(
+                label: l.syncPleaseWait,
+                child: Row(
                   children: [
-                    SizedBox.square(
+                    const SizedBox.square(
                       dimension: 24,
                       child: CircularProgressIndicator(strokeWidth: 3),
                     ),
-                    SizedBox(width: 16),
-                    Expanded(child: Text('Please wait…')),
+                    const SizedBox(width: 16),
+                    Expanded(child: Text(l.syncPleaseWaitEllipsis)),
                   ],
                 ),
               )
@@ -326,9 +341,9 @@ class _ActionDialogState<T> extends State<_ActionDialog<T>> {
             : [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Close'),
+                  child: Text(l.commonClose),
                 ),
-                FilledButton(onPressed: _run, child: const Text('Try again')),
+                FilledButton(onPressed: _run, child: Text(l.commonTryAgain)),
               ],
       ),
     );
@@ -341,34 +356,20 @@ class SyncDisclaimerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return AlertDialog(
       key: const ValueKey('sync-disclaimer'),
-      title: const Text('Turn on sync?'),
+      title: Text(l.syncDisclaimerTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Your custom exams, homework and lesson details, and your '
-              'settings '
-              '(lesson and subject colours, text, accessibility, side menu), are then '
-              'stored on the BetterBetterUntis server (hosted by Cloudflare), '
-              'under your WebUntis school and user id. That is how your other '
-              'devices find them. Accounts, passwords and calendar sync are '
-              'not synced.',
-            ),
+            Text(l.syncDisclaimerStored),
             const SizedBox(height: 12),
-            const Text(
-              'Turning sync off deletes them on the server. The notes on '
-              'your devices stay.',
-            ),
+            Text(l.syncDisclaimerDelete),
             const SizedBox(height: 12),
-            const Text(
-              'If you are under 14, ask a parent or guardian before turning '
-              'sync on.',
-              key: ValueKey('sync-age-note'),
-            ),
+            Text(l.syncDisclaimerAge, key: const ValueKey('sync-age-note')),
             const SizedBox(height: 4),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -376,7 +377,7 @@ class SyncDisclaimerDialog extends StatelessWidget {
                 key: const ValueKey('sync-privacy'),
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('Privacy notice'),
+                label: Text(l.syncPrivacyNotice),
                 onPressed: () => launchUrl(
                   kSyncPrivacyUrl,
                   mode: LaunchMode.externalApplication,
@@ -389,12 +390,12 @@ class SyncDisclaimerDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
         FilledButton(
           key: const ValueKey('sync-agree'),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('I agree'),
+          child: Text(l.syncAgree),
         ),
       ],
     );
@@ -408,6 +409,7 @@ class SyncEncryptionChoiceDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     Widget option({
       required Key key,
       required IconData icon,
@@ -427,7 +429,7 @@ class SyncEncryptionChoiceDialog extends StatelessWidget {
     );
     return AlertDialog(
       key: const ValueKey('sync-encryption-choice'),
-      title: const Text('Encrypt your notes?'),
+      title: Text(l.syncEncryptTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -436,39 +438,26 @@ class SyncEncryptionChoiceDialog extends StatelessWidget {
             option(
               key: const ValueKey('sync-choose-e2e'),
               icon: Icons.lock_outline,
-              title: 'Encrypt with a passphrase (recommended)',
-              subtitle:
-                  'The server only stores encrypted notes that it can\'t '
-                  'read. You enter the passphrase once on each device.',
+              title: l.syncEncryptE2eTitle,
+              subtitle: l.syncEncryptE2eSubtitle,
               value: true,
             ),
             option(
               key: const ValueKey('sync-choose-plain'),
               icon: Icons.lock_open,
-              title: 'No encryption',
-              subtitle:
-                  'Simpler, but the server (and anyone with access to it) '
-                  'can read your notes.',
+              title: l.syncEncryptPlainTitle,
+              subtitle: l.syncEncryptPlainSubtitle,
               value: false,
             ),
             const SizedBox(height: 12),
-            Text(
-              'Good to know: if you forget the passphrase and have no '
-              'recovery code, nobody can get the synced copy back. Only '
-              'that copy is lost; the notes on your devices stay and can be '
-              'synced again with a new passphrase.\n\n'
-              'In the web version the app itself is loaded from the server, '
-              'so encryption there protects less than in the phone apps. It '
-              'still protects the stored data.',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l.syncEncryptGoodToKnow, style: theme.textTheme.bodySmall),
           ],
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
       ],
     );
@@ -477,13 +466,18 @@ class SyncEncryptionChoiceDialog extends StatelessWidget {
 
 /// Rough passphrase strength for the hint below the field.
 enum PassphraseStrength {
-  tooShort('Too short (at least $kMinPassphraseLength characters)'),
-  weak('Weak: longer or with more kinds of characters is better'),
-  ok('OK'),
-  strong('Strong');
+  tooShort,
+  weak,
+  ok,
+  strong;
 
-  const PassphraseStrength(this.label);
-  final String label;
+  /// User-facing name.
+  String labelOf(AppLocalizations l) => switch (this) {
+    tooShort => l.syncStrengthTooShort(kMinPassphraseLength),
+    weak => l.syncStrengthWeak,
+    ok => l.syncStrengthOk,
+    strong => l.syncStrengthStrong,
+  };
 
   static PassphraseStrength of(String p) {
     if (p.length < kMinPassphraseLength) return tooShort;
@@ -545,7 +539,9 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
   var _retention = WebKeyRetention.standard;
   var _busy = false;
   var _submitted = false;
-  String? _error;
+
+  /// The failure of [PassphraseDialog.action], translated in [build].
+  Object? _failure;
 
   @override
   void dispose() {
@@ -554,19 +550,15 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
     super.dispose();
   }
 
-  String? get _firstError =>
-      _submitted && _first.text.length < kMinPassphraseLength
-      ? 'At least $kMinPassphraseLength characters'
-      : null;
-  String? get _secondError =>
-      _submitted && _first.text != _second.text ? 'Doesn\'t match' : null;
+  bool get _tooShort => _submitted && _first.text.length < kMinPassphraseLength;
+  bool get _mismatch => _submitted && _first.text != _second.text;
 
   Future<void> _submit() async {
     setState(() {
       _submitted = true;
-      _error = null;
+      _failure = null;
     });
-    if (_firstError != null || _secondError != null) return;
+    if (_tooShort || _mismatch) return;
     setState(() => _busy = true);
     try {
       final value = await widget.action(_first.text, _recovery, _retention);
@@ -575,7 +567,7 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = syncErrorText(e);
+          _failure = e;
         });
       }
     }
@@ -584,9 +576,12 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
+    final failure = _failure;
+    final error = failure == null ? null : syncErrorText(l, failure);
     final strength = PassphraseStrength.of(_first.text);
     final visibility = IconButton(
-      tooltip: _obscure ? 'Show passphrase' : 'Hide passphrase',
+      tooltip: _obscure ? l.syncShowPassphrase : l.syncHidePassphrase,
       icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
       onPressed: () => setState(() => _obscure = !_obscure),
     );
@@ -613,9 +608,11 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
                 autofillHints: const [AutofillHints.newPassword],
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: 'Passphrase',
-                  errorText: _firstError,
-                  helperText: _first.text.isEmpty ? null : strength.label,
+                  labelText: l.syncPassphrase,
+                  errorText: _tooShort
+                      ? l.syncAtLeastChars(kMinPassphraseLength)
+                      : null,
+                  helperText: _first.text.isEmpty ? null : strength.labelOf(l),
                   helperMaxLines: 3,
                   suffixIcon: visibility,
                 ),
@@ -631,8 +628,8 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  labelText: 'Repeat passphrase',
-                  errorText: _secondError,
+                  labelText: l.syncRepeatPassphrase,
+                  errorText: _mismatch ? l.syncDoesntMatch : null,
                 ),
               ),
               if (widget.offerRecoveryCode)
@@ -643,10 +640,8 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
                   onChanged: _busy
                       ? null
                       : (v) => setState(() => _recovery = v ?? true),
-                  title: const Text('Create a recovery code (recommended)'),
-                  subtitle: const Text(
-                    'Unlocks sync if you forget the passphrase.',
-                  ),
+                  title: Text(l.syncWithRecoveryTitle),
+                  subtitle: Text(l.syncWithRecoverySubtitle),
                 ),
               if (widget.offerWebKeyRetention)
                 WebKeyRetentionField(
@@ -655,7 +650,7 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
                       ? null
                       : (v) => setState(() => _retention = v),
                 ),
-              if (_error case final error?)
+              if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
@@ -670,14 +665,14 @@ class _PassphraseDialogState<T> extends State<PassphraseDialog<T>> {
         actions: [
           TextButton(
             onPressed: _busy ? null : () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           FilledButton(
             key: const ValueKey('sync-passphrase-submit'),
             onPressed: _busy ? null : _submit,
             child: _busy
                 ? Semantics(
-                    label: 'Please wait',
+                    label: l.syncPleaseWait,
                     child: const SizedBox.square(
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
@@ -726,8 +721,10 @@ class _UnlockDialogState extends State<UnlockDialog> {
   var _recovery = false;
   var _obscure = true;
   var _busy = false;
-  String? _fieldError;
-  String? _error;
+
+  // Errors are kept untranslated and translated in [build].
+  String Function(AppLocalizations l)? _fieldError;
+  String Function(AppLocalizations l)? _error;
 
   @override
   void dispose() {
@@ -740,8 +737,8 @@ class _UnlockDialogState extends State<UnlockDialog> {
     if (secret.isEmpty) {
       setState(
         () => _fieldError = _recovery
-            ? 'Enter your recovery code'
-            : 'Enter your passphrase',
+            ? (l) => l.syncEnterYourRecoveryCode
+            : (l) => l.syncEnterYourPassphrase,
       );
       return;
     }
@@ -760,17 +757,18 @@ class _UnlockDialogState extends State<UnlockDialog> {
       if (!mounted) return;
       setState(() {
         _busy = false;
+        String message(AppLocalizations l) => syncMessageText(l, e.message);
         if (e.wrongSecret) {
-          _fieldError = e.message;
+          _fieldError = message;
         } else {
-          _error = e.message;
+          _error = message;
         }
       });
     } catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = syncErrorText(e);
+          _error = (l) => syncErrorText(l, e);
         });
       }
     }
@@ -779,11 +777,13 @@ class _UnlockDialogState extends State<UnlockDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
+    final error = _error?.call(l);
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
         key: const ValueKey('sync-unlock-dialog'),
-        title: const Text('Unlock sync'),
+        title: Text(l.syncUnlockTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -791,14 +791,10 @@ class _UnlockDialogState extends State<UnlockDialog> {
             children: [
               Text(
                 widget.alreadyEncrypted
-                    ? 'Sync for this account is already end-to-end '
-                          'encrypted (set up on another device). Enter the '
-                          'sync passphrase to use it here.'
+                    ? l.syncUnlockAlreadyEncrypted
                     : _recovery
-                    ? 'Enter the recovery code you saved when you turned '
-                          'on encryption.'
-                    : 'Your synced notes are end-to-end encrypted. Enter '
-                          'your sync passphrase to use them on this device.',
+                    ? l.syncUnlockRecoveryIntro
+                    : l.syncUnlockIntro,
               ),
               const SizedBox(height: 16),
               TextField(
@@ -817,15 +813,15 @@ class _UnlockDialogState extends State<UnlockDialog> {
                     : TextCapitalization.none,
                 onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  labelText: _recovery ? 'Recovery code' : 'Passphrase',
-                  errorText: _fieldError,
+                  labelText: _recovery ? l.syncRecoveryCode : l.syncPassphrase,
+                  errorText: _fieldError?.call(l),
                   errorMaxLines: 3,
                   suffixIcon: _recovery
                       ? null
                       : IconButton(
                           tooltip: _obscure
-                              ? 'Show passphrase'
-                              : 'Hide passphrase',
+                              ? l.syncShowPassphrase
+                              : l.syncHidePassphrase,
                           icon: Icon(
                             _obscure ? Icons.visibility : Icons.visibility_off,
                           ),
@@ -846,9 +842,7 @@ class _UnlockDialogState extends State<UnlockDialog> {
                           _fieldError = null;
                         }),
                   child: Text(
-                    _recovery
-                        ? 'Use the passphrase instead'
-                        : 'Use a recovery code instead',
+                    _recovery ? l.syncUsePassphrase : l.syncUseRecoveryCode,
                   ),
                 ),
               ),
@@ -859,7 +853,7 @@ class _UnlockDialogState extends State<UnlockDialog> {
                       ? null
                       : (v) => setState(() => _retention = v),
                 ),
-              if (_error case final error?)
+              if (error != null)
                 Text(
                   error,
                   key: const ValueKey('sync-dialog-error'),
@@ -871,20 +865,20 @@ class _UnlockDialogState extends State<UnlockDialog> {
         actions: [
           TextButton(
             onPressed: _busy ? null : () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           FilledButton(
             key: const ValueKey('sync-unlock-submit'),
             onPressed: _busy ? null : _submit,
             child: _busy
                 ? Semantics(
-                    label: 'Please wait',
+                    label: l.syncPleaseWait,
                     child: const SizedBox.square(
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                   )
-                : const Text('Unlock'),
+                : Text(l.syncUnlock),
           ),
         ],
       ),
@@ -913,20 +907,18 @@ class _RecoveryCodeDialogState extends State<RecoveryCodeDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return PopScope(
       canPop: _saved,
       child: AlertDialog(
         key: const ValueKey('sync-recovery-dialog'),
-        title: const Text('Your recovery code'),
+        title: Text(l.syncRecoveryTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'If you forget your passphrase, this code unlocks sync. '
-                'Write it down or save it in a password manager.',
-              ),
+              Text(l.syncRecoveryIntro),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
@@ -948,7 +940,7 @@ class _RecoveryCodeDialogState extends State<RecoveryCodeDialog> {
                     ),
                     IconButton(
                       key: const ValueKey('sync-recovery-copy'),
-                      tooltip: _copied ? 'Copied' : 'Copy recovery code',
+                      tooltip: _copied ? l.syncCopied : l.syncCopyRecovery,
                       icon: Icon(_copied ? Icons.check : Icons.copy),
                       onPressed: _copy,
                     ),
@@ -957,8 +949,7 @@ class _RecoveryCodeDialogState extends State<RecoveryCodeDialog> {
               ),
               const SizedBox(height: 12),
               Text(
-                'It won\'t be shown again. You can create a new one later in '
-                'the sync settings (the old one then stops working).',
+                l.syncRecoveryOnce,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.error,
                 ),
@@ -968,7 +959,7 @@ class _RecoveryCodeDialogState extends State<RecoveryCodeDialog> {
                 contentPadding: EdgeInsets.zero,
                 value: _saved,
                 onChanged: (v) => setState(() => _saved = v ?? false),
-                title: const Text('I saved the recovery code'),
+                title: Text(l.syncRecoverySaved),
               ),
             ],
           ),
@@ -977,7 +968,7 @@ class _RecoveryCodeDialogState extends State<RecoveryCodeDialog> {
           FilledButton(
             key: const ValueKey('sync-recovery-done'),
             onPressed: _saved ? () => Navigator.of(context).pop(true) : null,
-            child: const Text('Done'),
+            child: Text(l.commonDone),
           ),
         ],
       ),
@@ -1001,6 +992,7 @@ class WebKeyRetentionField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: DropdownButtonFormField<WebKeyRetention>(
@@ -1008,20 +1000,17 @@ class WebKeyRetentionField extends StatelessWidget {
         key: ValueKey('sync-key-retention-${value.name}'),
         initialValue: value,
         isExpanded: true,
-        decoration: const InputDecoration(
-          labelText: 'Remember key in this browser',
-          border: OutlineInputBorder(),
-          helperText:
-              'Shorter is safer if others use this browser or you have '
-              'browser extensions; longer means entering the passphrase '
-              'less often.',
+        decoration: InputDecoration(
+          labelText: l.syncKeyRetentionLabel,
+          border: const OutlineInputBorder(),
+          helperText: l.syncKeyRetentionHelp,
           helperMaxLines: 4,
         ),
         items: [
           for (final r in WebKeyRetention.values)
             DropdownMenuItem(
               value: r,
-              child: Text(r.label, overflow: TextOverflow.ellipsis),
+              child: Text(r.labelOf(l), overflow: TextOverflow.ellipsis),
             ),
         ],
         onChanged: change == null

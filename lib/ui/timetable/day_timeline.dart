@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 import 'day_header.dart';
 import 'lesson_layout.dart';
 import 'timetable_absences.dart';
@@ -96,7 +97,7 @@ class DayTimeline extends StatelessWidget {
                 IgnorePointer(
                   child: Center(
                     child: Text(
-                      'No lessons',
+                      context.l10n.timetableNoLessons,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

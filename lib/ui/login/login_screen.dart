@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'login_flow.dart';
 
 /// School the "Try the demo" button logs into (user/password `demo`). Only
@@ -48,7 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   _SearchStatus _status = _SearchStatus.idle;
   List<School> _results = const [];
-  String _error = '';
+  Object? _error;
   bool _demoBusy = false;
 
   @override
@@ -88,14 +89,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           _status = _SearchStatus.tooMany;
         } else {
           _status = _SearchStatus.error;
-          _error = friendlyLoginError(e);
+          _error = e;
         }
       });
     } catch (e) {
       if (!mounted || id != _requestId) return;
       setState(() {
         _status = _SearchStatus.error;
-        _error = friendlyLoginError(e);
+        _error = e;
       });
     }
   }
@@ -143,9 +144,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final message = await handleLoginOutcome(context, ref, outcome);
       if (message != null && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("The demo isn't available right now. $message"),
-          ),
+          SnackBar(content: Text(context.l10n.loginDemoUnavailable(message))),
         );
       }
     } finally {
@@ -164,7 +163,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ? context.pop()
                     : Navigator.maybePop(context),
               ),
-              title: const Text('Add account'),
+              title: Text(context.l10n.accountsAdd),
             )
           : null,
       body: SafeArea(
@@ -232,7 +231,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 right: 0,
                 child: IconButton(
                   key: const ValueKey('login-accessibility'),
-                  tooltip: 'Accessibility',
+                  tooltip: context.l10n.shellAccessibility,
                   onPressed: () => context.push('/accessibility'),
                   icon: const Icon(Icons.accessibility_new),
                 ),
@@ -244,6 +243,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
+    final l = context.l10n;
     final actions = _SecondaryActions(
       onQr: _openQr,
       onManual: _openManual,
@@ -255,28 +255,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         return ListView(
           padding: const EdgeInsets.only(top: 8, bottom: 24),
           children: [
-            const _Hint(
+            _Hint(
               icon: Icons.travel_explore_rounded,
-              title: 'Find your school',
-              message:
-                  'Type its name or city, e.g. "Goethe Gymnasium Berlin". '
-                  'Add as many schools and accounts as you like.',
+              title: l.loginFindSchoolTitle,
+              message: l.loginFindSchoolBody,
             ),
             const SizedBox(height: 16),
             actions,
           ],
         );
       case _SearchStatus.loading:
-        return const Padding(
-          padding: EdgeInsets.only(top: 48),
+        return Padding(
+          padding: const EdgeInsets.only(top: 48),
           child: Align(
             alignment: Alignment.topCenter,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text('Searching schools…'),
+                const CircularProgressIndicator(),
+                const SizedBox(height: 16),
+                Text(l.loginSearching),
               ],
             ),
           ),
@@ -295,7 +293,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: TextButton.icon(
                     onPressed: _openManual,
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text("Not listed? Enter details manually"),
+                    label: Text(l.loginNotListed),
                   ),
                 ),
               );
@@ -312,11 +310,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           children: [
             _Hint(
               icon: Icons.search_off_rounded,
-              title: 'No schools found',
-              message:
-                  'Nothing matches "${_controller.text.trim()}". Check the '
-                  'spelling, try the city, or scan the QR code from your '
-                  'WebUntis profile.',
+              title: l.loginNoSchoolsTitle,
+              message: l.loginNoSchoolsBody(_controller.text.trim()),
             ),
             const SizedBox(height: 16),
             actions,
@@ -325,13 +320,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       case _SearchStatus.tooMany:
         return ListView(
           padding: const EdgeInsets.only(top: 8, bottom: 24),
-          children: const [
+          children: [
             _Hint(
               icon: Icons.manage_search_rounded,
-              title: 'Too many results — be more specific',
-              message:
-                  'Lots of schools match. Add the city or more of the name, '
-                  'e.g. "Humboldt Köln".',
+              title: l.loginTooManyTitle,
+              message: l.loginTooManyBody,
             ),
           ],
         );
@@ -341,13 +334,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           children: [
             _Hint(
               icon: Icons.cloud_off_rounded,
-              title: "Couldn't search",
-              message: _error,
+              title: l.loginSearchFailed,
+              message: friendlyLoginError(_error ?? '', l),
               isError: true,
               action: FilledButton.tonalIcon(
                 onPressed: _retry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Retry'),
+                label: Text(l.loginRetry),
               ),
             ),
             const SizedBox(height: 16),
@@ -366,6 +359,7 @@ class _WelcomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(top: addingAccount ? 8 : 40, bottom: 24),
       child: Column(
@@ -390,7 +384,7 @@ class _WelcomeHeader extends StatelessWidget {
           const SizedBox(height: 20),
           if (addingAccount) ...[
             Text(
-              'Add another account',
+              l.loginAddAnotherTitle,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -398,7 +392,7 @@ class _WelcomeHeader extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Same school or a different one — switch between them anytime.',
+              l.loginAddAnotherBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
@@ -406,7 +400,7 @@ class _WelcomeHeader extends StatelessWidget {
             ),
           ] else ...[
             Text(
-              'Welcome to',
+              l.loginWelcomeTo,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -421,7 +415,7 @@ class _WelcomeHeader extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your timetable — fast, clear and available offline.',
+              l.loginTagline,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: scheme.onSurfaceVariant,
@@ -461,12 +455,12 @@ class _SearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       autocorrect: false,
       decoration: InputDecoration(
-        hintText: 'School name or city',
+        hintText: context.l10n.loginSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: controller.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear',
+                tooltip: context.l10n.loginClearSearch,
                 icon: const Icon(Icons.close_rounded),
                 onPressed: onClear,
               ),
@@ -574,6 +568,7 @@ class _SecondaryActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -583,7 +578,7 @@ class _SecondaryActions extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                'or',
+                l.loginOr,
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
             ),
@@ -594,14 +589,14 @@ class _SecondaryActions extends StatelessWidget {
         FilledButton.tonalIcon(
           onPressed: onQr,
           icon: const Icon(Icons.qr_code_scanner_rounded),
-          label: const Text('Scan QR code'),
+          label: Text(l.loginScanQr),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: onManual,
           icon: const Icon(Icons.edit_outlined),
-          label: const Text('Enter details manually'),
+          label: Text(l.loginEnterManually),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
           ),
@@ -611,7 +606,7 @@ class _SecondaryActions extends StatelessWidget {
           TextButton.icon(
             onPressed: demoBusy ? null : onDemo,
             icon: const Icon(Icons.play_circle_outline_rounded),
-            label: const Text('Try the demo'),
+            label: Text(l.loginTryDemo),
           ),
         ],
         const SizedBox(height: 8),
@@ -619,24 +614,18 @@ class _SecondaryActions extends StatelessWidget {
           key: const ValueKey('id-austria-help'),
           onPressed: () => context.push('/login/idaustria'),
           icon: const Icon(Icons.badge_outlined),
-          label: const Text(
-            "My school requires parents' accounts to log in with ID Austria",
-            textAlign: TextAlign.center,
-          ),
+          label: Text(l.loginIdAustriaRequired, textAlign: TextAlign.center),
         ),
         const SizedBox(height: 8),
         Text(
-          'Tip: in WebUntis on the web, open your profile → "Freigaben" '
-          '(Sharing) to show a login QR code.',
+          l.loginQrTip,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 16),
         Text(
-          'BetterBetterUntis is an independent app. It is not affiliated '
-          'with, endorsed by or connected to Untis GmbH in any way. '
-          'WebUntis is a trademark of Untis GmbH.',
+          l.loginDisclaimer,
           key: const ValueKey('login-disclaimer'),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall

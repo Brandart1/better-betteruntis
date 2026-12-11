@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'login_flow.dart';
 import 'qr_parser.dart';
 import '../common/large_text.dart';
@@ -84,12 +85,11 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
         school = await _resolveSchool();
       } on UntisException catch (e) {
         if (!mounted) return;
+        final l = context.l10n;
         setState(
           () => _error = e.code == UntisException.invalidSchool
-              ? "We couldn't find a school called \"${_schoolCtrl.text.trim()}\". "
-                    'Use the exact school name from the WebUntis login page, '
-                    'or set the server under Advanced.'
-              : friendlyLoginError(e),
+              ? l.loginSchoolNotFound(_schoolCtrl.text.trim())
+              : friendlyLoginError(e, l),
         );
         return;
       }
@@ -118,8 +118,11 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(_manual ? 'Enter details' : 'Log in')),
+      appBar: AppBar(
+        title: Text(_manual ? l.loginFormManualTitle : l.loginLogIn),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -139,17 +142,15 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                           enabled: !_busy,
                           textInputAction: TextInputAction.next,
                           autocorrect: false,
-                          decoration: const InputDecoration(
-                            labelText: 'School name or ID',
+                          decoration: InputDecoration(
+                            labelText: l.loginSchoolField,
                             helperMaxLines: 4,
-                            helperText:
-                                'As shown on your WebUntis login page, '
-                                'e.g. "gym-musterstadt"',
-                            prefixIcon: Icon(Icons.school_outlined),
-                            border: OutlineInputBorder(),
+                            helperText: l.loginSchoolFieldHelper,
+                            prefixIcon: const Icon(Icons.school_outlined),
+                            border: const OutlineInputBorder(),
                           ),
                           validator: (v) => (v?.trim().isEmpty ?? true)
-                              ? 'Enter your school'
+                              ? l.loginSchoolFieldEmpty
                               : null,
                         )
                       else
@@ -169,7 +170,7 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                         crossFadeState: _anonymous
                             ? CrossFadeState.showSecond
                             : CrossFadeState.showFirst,
-                        firstChild: _credentials(),
+                        firstChild: _credentials(l),
                         secondChild: const SizedBox(width: double.infinity),
                       ),
                       Card.outlined(
@@ -184,11 +185,8 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                                   _error = null;
                                 }),
                           secondary: const Icon(Icons.public_rounded),
-                          title: const Text('Log in anonymously'),
-                          subtitle: const Text(
-                            "View the school's public timetable without an "
-                            'account (if your school allows it).',
-                          ),
+                          title: Text(l.loginAnonymous),
+                          subtitle: Text(l.loginAnonymousBody),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -198,14 +196,12 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                         enabled: !_busy,
                         textInputAction: TextInputAction.done,
                         textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: 'Profile name (optional)',
+                        decoration: InputDecoration(
+                          labelText: l.loginProfileName,
                           helperMaxLines: 4,
-                          helperText:
-                              'Shown in the account switcher, e.g. "Me" or '
-                              '"Little sister"',
-                          prefixIcon: Icon(Icons.label_outline_rounded),
-                          border: OutlineInputBorder(),
+                          helperText: l.loginProfileNameHelper,
+                          prefixIcon: const Icon(Icons.label_outline_rounded),
+                          border: const OutlineInputBorder(),
                         ),
                         onFieldSubmitted: (_) => _submit(),
                       ),
@@ -219,7 +215,7 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                           ),
                           childrenPadding: const EdgeInsets.only(bottom: 8),
                           leading: const Icon(Icons.tune_rounded),
-                          title: const Text('Advanced'),
+                          title: Text(l.loginAdvanced),
                           children: [
                             TextFormField(
                               key: const ValueKey('hostField'),
@@ -228,21 +224,20 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                               keyboardType: TextInputType.url,
                               autocorrect: false,
                               decoration: InputDecoration(
-                                labelText: 'Server',
+                                labelText: l.loginServer,
                                 hintText:
                                     widget.school?.host ?? 'mese.webuntis.com',
                                 helperMaxLines: 4,
                                 helperText: _manual
-                                    ? 'Optional. Skips the school lookup.'
-                                    : 'Only change this if your school uses '
-                                          'its own server.',
+                                    ? l.loginServerHelperManual
+                                    : l.loginServerHelper,
                                 prefixIcon: const Icon(Icons.dns_outlined),
                                 border: const OutlineInputBorder(),
                               ),
                               validator: (v) =>
                                   (v?.trim().isNotEmpty ?? false) &&
                                       normalizeHost(v) == null
-                                  ? "That doesn't look like a server address"
+                                  ? l.loginServerInvalid
                                   : null,
                             ),
                           ],
@@ -262,7 +257,9 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                                   strokeWidth: 2.5,
                                 ),
                               )
-                            : Text(_anonymous ? 'Continue' : 'Log in'),
+                            : Text(
+                                _anonymous ? l.commonContinue : l.loginLogIn,
+                              ),
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -275,9 +272,7 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Your password is only used to sign in and is '
-                              'never stored. The app keeps a secure key on '
-                              'this device.',
+                              l.loginPasswordNote,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -296,7 +291,7 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
     );
   }
 
-  Widget _credentials() => Padding(
+  Widget _credentials(AppLocalizations l) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
     child: Column(
       children: [
@@ -307,14 +302,14 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
           autofillHints: const [AutofillHints.username],
           textInputAction: TextInputAction.next,
           autocorrect: false,
-          decoration: const InputDecoration(
-            labelText: 'Username',
-            prefixIcon: Icon(Icons.person_outline_rounded),
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: l.loginUsername,
+            prefixIcon: const Icon(Icons.person_outline_rounded),
+            border: const OutlineInputBorder(),
           ),
           onFieldSubmitted: (_) => _passFocus.requestFocus(),
           validator: (v) => !_anonymous && (v?.trim().isEmpty ?? true)
-              ? 'Enter your username'
+              ? l.loginUsernameEmpty
               : null,
         ),
         const SizedBox(height: 16),
@@ -329,11 +324,11 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
           autocorrect: false,
           enableSuggestions: false,
           decoration: InputDecoration(
-            labelText: 'Password',
+            labelText: l.loginPassword,
             prefixIcon: const Icon(Icons.key_outlined),
             border: const OutlineInputBorder(),
             suffixIcon: IconButton(
-              tooltip: _obscure ? 'Show password' : 'Hide password',
+              tooltip: _obscure ? l.loginShowPassword : l.loginHidePassword,
               icon: Icon(
                 _obscure
                     ? Icons.visibility_outlined
@@ -343,9 +338,8 @@ class _LoginFormScreenState extends ConsumerState<LoginFormScreen> {
             ),
           ),
           onFieldSubmitted: (_) => _submit(),
-          validator: (v) => !_anonymous && (v?.isEmpty ?? true)
-              ? 'Enter your password'
-              : null,
+          validator: (v) =>
+              !_anonymous && (v?.isEmpty ?? true) ? l.loginPasswordEmpty : null,
         ),
       ],
     ),
@@ -381,7 +375,7 @@ class _SchoolCard extends StatelessWidget {
         trailing: Navigator.canPop(context)
             ? TextButton(
                 onPressed: () => Navigator.maybePop(context),
-                child: const Text('Change'),
+                child: Text(context.l10n.loginChangeSchool),
               )
             : null,
       ),

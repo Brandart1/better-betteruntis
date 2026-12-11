@@ -10,6 +10,8 @@ import 'package:better_betteruntis/core/notifications.dart';
 import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/core/substitution_planning.dart';
 import 'package:better_betteruntis/data/name_resolver_impl.dart';
+import 'package:better_betteruntis/l10n/l10n.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,46 +33,31 @@ Account _account(String id, {String name = 'Max'}) => Account(
   elementId: 7,
 );
 
-final _names = NameResolverImpl(
-  elements: const [
-    MasterElement(
-      type: ElementType.subject,
-      id: 1,
-      name: 'M',
-      longName: 'Maths',
-    ),
-    MasterElement(
-      type: ElementType.subject,
-      id: 2,
-      name: 'D',
-      longName: 'German',
-    ),
-    MasterElement(
-      type: ElementType.teacher,
-      id: 10,
-      name: 'MUE',
-      longName: 'Müller',
-    ),
-    MasterElement(
-      type: ElementType.teacher,
-      id: 11,
-      name: 'HUB',
-      longName: 'Huber',
-    ),
-    MasterElement(
-      type: ElementType.room,
-      id: 20,
-      name: 'R1',
-      longName: 'Room 1',
-    ),
-    MasterElement(
-      type: ElementType.room,
-      id: 21,
-      name: 'R7',
-      longName: 'Room 7',
-    ),
-  ],
-);
+final _names = NameResolverImpl(elements: _masterElements);
+
+const _masterElements = [
+  MasterElement(type: ElementType.subject, id: 1, name: 'M', longName: 'Maths'),
+  MasterElement(
+    type: ElementType.subject,
+    id: 2,
+    name: 'D',
+    longName: 'German',
+  ),
+  MasterElement(
+    type: ElementType.teacher,
+    id: 10,
+    name: 'MUE',
+    longName: 'Müller',
+  ),
+  MasterElement(
+    type: ElementType.teacher,
+    id: 11,
+    name: 'HUB',
+    longName: 'Huber',
+  ),
+  MasterElement(type: ElementType.room, id: 20, name: 'R1', longName: 'Room 1'),
+  MasterElement(type: ElementType.room, id: 21, name: 'R7', longName: 'Room 7'),
+];
 
 ElementRef _ref(ElementType t, int id, [int? org]) =>
     ElementRef(type: t, id: id, orgId: org ?? id);
@@ -102,6 +89,18 @@ Period _period(
 
 ChangeItem _item(String key, [String sig = 'a', bool silent = false]) =>
     ChangeItem(key: key, signature: sig, text: key, silent: silent);
+
+ChangeItem _regular(String key) =>
+    ChangeItem(key: key, signature: '', text: '$key ok', regular: true);
+
+/// Master data of a school that teaches on Saturday (08:00–08:50 units).
+final _saturdayNames = NameResolverImpl(
+  elements: _masterElements,
+  timeGrid: TimeGrid({
+    for (var d = 1; d <= 6; d++)
+      d: const [TimeUnit(label: '1', start: 8 * 60, end: 8 * 60 + 50)],
+  }),
+);
 
 class FakeNotifier implements LocalNotifier {
   FakeNotifier({this.canSchedule = false});
@@ -358,6 +357,78 @@ void main() {
     test('a duplicate key is fresh once', () {
       final d = diffChanges({}, [_item('1'), _item('1')]);
       expect(d.fresh, hasLength(1));
+    });
+
+    test('a seen change that is regular again is fresh (back to normal)', () {
+      final d = diffChanges(
+        {'1': 'a', '2': 'a'},
+        [_regular('1'), _item('2'), _regular('3')],
+      );
+      expect(d.fresh.map((i) => i.text), ['1 ok']);
+      // Regular items are never recorded.
+      expect(d.seen, {'2': 'a'});
+    });
+
+    test('regular items: no news on the first run, silent, or unseen', () {
+      expect(diffChanges(null, [_regular('1')]).fresh, isEmpty);
+      expect(
+        diffChanges({'1': 'a'}, [_regular('1').asSilent()]).fresh,
+        isEmpty,
+      );
+      expect(diffChanges({}, [_regular('1')]).fresh, isEmpty);
+      // A seen change that is simply gone (lesson deleted, day left the
+      // window) is dropped without a notification.
+      final gone = diffChanges({'1': 'a'}, const []);
+      expect(gone.fresh, isEmpty);
+      expect(gone.seen, isEmpty);
+    });
+  });
+
+  group('school days', () {
+    test('from the time grid, Mon–Fri when unknown', () {
+      expect(schoolWeekdays(null), {1, 2, 3, 4, 5});
+      expect(schoolWeekdays(TimeGrid.fallback()), {1, 2, 3, 4, 5});
+      expect(schoolWeekdays(_names.timeGrid), {1, 2, 3, 4, 5});
+      expect(schoolWeekdays(_saturdayNames.timeGrid), {1, 2, 3, 4, 5, 6});
+      // A grid with only some weekdays still counts Mon–Fri.
+      expect(
+        schoolWeekdays(
+          const TimeGrid({
+            1: [TimeUnit(label: '1', start: 480, end: 530)],
+          }),
+        ),
+        {1, 2, 3, 4, 5},
+      );
+    });
+
+    test('days ahead include Saturday for a Saturday school', () {
+      // Friday.
+      final fri = DateTime(2026, 11, 20, 12);
+      expect(notificationDays(fri, 2, schoolDays: {1, 2, 3, 4, 5, 6}), [
+        DateTime(2026, 11, 20),
+        DateTime(2026, 11, 21),
+        DateTime(2026, 11, 23),
+      ]);
+      // Nothing usable: Mon–Fri.
+      expect(notificationDays(fri, 1, schoolDays: const {}), [
+        DateTime(2026, 11, 20),
+        DateTime(2026, 11, 23),
+      ]);
+    });
+
+    test('known school weekdays come from the stored grids', () async {
+      final mf = _FakeTimetables({});
+      expect(await knownSchoolWeekdays(mf, [_account('a')]), {1, 2, 3, 4, 5});
+      final sat = _FakeTimetables({}, names: _saturdayNames);
+      expect(await knownSchoolWeekdays(sat, [_account('a')]), {
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+      });
+      expect(await knownSchoolWeekdays(sat, const []), {1, 2, 3, 4, 5});
     });
   });
 
@@ -676,6 +747,139 @@ void main() {
       expect(target.day, DateTime(2026, 11, 18));
     });
 
+    test('a Saturday school gets its Saturday checked', () async {
+      final repo = _FakeTimetables({
+        '2026-11-16': [
+          _period(2, DateTime(2026, 11, 21, 8), flags: {PeriodFlag.cancelled}),
+        ],
+      }, names: _saturdayNames);
+      final items = await TimetableChangeSource(repo).current(
+        _account('a'),
+        const NotificationSettings(enabled: true, daysAhead: 1),
+        DateTime(2026, 11, 20, 7),
+      );
+      expect(items!.map((i) => i.key), ['2026-11-21|2']);
+      expect(repo.refreshed, ['2026-11-16']);
+      // Mon–Fri school: the next school day is Monday.
+      repo.names = null;
+      final mf = await TimetableChangeSource(repo).current(
+        _account('a'),
+        const NotificationSettings(enabled: true, daysAhead: 1),
+        DateTime(2026, 11, 20, 7),
+      );
+      expect(mf, isEmpty);
+    });
+
+    group('takes place again', () {
+      // Wednesday 07:00; the lesson is on Thursday 08:00.
+      var now = DateTime(2026, 11, 18, 7);
+      late _FakeTimetables repo;
+      late FakeNotifier notifier;
+      late MemoryNotificationStateStore store;
+      final thu = DateTime(2026, 11, 19, 8);
+      final on = NotificationPrefs({
+        'a': const NotificationSettings(enabled: true, dailySummary: false),
+      });
+
+      void week(List<Period> periods) => repo.weeks = {'2026-11-16': periods};
+      Future<List<AppNotification>> run([NotificationPrefs? prefs]) =>
+          ChangeChecker(
+            sources: [TimetableChangeSource(repo)],
+            stateStore: store,
+            notifier: notifier,
+            clock: () => now,
+          ).run([_account('a')], prefs ?? on);
+
+      setUp(() async {
+        now = DateTime(2026, 11, 18, 7);
+        repo = _FakeTimetables({});
+        notifier = FakeNotifier();
+        store = MemoryNotificationStateStore();
+        week([_period(5, thu)]);
+        await run(); // baseline
+        week([
+          _period(5, thu, flags: {PeriodFlag.cancelled}),
+        ]);
+        expect(
+          (await run()).single.body,
+          'Thu 19.11. 08:00–08:50: M cancelled',
+        );
+      });
+
+      test('a withdrawn cancellation is announced once', () async {
+        week([_period(5, thu)]);
+        final shown = await run();
+        expect(shown.single.title, 'Timetable change · Max');
+        expect(
+          shown.single.body,
+          'Thu 19.11. 08:00–08:50: M takes place as planned',
+        );
+        expect(await run(), isEmpty);
+      });
+
+      test('a withdrawn substitution is announced', () async {
+        week([_period(5, thu, teacher: 11, orgTeacher: 10)]);
+        expect(await run(), hasLength(1));
+        week([_period(5, thu)]);
+        expect(
+          (await run()).single.body,
+          'Thu 19.11. 08:00–08:50: M takes place as planned',
+        );
+      });
+
+      test('no alarm when the timetable fails to load', () async {
+        repo.fail = true;
+        expect(await run(), isEmpty);
+        // The change is still known: the withdrawal is announced later.
+        repo.fail = false;
+        week([_period(5, thu)]);
+        expect(await run(), hasLength(1));
+      });
+
+      test('no alarm when the lesson is gone', () async {
+        week(const []);
+        expect(await run(), isEmpty);
+        // And it isn't remembered: coming back regular is no news either.
+        week([_period(5, thu)]);
+        expect(await run(), isEmpty);
+      });
+
+      test(
+        'no alarm once the lesson is over or its day left the window',
+        () async {
+          week([_period(5, thu)]);
+          now = DateTime(2026, 11, 19, 9);
+          expect(await run(), isEmpty);
+          now = DateTime(2026, 11, 20, 7);
+          expect(await run(), isEmpty);
+        },
+      );
+
+      test('not with timetable notifications off', () async {
+        week([_period(5, thu)]);
+        expect(
+          await run(
+            NotificationPrefs({
+              'a': const NotificationSettings(
+                enabled: true,
+                timetable: false,
+                dailySummary: false,
+              ),
+            }),
+          ),
+          isEmpty,
+        );
+      });
+
+      test('not shown (notifier failed): announced next time', () async {
+        week([_period(5, thu)]);
+        notifier.fail = true;
+        expect(await run(), isEmpty);
+        notifier.fail = false;
+        expect(await run(), hasLength(1));
+      });
+    });
+
     test('a failed refresh makes the source unavailable', () async {
       final repo = _FakeTimetables({})..fail = true;
       final checker = ChangeChecker(
@@ -802,6 +1006,16 @@ void main() {
     test('weekend is calm', () {
       expect(backgroundMinIntervalAt(DateTime(2026, 11, 21, 7), on), forty);
       expect(backgroundMinIntervalAt(DateTime(2026, 11, 22, 7), on), forty);
+    });
+
+    test('Saturday is busy for a Saturday school', () {
+      const six = {1, 2, 3, 4, 5, 6};
+      final sat = DateTime(2026, 11, 21, 7);
+      expect(backgroundMinIntervalAt(sat, on, schoolDays: six), ten);
+      expect(
+        backgroundMinIntervalAt(DateTime(2026, 11, 22, 7), on, schoolDays: six),
+        forty,
+      );
     });
 
     test('custom earliest time and accounts without daily', () {
@@ -1014,6 +1228,148 @@ void main() {
       )!;
       expect(n.body, 'Test Fri 20.11. 08:00: Maths');
       expect(NotificationTarget.parse(n.payload)!.day, DateTime(2026, 11, 20));
+    });
+  });
+
+  group('German texts', () {
+    final de = lookupAppLocalizations(const Locale('de'));
+    final now = DateTime(2026, 11, 18, 7);
+    final days = notificationDays(now, 2);
+    List<Period> periods() => [
+      _period(1, DateTime(2026, 11, 18, 8)), // regular
+      _period(2, DateTime(2026, 11, 18, 9), flags: {PeriodFlag.cancelled}),
+      _period(3, DateTime(2026, 11, 19, 8), teacher: 11, orgTeacher: 10),
+      _period(4, DateTime(2026, 11, 19, 9), room: 21, orgRoom: 20, subject: 2),
+      _period(
+        7,
+        DateTime(2026, 11, 20, 10),
+        flags: {PeriodFlag.irregular},
+        substitutionText: 'Supplierung',
+      ),
+    ];
+    List<ChangeItem> changes(AppLocalizations l) => timetableChanges(
+      periods(),
+      _names,
+      days: days,
+      now: now,
+      withRegular: true,
+      l: l,
+    );
+
+    test('timetable changes and lines', () {
+      final items = changes(de);
+      expect(items.where((i) => !i.regular).map((i) => i.text), [
+        'M entfällt',
+        'M: Lehrkraft MUE → HUB',
+        'D: Raum R1 → R7',
+        'M geändert – Supplierung',
+      ]);
+      expect(
+        items.singleWhere((i) => i.regular).text,
+        'M findet wie geplant statt',
+      );
+      expect(
+        timetableLines(items.where((i) => !i.regular).take(2).toList(), l: de),
+        [
+          'Mi 18.11. 09:00–09:50: M entfällt',
+          'Do 19.11. 08:00–08:50: M: Lehrkraft MUE → HUB',
+        ],
+      );
+      expect(shortDay(DateTime(2026, 11, 18), englishL10n), 'Wed 18.11.');
+    });
+
+    test('keys and signatures do not depend on the language', () {
+      final en = changes(englishL10n);
+      final german = changes(de);
+      expect(german.map((i) => i.key), en.map((i) => i.key));
+      expect(german.map((i) => i.signature), en.map((i) => i.signature));
+      expect(german.map((i) => i.text), isNot(en.map((i) => i.text)));
+      // Seen in English, checked again in German: nothing is news.
+      final seen = diffChanges(null, en).seen;
+      expect(diffChanges(seen, german).fresh, isEmpty);
+      expect(diffChanges(seen, german).seen, seen);
+    });
+
+    test('messages', () {
+      final items = messageChanges([
+        const InboxMessage(
+          id: 2,
+          subject: '',
+          preview: '',
+          sender: '',
+          sentAt: null,
+        ),
+      ], l: de);
+      expect(items.single.text, '(kein Betreff)');
+      expect(
+        items.single.key,
+        messageChanges([
+          const InboxMessage(
+            id: 2,
+            subject: '',
+            preview: '',
+            sender: '',
+            sentAt: null,
+          ),
+        ], l: englishL10n).single.key,
+      );
+    });
+
+    test('daily summary and reminders', () {
+      final acc = _account('a');
+      final wed = DateTime(2026, 11, 18);
+      ExamItem exam(DateTime start, {CustomSource? custom}) => ExamItem(
+        id: 1,
+        start: start,
+        end: start.add(const Duration(hours: 1)),
+        subjectId: 1,
+        custom: custom,
+      );
+      expect(
+        dailySummary(
+          acc,
+          wed,
+          [_period(1, DateTime(2026, 11, 18, 8))],
+          _names,
+          const [],
+          l: de,
+        )!.body,
+        'Der Stundenplan ist unverändert.',
+      );
+      final n = dailySummary(
+        acc,
+        wed,
+        [
+          _period(2, DateTime(2026, 11, 18, 9), flags: {PeriodFlag.cancelled}),
+        ],
+        _names,
+        [
+          exam(DateTime(2026, 11, 18, 10)),
+          exam(
+            DateTime(2026, 11, 18, 12),
+            custom: const CustomSource(noteKeys: ['k']),
+          ),
+        ],
+        l: de,
+      )!;
+      expect(n.title, 'Mi 18.11.: 1 Änderung, 2 Prüfungen · Max');
+      expect(
+        n.body,
+        '09:00–09:50: M entfällt\n'
+        'Prüfung 10:00: Maths\n'
+        'Prüfung 12:00: Maths (eigene)',
+      );
+      final r = dailyReminders(
+        acc,
+        wed,
+        const NotificationSettings(enabled: true, examReminderDays: 2),
+        _names,
+        exams: [exam(DateTime(2026, 11, 20, 8))],
+        homework: const [],
+        l: de,
+      )!;
+      expect(r.title, 'Demnächst · Max');
+      expect(r.body, 'Prüfung Fr 20.11. 08:00: Maths');
     });
   });
 
@@ -1262,9 +1618,10 @@ void main() {
 }
 
 class _FakeTimetables implements TimetableRepository {
-  _FakeTimetables(this.weeks);
+  _FakeTimetables(this.weeks, {this.names});
 
-  final Map<String, List<Period>> weeks;
+  Map<String, List<Period>> weeks;
+  NameResolver? names;
   final refreshed = <String>[];
   bool fail = false;
   bool failWeek = false;
@@ -1289,7 +1646,7 @@ class _FakeTimetables implements TimetableRepository {
   ) => Stream.value(weeks[ymd(weekStart)] ?? const []);
 
   @override
-  Stream<NameResolver> watchNames(Account a) => Stream.value(_names);
+  Stream<NameResolver> watchNames(Account a) => Stream.value(names ?? _names);
 
   @override
   DateTime? lastRefreshed(Account a, TimetableTarget t, DateTime w) => null;

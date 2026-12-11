@@ -16,6 +16,7 @@ import '../../core/build_channel.dart';
 import '../../core/models.dart';
 import '../../core/settings.dart';
 import '../../export/export_model.dart';
+import '../../l10n/l10n.dart';
 import '../common/large_text.dart';
 
 /// What to set up: a timetable of an account (new or existing sync).
@@ -34,18 +35,15 @@ class CalendarSetupArgs {
 bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
 /// Where new calendars end up and how to make them visible.
-String get newCalendarHint => _android
-    ? 'A new calendar only exists on this phone (account '
-          '"$kCalendarAccountName"). In Google Calendar, open the menu and '
-          'turn it on under "$kCalendarAccountName" if it is not shown.'
-    : 'New calendars are created in iCloud, or on this device without '
-          'iCloud.';
+String newCalendarHint(AppLocalizations l) => _android
+    ? l.calendarNewHintAndroid(kCalendarAccountName)
+    : l.calendarNewHintOther;
 
-String calendarStateLabel(LessonStatus s) => switch (s) {
-  LessonStatus.regular => 'Regular lessons',
-  LessonStatus.substitution => 'Substitutions',
-  LessonStatus.exam => 'Exams',
-  LessonStatus.cancelled => 'Cancelled lessons',
+String calendarStateLabel(LessonStatus s, AppLocalizations l) => switch (s) {
+  LessonStatus.regular => l.calendarStateRegular,
+  LessonStatus.substitution => l.calendarStateSubstitution,
+  LessonStatus.exam => l.calendarStateExam,
+  LessonStatus.cancelled => l.calendarStateCancelled,
 };
 
 /// "Add to calendar": per lesson state a new calendar, an existing one or
@@ -147,6 +145,7 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
   Future<void> _save(List<DeviceCalendarInfo> calendars) async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l = context.l10n;
     final known = {for (final c in calendars) c.id};
     // Calendars removed meanwhile count as "don't add".
     final choices = {
@@ -158,7 +157,7 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
         },
     };
     if (choices.values.every((c) => c is SkipCalendar)) {
-      setState(() => _error = 'Choose a calendar for at least one kind.');
+      setState(() => _error = l.calendarChooseOne);
       return;
     }
     setState(() {
@@ -189,9 +188,11 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
         SnackBar(
           content: Text(
             created && _android
-                ? '$counts. If the new calendars are missing in Google '
-                      'Calendar, turn on "$kCalendarAccountName" in its menu.'
-                : '$counts.',
+                ? l.calendarSavedGoogleHint(
+                    counts.describe(l),
+                    kCalendarAccountName,
+                  )
+                : '${counts.describe(l)}.',
           ),
           duration: Duration(seconds: created ? 8 : 4),
         ),
@@ -201,7 +202,7 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = calendarErrorText(e);
+          _error = calendarErrorText(e, l);
         });
       }
     }
@@ -214,19 +215,16 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Stop calendar sync?'),
-        content: const Text(
-          'Calendars created for this timetable are deleted. Lessons added '
-          'to your own calendars are removed.',
-        ),
+        title: Text(context.l10n.calendarStopTitle),
+        content: Text(context.l10n.calendarStopBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Stop sync'),
+            child: Text(context.l10n.calendarStopSync),
           ),
         ],
       ),
@@ -240,14 +238,17 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final colors = calendarColors(ref.watch(timetableSettingsProvider));
     return Scaffold(
       appBar: AppBar(
-        title: Text(_existing == null ? 'Add to calendar' : 'Calendar sync'),
+        title: Text(
+          _existing == null ? l.calendarAddToCalendar : l.calendarTitle,
+        ),
         actions: [
           IconButton(
             key: const ValueKey('calendar-refresh'),
-            tooltip: 'Refresh calendars',
+            tooltip: l.calendarRefresh,
             icon: const Icon(Icons.refresh),
             onPressed: _refreshPressed,
           ),
@@ -261,7 +262,7 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  calendarErrorText(snap.error!),
+                  calendarErrorText(snap.error!, l),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -277,9 +278,7 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 Text(
-                  'Lessons of ${widget.args.elementName} are added to your '
-                  'calendar. Changes like substitutions and cancellations '
-                  'are updated whenever you open the app.',
+                  l.calendarIntro(widget.args.elementName),
                   style: theme.textTheme.bodyMedium,
                 ),
                 if (_android) ...[
@@ -290,8 +289,8 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
                 for (final s in LessonStatus.values)
                   _StateRow(
                     key: ValueKey('calendar-choice-${s.name}'),
-                    label: calendarStateLabel(s),
-                    newName: defaultCalendarName(widget.args.elementName, s),
+                    label: calendarStateLabel(s, l),
+                    newName: defaultCalendarName(widget.args.elementName, s, l),
                     newColor: colors[s]!,
                     calendars: calendars,
                     value: _choices[s]!,
@@ -301,13 +300,13 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      newCalendarHint,
+                      newCalendarHint(l),
                       key: const ValueKey('calendar-new-hint'),
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
                 const SizedBox(height: 16),
-                Text('Weeks ahead', style: theme.textTheme.titleSmall),
+                Text(l.calendarWeeksAhead, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 SegmentedButton<int>(
                   segments: [
@@ -320,16 +319,14 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
                 AdaptiveSwitchTile(
                   key: const ValueKey('calendar-auto'),
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Keep up to date'),
-                  subtitle: const Text(
-                    'Update the calendar when the app is opened',
-                  ),
+                  title: Text(l.calendarKeepUpToDate),
+                  subtitle: Text(l.calendarKeepUpToDateHint),
                   value: _auto,
                   onChanged: (v) => setState(() => _auto = v),
                 ),
                 if (_existing?.lastSync case final t?)
                   Text(
-                    'Last synced ${DateFormat.yMd().add_Hm().format(t)}',
+                    l.calendarLastSynced(DateFormat.yMd().add_Hm().format(t)),
                     style: theme.textTheme.bodySmall,
                   ),
                 if (_error != null)
@@ -351,7 +348,9 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
                         )
                       : const Icon(Icons.event_available),
                   label: Text(
-                    _existing == null ? 'Add to calendar' : 'Save and sync',
+                    _existing == null
+                        ? l.calendarAddToCalendar
+                        : l.calendarSaveAndSync,
                   ),
                 ),
                 if (_existing != null)
@@ -359,7 +358,7 @@ class _CalendarSyncScreenState extends ConsumerState<CalendarSyncScreen> {
                     key: const ValueKey('calendar-remove'),
                     onPressed: _busy ? null : _remove,
                     icon: const Icon(Icons.event_busy),
-                    label: const Text('Stop sync'),
+                    label: Text(l.calendarStopSync),
                   ),
               ],
             ),
@@ -405,6 +404,7 @@ class _StateRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final known = {for (final c in calendars) c.id};
     final selected = switch (value) {
       ExistingCalendar(:final id) when !known.contains(id) =>
@@ -435,7 +435,7 @@ class _StateRow extends StatelessWidget {
           border: const OutlineInputBorder(),
         ),
         items: [
-          item(const NewCalendar(), newColor, 'New calendar "$newName"'),
+          item(const NewCalendar(), newColor, l.calendarChoiceNew(newName)),
           for (final c in calendars)
             item(
               ExistingCalendar(c.id),
@@ -443,10 +443,10 @@ class _StateRow extends StatelessWidget {
               [
                 c.name,
                 if (c.account != null && c.account != c.name) '(${c.account})',
-                if (c.hidden) '· turned off in calendar app',
+                if (c.hidden) l.calendarChoiceHidden,
               ].join(' '),
             ),
-          item(const SkipCalendar(), null, "Don't add"),
+          item(const SkipCalendar(), null, l.calendarChoiceSkip),
         ],
         onChanged: (v) {
           if (v != null) onChanged(v);
@@ -478,6 +478,7 @@ class GoogleCalendarInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     Widget point(IconData icon, String text) => Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
@@ -497,38 +498,12 @@ class GoogleCalendarInfo extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Sync with your Google account',
-              style: theme.textTheme.titleSmall,
-            ),
-            point(
-              Icons.phone_android,
-              '"New calendar" only creates a calendar on this phone. It is '
-              'not synced to your Google account or other devices. Delete '
-              'such calendars under Menu → Calendar sync → bin icon.',
-            ),
-            point(
-              Icons.add_circle_outline,
-              'For synced calendars, create them in Google Calendar on the '
-              'web (this is not possible in the Google Calendar app), then '
-              'come back and choose them below.',
-            ),
-            point(
-              Icons.schedule,
-              'New calendars can take a long time to reach the phone. If one '
-              'is missing, wait about 15 minutes and tap ↻ (Refresh) at the '
-              'top. It should show up then.',
-            ),
-            point(
-              Icons.sync,
-              'Make sure sync is on: Google Calendar app → Settings → tap '
-              'the calendar → Sync.',
-            ),
-            point(
-              Icons.palette_outlined,
-              'Set the colours of Google calendars in Google Calendar. The '
-              'app can only colour calendars it created itself.',
-            ),
+            Text(l.calendarGoogleTitle, style: theme.textTheme.titleSmall),
+            point(Icons.phone_android, l.calendarGooglePhoneOnly),
+            point(Icons.add_circle_outline, l.calendarGoogleCreateOnWeb),
+            point(Icons.schedule, l.calendarGoogleWait),
+            point(Icons.sync, l.calendarGoogleSyncOn),
+            point(Icons.palette_outlined, l.calendarGoogleColours),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
@@ -536,7 +511,7 @@ class GoogleCalendarInfo extends StatelessWidget {
                 key: const ValueKey('google-create-calendar'),
                 onPressed: _openCreatePage,
                 icon: const Icon(Icons.open_in_new),
-                label: const Text('Create calendar on the web'),
+                label: Text(l.calendarGoogleCreateButton),
               ),
             ),
           ],

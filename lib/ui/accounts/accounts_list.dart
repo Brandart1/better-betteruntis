@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../sync/sync_controller.dart';
+import '../../l10n/l10n.dart';
 import 'account_avatar.dart';
 
 /// Returns [a] with [profileName] set, or cleared when null/empty.
@@ -34,8 +35,8 @@ String _schoolKey(School s) =>
     '${s.loginName.toLowerCase()}@${s.host.toLowerCase()}';
 
 /// Secondary line under an account's label.
-String accountSubtitle(Account a) {
-  if (a.anonymous) return 'Public timetable';
+String accountSubtitle(Account a, AppLocalizations l) {
+  if (a.anonymous) return l.accountsPublicTimetable;
   final hasProfile = a.profileName?.trim().isNotEmpty ?? false;
   return hasProfile ? '${a.displayName} · ${a.username}' : a.username;
 }
@@ -63,7 +64,7 @@ class AccountsList extends ConsumerWidget {
       error: (e, _) => Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          "Couldn't load accounts.",
+          context.l10n.accountsLoadFailed,
           textAlign: TextAlign.center,
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
@@ -141,6 +142,7 @@ class _AccountTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return ListTile(
       key: ValueKey('account-${account.id}'),
       selected: active,
@@ -150,7 +152,7 @@ class _AccountTile extends ConsumerWidget {
       leading: AccountAvatar(account: account),
       title: Text(account.label, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        '${accountSubtitle(account)}\n${account.school.displayName}',
+        '${accountSubtitle(account, l)}\n${account.school.displayName}',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
@@ -162,28 +164,28 @@ class _AccountTile extends ConsumerWidget {
             Icon(
               Icons.check_circle_rounded,
               color: scheme.primary,
-              semanticLabel: 'Active',
+              semanticLabel: l.accountsActive,
             ),
           PopupMenuButton<_Action>(
-            tooltip: 'Account options',
+            tooltip: l.accountsOptions,
             onSelected: (action) => switch (action) {
               _Action.rename => renameAccount(context, ref, account),
               _Action.delete => confirmDeleteAccount(context, ref, account),
             },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(
                 value: _Action.rename,
                 child: ListTile(
-                  leading: Icon(Icons.edit_outlined),
-                  title: Text('Rename'),
+                  leading: const Icon(Icons.edit_outlined),
+                  title: Text(l.accountsRename),
                   contentPadding: EdgeInsets.zero,
                 ),
               ),
               PopupMenuItem(
                 value: _Action.delete,
                 child: ListTile(
-                  leading: Icon(Icons.delete_outline_rounded),
-                  title: Text('Remove'),
+                  leading: const Icon(Icons.delete_outline_rounded),
+                  title: Text(l.accountsRemove),
                   contentPadding: EdgeInsets.zero,
                 ),
               ),
@@ -224,21 +226,20 @@ Future<bool> confirmDeleteAccount(
     context: context,
     builder: (context) {
       final scheme = Theme.of(context).colorScheme;
+      final l = context.l10n;
       return AlertDialog(
         icon: const Icon(Icons.person_remove_outlined),
-        title: const Text('Remove account?'),
+        title: Text(l.accountsRemoveTitle),
         content: Text(
-          '${account.label} at ${account.school.displayName} will be removed '
-          'from this device, including its offline timetable. You can add it '
-          'again anytime.'
-          '${syncing ? '\n\nYour synced notes stay on the sync server. To '
-                    'delete them there, turn off sync for this account '
-                    'first.' : ''}',
+          [
+            l.accountsRemoveBody(account.label, account.school.displayName),
+            if (syncing) l.accountsRemoveSyncNote,
+          ].join('\n\n'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -246,7 +247,7 @@ Future<bool> confirmDeleteAccount(
               foregroundColor: scheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: Text(l.accountsRemove),
           ),
         ],
       );
@@ -292,17 +293,19 @@ class _RenameDialogState extends State<_RenameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Rename profile'),
+    title: Text(context.l10n.accountsRenameTitle),
     content: TextField(
       key: const ValueKey('renameField'),
       controller: _ctrl,
       autofocus: true,
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(
-        labelText: 'Profile name',
+        labelText: context.l10n.accountsProfileName,
         hintText: widget.account.displayName,
         helperMaxLines: 3,
-        helperText: 'Leave empty to use "${widget.account.displayName}"',
+        helperText: context.l10n.accountsRenameHelper(
+          widget.account.displayName,
+        ),
         border: const OutlineInputBorder(),
       ),
       onSubmitted: (v) => Navigator.pop(context, v),
@@ -310,11 +313,11 @@ class _RenameDialogState extends State<_RenameDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _ctrl.text),
-        child: const Text('Save'),
+        child: Text(context.l10n.accountsSave),
       ),
     ],
   );

@@ -1,0 +1,12 @@
+{
+  "appUpdateChecksumMismatch": "The download is damaged (checksum mismatch).",
+  "appUpdateDownloadFailed": "Download failed. Check your connection and try again.",
+  "appUpdateAlreadyRunning": "An update is already running.",
+  "appUpdateInstallFailed": "Installation failed.",
+  "appUpdateInstallFailedDetail": "Installation failed: {detail}.",
+  "@appUpdateInstallFailedDetail": {"placeholders": {"detail": {"type": "String"}}},
+  "appUpdateFailed": "Update failed.",
+  "appUpdateFailedDetail": "Update failed: {detail}.",
+  "@appUpdateFailedDetail": {"placeholders": {"detail": {"type": "String"}}},
+  "appUpdateNoChecksum": "This release has no checksum, so it can't be installed safely from the app. Download it from GitHub instead."
+}

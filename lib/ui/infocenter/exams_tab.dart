@@ -6,6 +6,7 @@ import '../../core/interfaces.dart';
 import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'custom_items.dart';
 import 'info_common.dart';
@@ -74,26 +75,29 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
         if (e.end.isBefore(now)) e,
     ]..sort((a, b) => b.start.compareTo(a.start));
     final pastStatus = InfoStatus.of(past);
+    final l = context.l10n;
 
     return CachedListView<List<ExamItem>>(
       value: up,
       onRefresh: refresh,
-      errorTitle: 'Could not load exams',
+      errorTitle: l.infocenterExamsLoadFailed,
       extraStatuses: [pastStatus],
       // Never "empty": the past section is always offered.
       isEmpty: (_) => false,
       empty: const SizedBox.shrink(),
       builder: (context, _) => [
         if (upcoming.isEmpty)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: InfoEmptyState(
               icon: Icons.event_available,
-              title: 'No upcoming exams',
-              message: 'Nothing scheduled in the next 8 weeks.',
+              title: l.infocenterNoUpcomingExams,
+              message: l.infocenterNoExamsNext8Weeks,
             ),
           )
         else ...[
-          const SliverToBoxAdapter(child: InfoSectionHeader('Upcoming')),
+          SliverToBoxAdapter(
+            child: InfoSectionHeader(l.infocenterExamsUpcoming),
+          ),
           SliverList.list(
             children: [
               for (final e in upcoming)
@@ -108,7 +112,9 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
               key: const ValueKey('exams-past-toggle'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               title: Text(
-                pastStatus.hasData ? 'Past (${pastItems.length})' : 'Past',
+                pastStatus.hasData
+                    ? l.infocenterExamsPastCount(pastItems.length)
+                    : l.infocenterExamsPast,
                 style: Theme.of(context).textTheme.titleSmall
                     ?.copyWith(color: Theme.of(context).colorScheme.primary),
               ),
@@ -122,21 +128,21 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
             SliverToBoxAdapter(
               child: pastStatus.failed
                   ? ListTile(
-                      title: const Text('Could not load past exams'),
-                      subtitle: Text(describeInfoError(pastStatus.error)),
+                      title: Text(l.infocenterPastExamsLoadFailed),
+                      subtitle: Text(describeInfoError(l, pastStatus.error)),
                       trailing: TextButton(
                         onPressed: () =>
                             forceRefresh(ref, #exams, pastP, pastQ),
-                        child: const Text('Retry'),
+                        child: Text(l.infocenterRetry),
                       ),
                     )
                   : const InfoSkeleton(count: 2, shrinkWrap: true),
             )
           else if (pastItems.isEmpty)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.all(12),
-                child: Text('No exams in the past 8 weeks.'),
+                padding: const EdgeInsets.all(12),
+                child: Text(l.infocenterNoPastExams),
               ),
             )
           else
@@ -158,12 +164,12 @@ class _ExamsTabState extends ConsumerState<ExamsTab> {
 }
 
 /// "today", "tomorrow", "in 3 days", "in 2 weeks".
-String examCountdown(DateTime start, DateTime now) {
+String examCountdown(AppLocalizations l, DateTime start, DateTime now) {
   final d = daysUntil(start, now);
-  if (d <= 0) return 'Today';
-  if (d == 1) return 'Tomorrow';
-  if (d < 14) return 'in $d days';
-  return 'in ${(d / 7).round()} weeks';
+  if (d <= 0) return l.infocenterToday;
+  if (d == 1) return l.infocenterTomorrow;
+  if (d < 14) return l.infocenterInDays(d);
+  return l.infocenterInWeeks((d / 7).round());
 }
 
 class ExamCard extends StatelessWidget {
@@ -227,6 +233,7 @@ class ExamCard extends StatelessWidget {
       ),
     );
 
+    final l = context.l10n;
     final sameDayEnd = sameDay(e.start, e.end);
     final when = sameDayEnd
         ? '${formatDay(context, e.start, now)} · ${formatTimeRange(context, e.start, e.end)}'
@@ -234,14 +241,14 @@ class ExamCard extends StatelessWidget {
               '${formatDay(context, e.end, now)} ${dateFormat(context, 'HH:mm').format(e.end)}';
 
     final titleText = Text(
-      title.isEmpty ? 'Exam' : title.join(' · '),
+      title.isEmpty ? l.infocenterExam : title.join(' · '),
       style: theme.textTheme.titleSmall?.copyWith(color: muted),
     );
     final chips = [
       if (e.custom != null) const CustomChip(),
       if (!past)
         InfoChip(
-          examCountdown(e.start, now),
+          examCountdown(l, e.start, now),
           icon: Icons.schedule,
           background: soon ? cs.tertiaryContainer : null,
           foreground: soon ? cs.onTertiaryContainer : null,
@@ -258,7 +265,7 @@ class ExamCard extends StatelessWidget {
       if (teachers.isNotEmpty) line(Icons.person_outline, teachers.join(', ')),
       if (classes.isNotEmpty) line(Icons.groups_outlined, classes.join(', ')),
       if (e.grade.trim().isNotEmpty)
-        line(Icons.grade_outlined, 'Grade: ${e.grade.trim()}'),
+        line(Icons.grade_outlined, l.infocenterGrade(e.grade.trim())),
       if (e.text.trim().isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 8),

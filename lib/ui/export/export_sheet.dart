@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../../export/csv_export.dart';
 import '../../export/export_model.dart';
+import '../../l10n/l10n.dart';
 import '../calendar/calendar_sync_screen.dart';
 import 'export_service.dart';
 import '../common/large_text.dart';
@@ -103,7 +104,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       initialDate: _week,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 5, 12, 31),
-      helpText: 'Pick a day of the week',
+      helpText: context.l10n.exportPickWeekHelp,
     );
     if (picked != null && mounted) setState(() => _week = _monday(picked));
   }
@@ -134,10 +135,11 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   Future<void> _export(NameResolver names) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
+    final l10n = context.l10n;
     setState(() {
       _busy = true;
       _error = null;
-      _progress = 'Preparing…';
+      _progress = l10n.exportProgressPreparing;
     });
     try {
       final settings = ref.read(timetableSettingsProvider);
@@ -166,7 +168,11 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
           if (mounted) setState(() => _progress = m);
         },
       );
-      if (mounted) setState(() => _progress = 'Creating ${_format.label}…');
+      if (mounted) {
+        setState(
+          () => _progress = l10n.exportProgressCreating(_format.labelOf(l10n)),
+        );
+      }
       final bytes = await generateExport(
         t,
         options,
@@ -176,7 +182,11 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
       final file = await writeExport(dir, t, options, bytes);
       if (!mounted) return;
       final origin = _origin();
-      setState(() => _progress = kIsWeb ? 'Downloading…' : 'Sharing…');
+      setState(
+        () => _progress = kIsWeb
+            ? l10n.exportProgressDownloading
+            : l10n.exportProgressSharing,
+      );
       await ref.read(exportShareProvider)(
         file,
         origin: origin,
@@ -188,9 +198,9 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
           ? e.message
           : e is UntisException
           ? (e.isNetwork || e.isTimeout
-                ? 'No connection – could not load the timetable.'
+                ? l10n.exportErrorNoConnection
                 : e.message)
-          : 'Export failed: $e';
+          : l10n.exportErrorFailed('$e');
       if (mounted) setState(() => _error = msg);
       messenger?.showSnackBar(SnackBar(content: Text(msg)));
     } finally {
@@ -206,6 +216,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final names = ref.watch(nameResolverProvider).value;
     final weekLabel = exportWeekRange(
       _week,
@@ -232,20 +243,20 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Export timetable', style: theme.textTheme.titleLarge),
-            section('What'),
+            Text(l10n.exportTitle, style: theme.textTheme.titleLarge),
+            section(l10n.exportSectionWhat),
             SegmentedButton<ExportKind>(
               key: const ValueKey('export-kind'),
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ExportKind.regular,
-                  label: Text('Regular timetable'),
-                  icon: Icon(Icons.repeat),
+                  label: Text(l10n.exportRegularTimetable),
+                  icon: const Icon(Icons.repeat),
                 ),
                 ButtonSegment(
                   value: ExportKind.week,
-                  label: Text('Specific week'),
-                  icon: Icon(Icons.date_range),
+                  label: Text(l10n.exportSpecificWeek),
+                  icon: const Icon(Icons.date_range),
                 ),
               ],
               selected: {_kind},
@@ -254,8 +265,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
             const SizedBox(height: 8),
             if (_kind == ExportKind.regular)
               Text(
-                'The usual weekly timetable without substitutions or '
-                'cancellations, derived from the next $kRegularSampleWeeks weeks.',
+                l10n.exportRegularHint(kRegularSampleWeeks),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -265,7 +275,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                 children: [
                   IconButton(
                     key: const ValueKey('export-prev-week'),
-                    tooltip: 'Previous week',
+                    tooltip: l10n.exportPreviousWeek,
                     onPressed: () => _step(-1),
                     icon: const Icon(Icons.chevron_left),
                   ),
@@ -279,20 +289,20 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                   ),
                   IconButton(
                     key: const ValueKey('export-next-week'),
-                    tooltip: 'Next week',
+                    tooltip: l10n.exportNextWeek,
                     onPressed: () => _step(1),
                     icon: const Icon(Icons.chevron_right),
                   ),
                 ],
               ),
-            section('Format'),
+            section(l10n.exportSectionFormat),
             Wrap(
               spacing: 8,
               children: [
                 for (final f in ExportFormat.values)
                   ChoiceChip(
                     key: ValueKey('export-format-${f.name}'),
-                    label: Text(f.label),
+                    label: Text(f.labelOf(l10n)),
                     selected: _format == f,
                     onSelected: (_) => setState(() => _format = f),
                   ),
@@ -303,21 +313,25 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   _kind == ExportKind.regular
-                      ? 'Weekly repeating events until the end of the school '
-                            'year, holidays left out.'
-                      : 'One event per lesson; cancelled lessons are marked '
-                            'as cancelled.',
+                      ? l10n.exportIcsRegularHint
+                      : l10n.exportIcsWeekHint,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
             if (_format == ExportFormat.csv) ...[
-              section('Separator'),
+              section(l10n.exportSectionSeparator),
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: ',', label: Text('Comma ( , )')),
-                  ButtonSegment(value: ';', label: Text('Semicolon ( ; )')),
+                segments: [
+                  ButtonSegment(
+                    value: ',',
+                    label: Text(l10n.exportSeparatorComma),
+                  ),
+                  ButtonSegment(
+                    value: ';',
+                    label: Text(l10n.exportSeparatorSemicolon),
+                  ),
                 ],
                 selected: {separator},
                 onSelectionChanged: (s) => setState(() => _separator = s.first),
@@ -327,10 +341,8 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
               AdaptiveSwitchTile(
                 key: const ValueKey('export-colors'),
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Include colors'),
-                subtitle: const Text(
-                  'Lesson colors from the timetable settings',
-                ),
+                title: Text(l10n.exportColorsTitle),
+                subtitle: Text(l10n.exportColorsSubtitle),
                 value: _colors,
                 onChanged: (v) => setState(() => _colors = v),
               ),
@@ -338,11 +350,8 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
               AdaptiveSwitchTile(
                 key: const ValueKey('export-text'),
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Use text settings'),
-                subtitle: const Text(
-                  'Font sizes, bold subject and centering from the timetable '
-                  'settings',
-                ),
+                title: Text(l10n.exportTextTitle),
+                subtitle: Text(l10n.exportTextSubtitle),
                 value: _textSettings,
                 onChanged: (v) => setState(() => _textSettings = v),
               ),
@@ -350,8 +359,8 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
               AdaptiveSwitchTile(
                 key: const ValueKey('export-landscape'),
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Landscape'),
-                subtitle: const Text('A4, one page'),
+                title: Text(l10n.exportLandscapeTitle),
+                subtitle: Text(l10n.exportLandscapeSubtitle),
                 value: _landscape,
                 onChanged: (v) => setState(() => _landscape = v),
               ),
@@ -371,7 +380,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                     ? null
                     : () => _addToCalendar(names),
                 icon: const Icon(Icons.event_available),
-                label: const Text('Add to calendar'),
+                label: Text(l10n.exportAddToCalendar),
               ),
               const SizedBox(height: 8),
             ],
@@ -388,10 +397,10 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                   : const Icon(Icons.ios_share),
               label: Text(
                 _busy
-                    ? (_progress ?? 'Exporting…')
+                    ? (_progress ?? l10n.exportProgressExporting)
                     : _format == ExportFormat.ics
-                    ? 'Download .ics'
-                    : 'Export',
+                    ? l10n.exportDownloadIcs
+                    : l10n.exportButton,
               ),
             ),
           ],

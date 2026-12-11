@@ -5,6 +5,7 @@ import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
+import 'package:better_betteruntis/l10n/l10n.dart';
 import 'package:better_betteruntis/ui/infocenter/absences_tab.dart';
 import 'package:better_betteruntis/ui/infocenter/info_common.dart';
 import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
@@ -63,7 +64,9 @@ void main() {
 
   /// Opens the info screen titled [label] (as from the drawer).
   Future<void> openTab(WidgetTester tester, String label) async {
-    router.go(InfoTab.values.firstWhere((t) => t.label == label).route);
+    router.go(
+      InfoTab.values.firstWhere((t) => t.labelOf(englishL10n) == label).route,
+    );
     await tester.pumpAndSettle();
   }
 
@@ -90,9 +93,12 @@ void main() {
     expect(find.textContaining('Updated'), findsOneWidget);
 
     for (final t in InfoTab.values) {
-      await openTab(tester, t.label);
+      await openTab(tester, t.labelOf(englishL10n));
       expect(find.byType(InfoScreen), findsOneWidget);
-      expect(find.widgetWithText(AppBar, t.label), findsOneWidget);
+      expect(
+        find.widgetWithText(AppBar, t.labelOf(englishL10n)),
+        findsOneWidget,
+      );
     }
     await openTab(tester, 'Homework');
     expect(find.text('Buch S. 84, Nr. 3a–d und 5'), findsOneWidget);
@@ -310,7 +316,7 @@ void main() {
         tester.widget<Text>(find.byKey(ValueKey('absences-summary-$k')));
     expect(stat('total').data, '${summary.total}');
     expect(stat('unexcused').data, '${summary.unexcused}');
-    expect(stat('hours').data, formatHours(summary.hours));
+    expect(stat('hours').data, formatHours(englishL10n, summary.hours));
     expect(find.text('Excused'), findsWidgets);
     expect(find.byKey(const ValueKey('absence-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('absence-2')), findsOneWidget);
@@ -368,7 +374,7 @@ void main() {
       ),
     ]);
     expect((s.total, s.unexcused, s.hours), (2, 1, 2.5));
-    expect(formatHours(2.5), '2.5 h');
+    expect(formatHours(englishL10n, 2.5), '2.5 h');
     expect(schoolYearStart(DateTime(2026, 11, 10)), DateTime(2026, 9, 1));
     expect(schoolYearStart(DateTime(2027, 3, 1)), DateTime(2026, 9, 1));
   });
@@ -422,7 +428,7 @@ void main() {
     ]);
     expect(g.map((e) => e.name), ['anders', 'Otto', 'Özdemir', 'Zimmer', '']);
     expect(g[2].items.map((o) => o.id), [4, 2]);
-    expect(g.last.title, 'Teacher');
+    expect(g.last.titleOf(englishL10n), 'Teacher');
   });
 
   test('teachers with the same last name only are not merged', () {
@@ -451,7 +457,10 @@ void main() {
       [2],
       [1, 3],
     ]);
-    expect(g.map((e) => e.title), ['Huber · R1', 'Huber · R1, R2']);
+    expect(g.map((e) => e.titleOf(englishL10n)), [
+      'Huber · R1',
+      'Huber · R1, R2',
+    ]);
     // By email.
     g = groupByTeacher([
       oh(1, 'Huber', email: 'a@x.org'),
@@ -459,21 +468,27 @@ void main() {
       oh(3, 'Huber', email: 'a@x.org'),
     ]);
     expect(g.length, 2);
-    expect(g.map((e) => e.title), ['Huber · a@x.org', 'Huber · b@x.org']);
+    expect(g.map((e) => e.titleOf(englishL10n)), [
+      'Huber · a@x.org',
+      'Huber · b@x.org',
+    ]);
     // Bare last name, nothing else: the room tells them apart.
     g = groupByTeacher([
       oh(1, 'Huber', rooms: 'R110'),
       oh(2, 'Huber', rooms: 'R215'),
       oh(3, 'Huber', rooms: 'R110'),
     ]);
-    expect(g.map((e) => e.title), ['Huber · R110', 'Huber · R215']);
+    expect(g.map((e) => e.titleOf(englishL10n)), [
+      'Huber · R110',
+      'Huber · R215',
+    ]);
     expect(g.first.items.map((o) => o.id), [1, 3]);
     // A full name stays one teacher even across rooms.
     g = groupByTeacher([
       oh(1, 'Anna Huber', rooms: 'R110'),
       oh(2, 'Anna Huber', rooms: 'R215'),
     ]);
-    expect(g.single.title, 'Anna Huber');
+    expect(g.single.titleOf(englishL10n), 'Anna Huber');
   });
 
   test('office hour search matches teacher, room and email', () {

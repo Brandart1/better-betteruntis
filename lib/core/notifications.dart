@@ -15,8 +15,12 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
 import 'models.dart';
 import 'settings.dart';
 
@@ -54,8 +58,8 @@ class NotificationSettings {
   /// Teachers: new requests to cover a colleague's lesson.
   final bool substitutionRequests;
 
-  /// School days after today that are checked (today always is).
-  /// Saturdays and Sundays don't count.
+  /// School days after today that are checked (today always is). Days
+  /// the school doesn't teach on don't count (see [schoolWeekdays]).
   final int daysAhead;
 
   /// Every day at [dailyMinute]: today's changes and tests in one
@@ -280,6 +284,7 @@ class ChangeItem {
     this.start,
     this.end,
     this.silent = false,
+    this.regular = false,
   });
 
   /// Stable identity (e.g. `2026-11-18|4711` for a period).
@@ -299,6 +304,11 @@ class ChangeItem {
   /// Recorded as seen but never notified (e.g. a message already read).
   final bool silent;
 
+  /// Not a change: the thing is (again) as planned, e.g. a lesson whose
+  /// cancellation was withdrawn. Never recorded; notified (with [text])
+  /// only when its [key] was seen as a change before (see [diffChanges]).
+  final bool regular;
+
   ChangeItem asSilent() => ChangeItem(
     key: key,
     signature: signature,
@@ -306,6 +316,7 @@ class ChangeItem {
     start: start,
     end: end,
     silent: true,
+    regular: regular,
   );
 }
 
@@ -324,12 +335,23 @@ class ChangeDiff {
 /// run, or the source's scope changed) nothing is fresh: the current items
 /// are only recorded as the baseline. Items that disappeared are dropped
 /// from the state, so a change that comes back later is notified again.
+///
+/// A [ChangeItem.regular] item whose key was seen as a change is fresh
+/// ("back to normal"). A seen key that is simply missing (the day left the
+/// checked window, the lesson is gone) is dropped without a notification.
 ChangeDiff diffChanges(Map<String, String>? seen, List<ChangeItem> current) {
-  final next = <String, String>{for (final i in current) i.key: i.signature};
+  final next = <String, String>{
+    for (final i in current)
+      if (!i.regular) i.key: i.signature,
+  };
   if (seen == null) return ChangeDiff(const [], next);
   final fresh = [
     for (final i in current)
-      if (!i.silent && seen[i.key] != i.signature) i,
+      if (!i.silent &&
+          (i.regular
+              ? seen.containsKey(i.key) && !next.containsKey(i.key)
+              : seen[i.key] != i.signature))
+        i,
   ];
   // Same key reported twice in one run: notify once.
   final unique = <String>{};
@@ -468,7 +490,8 @@ abstract class ChangeSource {
     DateTime now,
   );
 
-  /// Notification title for [count] new items.
+  /// Notification title for [count] new items, in the system's language
+  /// (`systemL10n()`).
   String title(int count);
 
   /// Body lines for the new items (may merge items).
@@ -514,6 +537,21 @@ class NotificationTarget {
   }
 }
 
+// ---- School days ----------------------------------------------------------------
+
+/// The school week when nothing else is known (`DateTime.weekday` numbers).
+const mondayToFriday = {1, 2, 3, 4, 5};
+
+/// Weekdays (1 = Monday … 7 = Sunday) the school teaches on: Monday to
+/// Friday, plus Saturday and Sunday when the school's time grid has units on
+/// them (like the timetable's visible days). Mon–Fri without a grid.
+Set<int> schoolWeekdays(TimeGrid? grid) => {
+  ...mondayToFriday,
+  for (final d in const [DateTime.saturday, DateTime.sunday])
+    if (grid != null && !grid.isFallback && (grid.days[d]?.isNotEmpty ?? false))
+      d,
+};
+
 // ---- Daily summary and reminders -------------------------------------------
 
 /// What the daily time of one day brings: the summary of that day's
@@ -548,12 +586,16 @@ const dailyLateLimit = Duration(hours: 10);
 /// checks that often on school days from an hour before the earliest daily
 /// time (07:00 when no account has one) until 18:00, else about every 45
 /// minutes. (A wake-up shortly after a check, e.g. by the app, is skipped.)
-Duration backgroundMinIntervalAt(DateTime now, NotificationPrefs prefs) {
+/// [schoolDays]: the weekdays any account's school teaches on (see
+/// [schoolWeekdays]).
+Duration backgroundMinIntervalAt(
+  DateTime now,
+  NotificationPrefs prefs, {
+  Set<int> schoolDays = mondayToFriday,
+}) {
   const busy = Duration(minutes: 10);
   const calm = Duration(minutes: 40);
-  if (now.weekday == DateTime.saturday || now.weekday == DateTime.sunday) {
-    return calm;
-  }
+  if (!schoolDays.contains(now.weekday)) return calm;
   final minutes = [
     for (final s in prefs.byAccount.values)
       if (s.hasDaily) s.dailyMinute,
@@ -661,7 +703,7 @@ final backgroundSchedulerProvider = Provider<BackgroundScheduler>(
 );
 
 /// Whether this platform checks in the background while the app is closed
-/// (only Android). Shown in the settings.
+/// (Android and iOS). Shown in the settings.
 final backgroundChecksSupportedProvider = Provider<bool>((ref) => false);
 
 /// Stable notification id per account and source, below 2^30 so it is a
@@ -791,12 +833,16 @@ class ChangeChecker {
           await notifier.show(n);
           shown.add(n);
         } catch (_) {
-          // Not shown: forget the fresh items so the next run tries again.
-          results[a.id]![source.id] = SourceState(
-            scope,
-            {...diff.seen}
-              ..removeWhere((k, _) => diff.fresh.any((i) => i.key == k)),
-          );
+          // Not shown: forget the fresh items so the next run tries again
+          // (a "back to normal" one keeps the change it was seen as).
+          final seenBefore = before?.seen ?? const <String, String>{};
+          final retry = {...diff.seen}
+            ..removeWhere((k, _) => diff.fresh.any((i) => i.key == k));
+          for (final i in diff.fresh) {
+            final old = seenBefore[i.key];
+            if (i.regular && old != null) retry[i.key] = old;
+          }
+          results[a.id]![source.id] = SourceState(scope, retry);
         }
       }
     }
@@ -898,7 +944,8 @@ class ChangeChecker {
     final lines = source.lines(fresh);
     final body = [
       ...lines.take(maxLines),
-      if (lines.length > maxLines) '+${lines.length - maxLines} more',
+      if (lines.length > maxLines)
+        systemL10n().notificationsMore(lines.length - maxLines),
     ].join('\n');
     return AppNotification(
       id: notificationId(a.id, source.id),
@@ -917,11 +964,30 @@ String ymd(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/// Loads intl's date symbols of the app's languages once. In the app the
+/// Material localizations do it; a background isolate has none.
+var _dateSymbolsLoaded = false;
+void _loadDateSymbols() {
+  if (_dateSymbolsLoaded) return;
+  _dateSymbolsLoaded = true;
+  for (final l in AppLocalizations.supportedLocales) {
+    GlobalMaterialLocalizations.delegate.load(l);
+  }
+}
 
-/// "Tue 18.11."
-String shortDay(DateTime d) =>
-    '${_weekdays[d.weekday - 1]} ${d.day}.${d.month}.';
+/// "Tue 18.11." / "Di. 18.11.": the weekday in [l]'s language (the system's
+/// when null).
+String shortDay(DateTime d, [AppLocalizations? l]) {
+  _loadDateSymbols();
+  final locale = (l ?? systemL10n()).localeName;
+  String weekday;
+  try {
+    weekday = DateFormat.E(locale).format(d);
+  } catch (_) {
+    weekday = DateFormat.E('en').format(d);
+  }
+  return '$weekday ${d.day}.${d.month}.';
+}
 
 /// "08:50"
 String hhmm(DateTime d) =>

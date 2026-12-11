@@ -347,6 +347,7 @@ Future<Uint8List> buildPdf(
             tx,
             centered: text?.centered ?? false,
             boldSubject: text?.boldSubject ?? true,
+            statusLabel: l.status.labelOf(t.l10n),
           ),
         ),
       );
@@ -403,7 +404,7 @@ Future<Uint8List> buildPdf(
             child: pw.Align(
               alignment: pw.Alignment.bottomRight,
               child: pw.Text(
-                tx('Exported with better-betteruntis · $exported'),
+                tx(t.l10n.exportPdfFooter(exported)),
                 style: pw.TextStyle(fontSize: 6.5, color: grey),
               ),
             ),
@@ -426,6 +427,7 @@ pw.Widget _lessonBox(
   String Function(String) tx, {
   required bool centered,
   required bool boldSubject,
+  required String statusLabel,
 }) {
   final cancelled = l.status == LessonStatus.cancelled;
   final exam = l.status == LessonStatus.exam;
@@ -510,7 +512,7 @@ pw.Widget _lessonBox(
           ),
           if (exam || cancelled || subst)
             pw.TextSpan(
-              text: tx('  ${l.status.label}'),
+              text: tx('  $statusLabel'),
               style: pw.TextStyle(
                 fontSize: detailSize,
                 fontStyle: pw.FontStyle.italic,

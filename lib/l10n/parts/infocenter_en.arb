@@ -1,0 +1,374 @@
+{
+  "infocenterTabAbsences": "Absences",
+  "@infocenterTabAbsences": {
+    "description": "Title of the absences screen and its side-menu entry."
+  },
+  "infocenterTabExams": "Exams",
+  "@infocenterTabExams": {
+    "description": "Title of the exams screen and its side-menu entry."
+  },
+  "infocenterTabHomework": "Homework",
+  "@infocenterTabHomework": {
+    "description": "Title of the homework screen and its side-menu entry."
+  },
+  "infocenterTabMessages": "Messages",
+  "@infocenterTabMessages": {
+    "description": "Title of the messages screen and its side-menu entry."
+  },
+  "infocenterTabOfficeHours": "Office hours",
+  "@infocenterTabOfficeHours": {
+    "description": "Title of the teachers' office hours screen and its side-menu entry."
+  },
+
+  "infocenterPatternDay": "EEE, d MMM",
+  "@infocenterPatternDay": {
+    "description": "intl DateFormat pattern (not text): weekday, day and month, e.g. 'Fri, 14 Nov'."
+  },
+  "infocenterPatternDayYear": "EEE, d MMM yyyy",
+  "@infocenterPatternDayYear": {
+    "description": "intl DateFormat pattern (not text): weekday, day, month and year."
+  },
+  "infocenterPatternDayMonth": "d MMM",
+  "@infocenterPatternDayMonth": {
+    "description": "intl DateFormat pattern (not text): day and month, e.g. '14 Nov'."
+  },
+  "infocenterPatternDayMonthYear": "d MMM yyyy",
+  "@infocenterPatternDayMonthYear": {
+    "description": "intl DateFormat pattern (not text): day, month and year."
+  },
+  "infocenterPatternStamp": "d MMM yyyy, HH:mm",
+  "@infocenterPatternStamp": {
+    "description": "intl DateFormat pattern (not text): date and time."
+  },
+  "infocenterPatternDayStamp": "EEE, d MMM yyyy, HH:mm",
+  "@infocenterPatternDayStamp": {
+    "description": "intl DateFormat pattern (not text): weekday, date and time."
+  },
+
+  "infocenterToday": "Today",
+  "infocenterTomorrow": "Tomorrow",
+  "infocenterYesterday": "Yesterday",
+
+  "infocenterNoAccountTitle": "No account",
+  "infocenterNoAccountMessage": "Add an account to see its messages.",
+  "infocenterMessagesOfTheDay": "Messages of the day",
+  "@infocenterMessagesOfTheDay": {
+    "description": "Title of the messages screen for anonymous (school-only) accounts."
+  },
+  "infocenterNotAvailableTitle": "Not available",
+  "infocenterNotAvailableMessage": "Your school doesn't offer this for your account.",
+  "infocenterReportAbsence": "Report absence",
+  "@infocenterReportAbsence": {
+    "description": "Button and screen title: report an absence to the school."
+  },
+  "infocenterAbsenceReported": "Absence reported",
+
+  "infocenterErrorTimeout": "The server didn't respond.",
+  "infocenterErrorNoConnection": "No connection.",
+  "infocenterErrorNoRight": "Your school doesn't allow this for your account.",
+  "infocenterErrorUnknown": "Something went wrong: {error}",
+  "@infocenterErrorUnknown": {
+    "placeholders": { "error": { "type": "String", "example": "FormatException" } }
+  },
+  "infocenterShowingSavedData": "{error} Showing saved data.",
+  "@infocenterShowingSavedData": {
+    "description": "Banner when a refresh failed but cached data is shown; {error} is a full sentence.",
+    "placeholders": { "error": { "type": "String", "example": "No connection." } }
+  },
+  "infocenterLoading": "Loading",
+  "@infocenterLoading": {
+    "description": "Screen-reader label of the loading placeholder."
+  },
+  "infocenterCheckConnection": "Check your internet connection and try again.",
+  "infocenterRetry": "Retry",
+  "infocenterDismiss": "Dismiss",
+  "@infocenterDismiss": {
+    "description": "Tooltip: hide the error banner."
+  },
+  "infocenterAttachment": "Attachment",
+  "@infocenterAttachment": {
+    "description": "Name of an attachment that has no file name."
+  },
+  "infocenterLinkOpenFailed": "Couldn't open the link",
+
+  "infocenterRangeSchoolYear": "School year",
+  "infocenterRangeDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@infocenterRangeDays": {
+    "description": "Time range of the absences list: the last N days.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "infocenterOnlyUnexcused": "Only unexcused",
+  "@infocenterOnlyUnexcused": {
+    "description": "Filter chip: show only unexcused absences."
+  },
+  "infocenterOldestFirst": "Oldest first",
+  "infocenterNewestFirst": "Newest first",
+  "infocenterBySubject": "By subject",
+  "@infocenterBySubject": {
+    "description": "Chip that opens the absences per subject."
+  },
+  "infocenterTimeRange": "Time range",
+  "infocenterAbsencesLoadFailed": "Could not load absences",
+  "infocenterNoAbsences": "No absences",
+  "infocenterNoAbsencesInRange": "Nothing recorded in this time range.",
+  "infocenterNoUnexcusedAbsences": "No unexcused absences",
+  "infocenterSummaryAbsences": "Absences",
+  "@infocenterSummaryAbsences": {
+    "description": "Label under the number of absences in the summary card."
+  },
+  "infocenterUnexcused": "Unexcused",
+  "@infocenterUnexcused": {
+    "description": "Status of an absence (chip, summary label)."
+  },
+  "infocenterSummaryTotal": "Total",
+  "@infocenterSummaryTotal": {
+    "description": "Label under the total hours of absence in the summary card."
+  },
+  "infocenterHours": "{hours} h",
+  "@infocenterHours": {
+    "description": "A duration in hours, short.",
+    "placeholders": { "hours": { "type": "String", "example": "2.5" } }
+  },
+  "infocenterUserYou": "You",
+  "@infocenterUserYou": {
+    "description": "Who entered an absence: this account."
+  },
+  "infocenterUserParent": "Parent ({user})",
+  "@infocenterUserParent": {
+    "placeholders": { "user": { "type": "String", "example": "mum@example.com" } }
+  },
+  "infocenterUserTeacher": "Teacher ({user})",
+  "@infocenterUserTeacher": {
+    "placeholders": { "user": { "type": "String", "example": "Fch" } }
+  },
+  "infocenterDeleteAbsenceTitle": "Delete this absence?",
+  "infocenterDeleteAbsenceBody": "It will be removed from WebUntis, so the school no longer sees it.",
+  "infocenterDelete": "Delete",
+  "infocenterRecordLoadFailed": "Couldn't load who entered this absence.",
+  "infocenterEnteredBy": "Entered by",
+  "infocenterLastChangedBy": "Last changed by",
+  "infocenterDeleteAbsence": "Delete absence",
+  "infocenterDeleteFailed": "Couldn't delete: {error}",
+  "@infocenterDeleteFailed": {
+    "placeholders": { "error": { "type": "String", "example": "No connection" } }
+  },
+  "infocenterCannotChangeAbsence": "The school doesn't let you change this absence anymore.",
+  "infocenterAbsence": "Absence",
+  "infocenterWhen": "When",
+  "infocenterDuration": "Duration",
+  "infocenterMissedLessons": "Missed lessons",
+  "infocenterLessonCount": "{count, plural, =1{1 lesson} other{{count} lessons}}",
+  "@infocenterLessonCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "infocenterStatus": "Status",
+  "infocenterUpcoming": "Upcoming",
+  "@infocenterUpcoming": {
+    "description": "Status of an absence that lies in the future."
+  },
+  "infocenterExcused": "Excused",
+  "infocenterYes": "Yes",
+  "infocenterNo": "No",
+  "infocenterExcuse": "Excuse",
+  "@infocenterExcuse": {
+    "description": "Label: the excuse status of an absence (noun)."
+  },
+  "infocenterExcuseValue": "Excuse: {status}",
+  "@infocenterExcuseValue": {
+    "placeholders": { "status": { "type": "String", "example": "entschuldigt" } }
+  },
+  "infocenterReason": "Reason",
+  "infocenterNote": "Note",
+  "infocenterAllAbsences": "All absences",
+  "infocenterAbsenceDeleted": "Absence deleted",
+  "infocenterWholeDay": "Whole day",
+  "infocenterPartialDay": "{lessons, plural, =1{Partial · {affected} of 1 lesson} other{Partial · {affected} of {lessons} lessons}}",
+  "@infocenterPartialDay": {
+    "description": "Chip on an absence that covers only some lessons of the day.",
+    "placeholders": {
+      "affected": { "type": "int" },
+      "lessons": { "type": "int" }
+    }
+  },
+
+  "infocenterReportChooseChild": "Choose a child.",
+  "infocenterReportEndBeforeStart": "The end must be after the start.",
+  "infocenterReportTooLong": "An absence can last at most a year.",
+  "infocenterReportChooseReason": "Choose a reason.",
+  "infocenterReportNoteTooLong": "The note is too long (max. {max} characters).",
+  "@infocenterReportNoteTooLong": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "infocenterReportErrorTimeout": "The server didn't respond. Please try again.",
+  "infocenterReportErrorOffline": "No connection. Please try again when online.",
+  "infocenterReportErrorNoRight": "Your school doesn't allow reporting absences for this account.",
+  "infocenterReportBlocked": "Your school doesn't allow reporting absences for this account. Please contact the school directly.",
+  "infocenterReportReasonsFailed": "Could not load the absence reasons: {error}",
+  "@infocenterReportReasonsFailed": {
+    "placeholders": { "error": { "type": "String", "example": "No connection." } }
+  },
+  "infocenterReportReasonsNotice": "Reasons from the school data are shown ({notice}).",
+  "@infocenterReportReasonsNotice": {
+    "placeholders": { "notice": { "type": "String", "example": "HTTP 403" } }
+  },
+  "infocenterReportChild": "Child",
+  "infocenterReportWholeDay": "Whole school day",
+  "infocenterReportFrom": "From",
+  "infocenterReportUntil": "Until",
+  "infocenterReportNoReasons": "The school offers no absence reasons; the absence is sent without one.",
+  "infocenterReportNoteLabel": "Note (optional)",
+  "infocenterReportNoteHint": "e.g. ill with a fever",
+  "infocenterReportFooter": "The school sees the absence right away; whether it is excused is decided by the school.",
+  "infocenterReportSend": "Send",
+
+  "infocenterTimetableLoadFailed": "Could not load the timetable",
+  "infocenterTimetableNeeded": "The lessons are needed to work out the attendance.",
+  "infocenterNoLessonsInRange": "No lessons in this time range",
+  "infocenterAbsencesBySubject": "Absences by subject",
+  "infocenterRangeUpToToday": "{range}, up to today",
+  "@infocenterRangeUpToToday": {
+    "placeholders": { "range": { "type": "String", "example": "School year" } }
+  },
+  "infocenterAttendanceAll": "Attendance in all subjects",
+  "infocenterAttendanceExplained": "Attendance is the share of lesson time you were there. Cancelled lessons don't count. A lesson counts as missed with any absence in it, also arriving late or leaving early.",
+  "infocenterPercent": "{value} %",
+  "@infocenterPercent": {
+    "placeholders": { "value": { "type": "String", "example": "97.5" } }
+  },
+  "infocenterAttendanceValue": "Attendance {percent}",
+  "@infocenterAttendanceValue": {
+    "description": "Screen-reader label of a subject's attendance bar.",
+    "placeholders": { "percent": { "type": "String", "example": "97 %" } }
+  },
+  "infocenterSubjectNoAbsences": "{lessons, plural, =1{No absences · 1 lesson} other{No absences · {lessons} lessons}}",
+  "@infocenterSubjectNoAbsences": {
+    "placeholders": { "lessons": { "type": "int" } }
+  },
+  "infocenterSubjectMissed": "Missed {missed} of {lessons} lessons",
+  "@infocenterSubjectMissed": {
+    "placeholders": {
+      "missed": { "type": "int" },
+      "lessons": { "type": "int" }
+    }
+  },
+  "infocenterSubjectUnexcused": "{count} unexcused",
+  "@infocenterSubjectUnexcused": {
+    "description": "Number of missed lessons of a subject that are unexcused.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "infocenterExamsLoadFailed": "Could not load exams",
+  "infocenterNoUpcomingExams": "No upcoming exams",
+  "infocenterNoExamsNext8Weeks": "Nothing scheduled in the next 8 weeks.",
+  "infocenterExamsUpcoming": "Upcoming",
+  "@infocenterExamsUpcoming": {
+    "description": "Section title: exams still to come."
+  },
+  "infocenterExamsPast": "Past",
+  "@infocenterExamsPast": {
+    "description": "Section title: exams that are over."
+  },
+  "infocenterExamsPastCount": "Past ({count})",
+  "@infocenterExamsPastCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "infocenterPastExamsLoadFailed": "Could not load past exams",
+  "infocenterNoPastExams": "No exams in the past 8 weeks.",
+  "infocenterInDays": "in {count} days",
+  "@infocenterInDays": {
+    "description": "Countdown to an exam (count is 2 or more).",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "infocenterInWeeks": "in {count} weeks",
+  "@infocenterInWeeks": {
+    "description": "Countdown to an exam (count is 2 or more).",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "infocenterExam": "Exam",
+  "infocenterGrade": "Grade: {grade}",
+  "@infocenterGrade": {
+    "placeholders": { "grade": { "type": "String", "example": "2" } }
+  },
+
+  "infocenterHomeworkThisWeek": "This week",
+  "infocenterHomeworkNext2Weeks": "Next 2 weeks",
+  "infocenterHomeworkPast4Weeks": "Past 4 weeks",
+  "infocenterHomeworkLoadFailed": "Could not load homework",
+  "infocenterNoHomework": "No homework",
+  "infocenterNoHomeworkCheer": "No homework 🎉",
+  "infocenterNothingDueThisWeek": "Nothing is due this week.",
+  "infocenterNothingDueNext2Weeks": "Nothing is due in the next two weeks.",
+  "infocenterNoHomeworkPast4Weeks": "No homework in the past four weeks.",
+  "infocenterDueToday": "Due today",
+  "infocenterDueTomorrow": "Due tomorrow",
+  "infocenterWasDueYesterday": "Was due yesterday",
+  "infocenterDueOn": "Due {date}",
+  "@infocenterDueOn": {
+    "placeholders": { "date": { "type": "String", "example": "Fri, 14 Nov" } }
+  },
+  "infocenterWasDueOn": "Was due {date}",
+  "@infocenterWasDueOn": {
+    "placeholders": { "date": { "type": "String", "example": "Fri, 14 Nov" } }
+  },
+  "infocenterYourHomework": "Your homework",
+  "@infocenterYourHomework": {
+    "description": "Screen-reader label of the icon on homework the user added."
+  },
+  "infocenterCompleted": "Completed",
+  "infocenterNotCompleted": "Not completed",
+  "infocenterHomeworkItem": "Homework",
+  "@infocenterHomeworkItem": {
+    "description": "Title of one homework card without a subject (singular)."
+  },
+  "infocenterOverdue": "Overdue",
+  "infocenterDone": "Done",
+  "@infocenterDone": {
+    "description": "Chip on completed homework (adjective, not a button)."
+  },
+
+  "infocenterPreviousDay": "Previous day",
+  "infocenterNextDay": "Next day",
+  "infocenterMotdLoadFailed": "Could not load messages of the day",
+  "infocenterNoMessagesToday": "No messages today",
+  "infocenterNoMessagesOnDay": "No messages on this day",
+  "infocenterInbox": "Inbox",
+  "infocenterInboxLoadFailed": "Could not load the inbox",
+  "infocenterInboxEmpty": "Your inbox is empty",
+  "infocenterMessage": "Message",
+  "infocenterUnknownSender": "Unknown sender",
+  "infocenterHasAttachments": "Has attachments",
+  "infocenterNoSubject": "(No subject)",
+  "@infocenterNoSubject": {
+    "description": "A message without a subject line (email subject, not a school subject)."
+  },
+  "infocenterAttachmentsCount": "Attachments ({count})",
+  "@infocenterAttachmentsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "infocenterMessageLoadFailed": "Could not load the message",
+
+  "infocenterTeacher": "Teacher",
+  "@infocenterTeacher": {
+    "description": "Fallback name of a teacher without a name."
+  },
+  "infocenterSearchTeachersRooms": "Search teachers or rooms",
+  "infocenterOnlyMyClass": "Only my class",
+  "infocenterOfficeHoursLoadFailed": "Could not load office hours",
+  "infocenterNoMatches": "No matches",
+  "infocenterNoMatchesMessage": "No teacher or room matches your search.",
+  "infocenterNoOfficeHours": "No office hours",
+  "infocenterNoOfficeHoursForClass": "None for your class in the next two weeks.",
+  "infocenterNoOfficeHoursAll": "None in the next two weeks.",
+  "infocenterRegistered": "Registered",
+  "@infocenterRegistered": {
+    "description": "The user is signed up for this office hour."
+  },
+  "infocenterRegistrationPossible": "Registration possible",
+
+  "infocenterCustom": "Custom",
+  "@infocenterCustom": {
+    "description": "Chip on homework or exams the user added themselves (not from the school)."
+  },
+  "infocenterEditHomework": "Edit homework",
+  "infocenterExamDetails": "Exam details"
+}

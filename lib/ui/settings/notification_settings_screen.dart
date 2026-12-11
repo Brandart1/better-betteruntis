@@ -13,6 +13,7 @@ import '../../core/substitution_planning.dart';
 import '../../core/class_register.dart';
 import '../../core/notifications.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../common/large_text.dart';
 import '../shell/notification_service.dart';
 
@@ -47,12 +48,7 @@ class _NotificationSettingsScreenState
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Notifications are not allowed for this app. Allow them in '
-              "the system settings, then turn them on here.",
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.settingsNotifNotAllowed)),
         );
       return;
     }
@@ -83,7 +79,7 @@ class _NotificationSettingsScreenState
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
-      helpText: 'Daily notifications at',
+      helpText: context.l10n.settingsNotifTimePickerTitle,
     );
     if (picked == null || !mounted) return;
     ref
@@ -98,13 +94,11 @@ class _NotificationSettingsScreenState
       '${(minute ~/ 60).toString().padLeft(2, '0')}:'
       '${(minute % 60).toString().padLeft(2, '0')}';
 
-  static String _reminderLabel(int n) => switch (n) {
-    0 => 'Off',
-    1 => '1 day before',
-    _ => '$n days before',
-  };
+  static String _reminderLabel(AppLocalizations l, int n) =>
+      n == 0 ? l.settingsNotifOff : l.settingsNotifReminder(n);
 
   Widget _reminderTile({
+    required AppLocalizations l,
     required Key key,
     required String title,
     required int value,
@@ -114,7 +108,7 @@ class _NotificationSettingsScreenState
     key: key,
     enabled: enabled,
     title: Text(title),
-    subtitle: Text(_reminderLabel(value)),
+    subtitle: Text(_reminderLabel(l, value)),
     trailing: DropdownButton<int>(
       value: value,
       onChanged: enabled
@@ -124,26 +118,24 @@ class _NotificationSettingsScreenState
           : null,
       items: [
         for (var i = 0; i <= NotificationSettings.maxReminderDays; i++)
-          DropdownMenuItem(value: i, child: Text(i == 0 ? 'Off' : '$i')),
+          DropdownMenuItem(
+            value: i,
+            child: Text(i == 0 ? l.settingsNotifOff : '$i'),
+          ),
       ],
     ),
   );
-
-  static String _daysLabel(int n) => switch (n) {
-    0 => 'Today only',
-    1 => 'Today and the next school day',
-    _ => 'Today and the next $n school days',
-  };
 
   @override
   Widget build(BuildContext context) {
     final account = ref.watch(activeAccountProvider).value;
     final theme = Theme.of(context);
+    final l = context.l10n;
     final background = ref.watch(backgroundChecksSupportedProvider);
     if (account == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Notifications')),
-        body: const Center(child: Text('No account selected')),
+        appBar: AppBar(title: Text(l.settingsNotifications)),
+        body: Center(child: Text(l.settingsNotifNoAccount)),
       );
     }
     final s = ref.watch(
@@ -151,49 +143,38 @@ class _NotificationSettingsScreenState
     );
     final prefs = ref.read(notificationPrefsProvider.notifier);
     final how = kIsWeb
-        ? 'In the browser, changes are shown inside the app while it is '
-              'open (no notifications while the page is closed).'
+        ? l.settingsNotifHowWeb
+        : background && defaultTargetPlatform == TargetPlatform.iOS
+        ? l.settingsNotifHowIos
         : background
-        ? 'The app checks when you open it, every 15 minutes while it is '
-              'open, and in the background every 15 minutes on school days '
-              'from an hour before the daily time until 18:00, else about '
-              'every 45 minutes (Android decides the exact time, e.g. later '
-              'in battery saver).'
-        : 'The app checks when you open it and every 15 minutes while it '
-              'is open. The daily notifications come at their time also '
-              'when the app is closed, with what the app knew when it last '
-              'checked; changes are only found while the app is open.';
+        ? l.settingsNotifHowAndroid
+        : l.settingsNotifHowForeground;
     final daily = s.enabled && !account.anonymous;
-    final summaryNote = kIsWeb
-        ? 'In the browser, the summary shows when the app is open at or '
-              'after that time.'
-        : null;
+    final summaryNote = kIsWeb ? l.settingsNotifSummaryWebNote : null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(l.settingsNotifications)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Text(
-              'For ${account.label}',
+              l.settingsNotifForAccount(account.label),
               style: theme.textTheme.titleSmall,
             ),
           ),
           AdaptiveSwitchTile(
             key: const ValueKey('notifications-enabled'),
-            title: const Text('Notify about changes'),
-            subtitle: const Text(
-              'Changes, new messages, the daily summary and reminders',
-            ),
+            title: Text(l.settingsNotifEnabled),
+            subtitle: Text(l.settingsNotifEnabledHint),
             value: s.enabled,
             onChanged: _asking ? null : (v) => _setEnabled(account.id, v),
           ),
           AdaptiveSwitchTile(
             key: const ValueKey('notifications-timetable'),
-            title: const Text('Timetable changes'),
-            subtitle: const Text('In your own timetable'),
+            title: Text(l.settingsNotifTimetable),
+            subtitle: Text(l.settingsNotifTimetableHint),
             value: s.timetable,
             onChanged: s.enabled
                 ? (v) =>
@@ -202,8 +183,8 @@ class _NotificationSettingsScreenState
           ),
           AdaptiveSwitchTile(
             key: const ValueKey('notifications-messages'),
-            title: const Text('New messages'),
-            subtitle: const Text('Unread messages in the inbox'),
+            title: Text(l.settingsNotifMessages),
+            subtitle: Text(l.settingsNotifMessagesHint),
             value: s.messages,
             onChanged: s.enabled && !account.anonymous
                 ? (v) =>
@@ -231,8 +212,8 @@ class _NotificationSettingsScreenState
           ListTile(
             key: const ValueKey('notifications-days'),
             enabled: s.enabled && s.timetable,
-            title: const Text('Days ahead'),
-            subtitle: Text(_daysLabel(s.daysAhead)),
+            title: Text(l.settingsNotifDaysAhead),
+            subtitle: Text(l.settingsNotifDaysAheadValue(s.daysAhead)),
             trailing: DropdownButton<int>(
               value: s.daysAhead,
               onChanged: s.enabled && s.timetable
@@ -254,15 +235,16 @@ class _NotificationSettingsScreenState
           const Divider(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text('Every day', style: theme.textTheme.titleSmall),
+            child: Text(
+              l.settingsNotifEveryDay,
+              style: theme.textTheme.titleSmall,
+            ),
           ),
           AdaptiveSwitchTile(
             key: const ValueKey('notifications-daily-summary'),
-            title: const Text('Daily summary'),
+            title: Text(l.settingsNotifDailySummary),
             subtitle: Text(
-              "Today's changes and tests (also your own) at "
-              '${_time(s.dailyMinute)}. Changes found after that are '
-              'notified right away.'
+              '${l.settingsNotifDailySummaryHint(_time(s.dailyMinute))}'
               '${summaryNote == null ? '' : ' $summaryNote'}',
             ),
             value: s.dailySummary,
@@ -277,8 +259,8 @@ class _NotificationSettingsScreenState
             key: const ValueKey('notifications-daily-time'),
             enabled: daily,
             leading: const Icon(Icons.schedule),
-            title: const Text('Time'),
-            subtitle: const Text('Of the summary and the reminders'),
+            title: Text(l.settingsNotifTime),
+            subtitle: Text(l.settingsNotifTimeHint),
             trailing: Text(
               _time(s.dailyMinute),
               style: theme.textTheme.titleMedium,
@@ -287,7 +269,8 @@ class _NotificationSettingsScreenState
           ),
           _reminderTile(
             key: const ValueKey('notifications-exam-reminder'),
-            title: 'Tests',
+            l: l,
+            title: l.settingsNotifTests,
             value: s.examReminderDays,
             enabled: daily,
             onChanged: (v) => prefs.update(
@@ -297,7 +280,8 @@ class _NotificationSettingsScreenState
           ),
           _reminderTile(
             key: const ValueKey('notifications-homework-reminder'),
-            title: 'Homework',
+            l: l,
+            title: l.settingsNotifHomework,
             value: s.homeworkReminderDays,
             enabled: daily,
             onChanged: (v) => prefs.update(
@@ -309,11 +293,8 @@ class _NotificationSettingsScreenState
             ListTile(
               key: const ValueKey('notifications-exact-time'),
               leading: const Icon(Icons.alarm),
-              title: const Text('Allow exact time'),
-              subtitle: const Text(
-                'Without “Alarms & reminders”, Android shows the daily '
-                'notifications some minutes late.',
-              ),
+              title: Text(l.settingsNotifExactTime),
+              subtitle: Text(l.settingsNotifExactTimeHint),
               trailing: const Icon(Icons.open_in_new),
               onTap: () async {
                 try {
@@ -328,11 +309,7 @@ class _NotificationSettingsScreenState
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
-              '$how\n\nEverything stays on this device: the app asks '
-              'WebUntis itself with your login, nothing goes through another '
-              'server. Each change is notified once; the first check only '
-              'remembers what is there already. With sync on, these options '
-              '(not the switch at the top) reach your other devices.',
+              '$how\n\n${l.settingsNotifPrivacy}',
               style: theme.textTheme.bodySmall,
             ),
           ),

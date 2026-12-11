@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'account_avatar.dart';
 import 'accounts_sheet.dart';
 
@@ -27,7 +28,7 @@ class AccountSwitcher extends ConsumerWidget {
       return IconButton(
         key: const ValueKey('accountSwitcher'),
         tooltip: active == null
-            ? 'Accounts'
+            ? context.l10n.accountsTitle
             : '${active.label} · ${active.school.displayName}',
         onPressed: () => showAccountsSheet(context),
         icon: active == null
@@ -61,7 +62,7 @@ class AccountSwitcher extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      active?.label ?? 'No account',
+                      active?.label ?? context.l10n.accountsNoAccount,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -69,7 +70,8 @@ class AccountSwitcher extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      active?.school.displayName ?? 'Tap to add one',
+                      active?.school.displayName ??
+                          context.l10n.accountsTapToAdd,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(

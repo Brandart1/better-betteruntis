@@ -1,0 +1,143 @@
+{
+  "loginDemoUnavailable": "The demo isn't available right now. {message}",
+  "@loginDemoUnavailable": {
+    "description": "Snack bar when the demo login failed; message is the login error.",
+    "placeholders": { "message": { "type": "String" } }
+  },
+  "loginFindSchoolTitle": "Find your school",
+  "loginFindSchoolBody": "Type its name or city, e.g. \"Goethe Gymnasium Berlin\". Add as many schools and accounts as you like.",
+  "loginSearching": "Searching schools…",
+  "loginNotListed": "Not listed? Enter details manually",
+  "loginNoSchoolsTitle": "No schools found",
+  "loginNoSchoolsBody": "Nothing matches \"{query}\". Check the spelling, try the city, or scan the QR code from your WebUntis profile.",
+  "@loginNoSchoolsBody": {
+    "placeholders": { "query": { "type": "String", "example": "Goethe" } }
+  },
+  "loginTooManyTitle": "Too many results — be more specific",
+  "loginTooManyBody": "Lots of schools match. Add the city or more of the name, e.g. \"Humboldt Köln\".",
+  "loginSearchFailed": "Couldn't search",
+  "loginRetry": "Retry",
+  "loginAddAnotherTitle": "Add another account",
+  "loginAddAnotherBody": "Same school or a different one — switch between them anytime.",
+  "loginWelcomeTo": "Welcome to",
+  "@loginWelcomeTo": {
+    "description": "Welcome screen, line above the app name \"BetterBetterUntis\"."
+  },
+  "loginTagline": "Your timetable — fast, clear and available offline.",
+  "loginSearchHint": "School name or city",
+  "loginClearSearch": "Clear",
+  "@loginClearSearch": {
+    "description": "Tooltip of the button that clears the school search field."
+  },
+  "loginOr": "or",
+  "@loginOr": {
+    "description": "Divider between the school search and the other ways to log in."
+  },
+  "loginScanQr": "Scan QR code",
+  "loginEnterManually": "Enter details manually",
+  "loginTryDemo": "Try the demo",
+  "loginIdAustriaRequired": "My school requires parents' accounts to log in with ID Austria",
+  "loginQrTip": "Tip: in WebUntis on the web, open your profile → \"Freigaben\" (Sharing) to show a login QR code.",
+  "loginDisclaimer": "BetterBetterUntis is an independent app. It is not affiliated with, endorsed by or connected to Untis GmbH in any way. WebUntis is a trademark of Untis GmbH.",
+  "loginFormManualTitle": "Enter details",
+  "loginLogIn": "Log in",
+  "@loginLogIn": {
+    "description": "Title of the credentials form and its submit button."
+  },
+  "loginSchoolNotFound": "We couldn't find a school called \"{name}\". Use the exact school name from the WebUntis login page, or set the server under Advanced.",
+  "@loginSchoolNotFound": {
+    "placeholders": { "name": { "type": "String", "example": "gym-musterstadt" } }
+  },
+  "loginSchoolField": "School name or ID",
+  "loginSchoolFieldHelper": "As shown on your WebUntis login page, e.g. \"gym-musterstadt\"",
+  "loginSchoolFieldEmpty": "Enter your school",
+  "loginAnonymous": "Log in anonymously",
+  "loginAnonymousBody": "View the school's public timetable without an account (if your school allows it).",
+  "loginProfileName": "Profile name (optional)",
+  "loginProfileNameHelper": "Shown in the account switcher, e.g. \"Me\" or \"Little sister\"",
+  "loginAdvanced": "Advanced",
+  "@loginAdvanced": {
+    "description": "Expandable section of the login form with the server field."
+  },
+  "loginServer": "Server",
+  "loginServerHelperManual": "Optional. Skips the school lookup.",
+  "loginServerHelper": "Only change this if your school uses its own server.",
+  "loginServerInvalid": "That doesn't look like a server address",
+  "loginPasswordNote": "Your password is only used to sign in and is never stored. The app keeps a secure key on this device.",
+  "loginUsername": "Username",
+  "loginUsernameEmpty": "Enter your username",
+  "loginPassword": "Password",
+  "loginPasswordEmpty": "Enter your password",
+  "loginShowPassword": "Show password",
+  "loginHidePassword": "Hide password",
+  "loginChangeSchool": "Change",
+  "@loginChangeSchool": {
+    "description": "Button on the school card of the login form: go back and pick another school."
+  },
+  "loginErrorGeneric": "Something went wrong. Please try again.",
+  "loginErrorTimeout": "The server didn't answer in time. If you just mistyped your password, Untis may be slowing down repeated attempts. Wait a minute, check your password, and try again.",
+  "loginErrorNetwork": "Couldn't reach the server. Check your internet connection and try again.",
+  "loginErrorPassword": "That username and password don't match. Check them and try again.",
+  "loginErrorSchool": "We couldn't find that school on the server. Check the school name.",
+  "loginErrorLocked": "This account is temporarily locked after too many attempts. Wait a bit, then try again.",
+  "loginErrorNoPublicAccess": "This school doesn't offer a public timetable. Log in with your own account instead.",
+  "loginErrorClientTime": "Your device clock seems off. Turn on automatic date & time in your device settings, then try again.",
+  "loginErrorNoRight": "Your account isn't allowed to use the mobile app. Ask your school's WebUntis admin.",
+  "loginErrorTooManyResults": "Too many schools match. Be more specific.",
+  "loginErrorTwoFactor": "This account needs a two-factor code.",
+  "loginErrorOther": "Login failed ({code}). {message}",
+  "@loginErrorOther": {
+    "description": "Unknown login error: Untis error code and the server's (untranslated) message.",
+    "placeholders": {
+      "code": { "type": "String", "example": "-8998" },
+      "message": { "type": "String", "example": "Unknown error" }
+    }
+  },
+  "loginTwoFactorWrongCode": "That code didn't work. Codes change every 30 seconds — try the current one.",
+  "loginAccountNotSaved": "Logged in, but the account couldn't be saved on this device. Please try again.",
+  "loginSignedInAs": "Signed in as {name}",
+  "@loginSignedInAs": {
+    "placeholders": { "name": { "type": "String", "example": "Max Mustermann" } }
+  },
+  "loginAlreadyAddedTitle": "Already added",
+  "loginAlreadyAddedBody": "{account} at {school} is already on this device.",
+  "@loginAlreadyAddedBody": {
+    "placeholders": {
+      "account": { "type": "String", "example": "Max Mustermann" },
+      "school": { "type": "String", "example": "Gymnasium Musterstadt" }
+    }
+  },
+  "loginOk": "OK",
+  "loginSwitchToIt": "Switch to it",
+  "@loginSwitchToIt": {
+    "description": "Dialog button: switch to the account that is already on this device."
+  },
+  "loginIdAustriaTitle": "Log in with ID Austria",
+  "loginIdAustriaIntro": "Untis apps can't log in with ID Austria directly. Instead, log in once on the web and scan the code WebUntis shows you.",
+  "loginIdAustriaIntroNote": "Easiest on a computer or a second device, so you can scan the screen with this phone.",
+  "loginIdAustriaStep1Title": "Log in to bildung.gv.at with ID Austria",
+  "loginIdAustriaStep1Body": "Open bildung.gv.at in a browser, choose \"Login\" and sign in with ID Austria.",
+  "loginIdAustriaOpenPortal": "Open bildung.gv.at",
+  "loginIdAustriaStep2Title": "Open WebUntis",
+  "loginIdAustriaStep2Body": "In the portal, open your child's school's WebUntis (the WebUntis tile or link).",
+  "loginIdAustriaStep3Title": "Show the QR code",
+  "loginIdAustriaStep3Body": "In WebUntis, click your name / profile picture to open your profile, then the tab \"Freigaben\" (Sharing). Next to \"Zugriff über Untis Mobile\" (Access via Untis Mobile) click \"Anzeigen\" (Display).",
+  "loginIdAustriaStep4Title": "Scan it with this app",
+  "loginIdAustriaStep4Body": "Tap the button below and point the camera at the code. If WebUntis is open on this phone, use \"Paste link instead\" on the scanner screen.",
+  "loginQrSchoolNotFound": "The school \"{school}\" from this code couldn't be found.",
+  "@loginQrSchoolNotFound": {
+    "placeholders": { "school": { "type": "String", "example": "gym-musterstadt" } }
+  },
+  "loginQrInvalid": "That's not a WebUntis login code. In WebUntis, open your profile → \"Data access\" to show the right one.",
+  "loginQrFlashlight": "Flashlight",
+  "loginQrCameraDenied": "Camera access is off. Allow it in Settings, or paste the link instead.",
+  "loginQrCameraFailed": "The camera couldn't start. You can paste the link instead.",
+  "loginQrInstructions": "Open WebUntis in a browser, go to your profile → \"Data access\" and point the camera at the QR code.",
+  "loginQrPasteLink": "Paste link instead",
+  "loginQrSigningIn": "Signing in…",
+  "loginQrPasteTitle": "Paste login link",
+  "loginQrUseLink": "Use link",
+  "loginTwoFactorTitle": "Two-factor code",
+  "loginTwoFactorBody": "Your account is protected with two-factor authentication. Enter the 6-digit code from your authenticator app.",
+  "loginTwoFactorVerify": "Verify"
+}

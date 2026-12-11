@@ -13,6 +13,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../l10n/l10n.dart';
 import 'export_model.dart';
 
 /// RFC 5545 TEXT escaping.
@@ -63,32 +64,41 @@ String _slug(String v) => v
 /// Event title: subject (long name if known), else the lesson's title (as
 /// in the timetable), with the classes when
 /// [showClasses] (teacher/room timetables), prefixed for cancelled lessons
-/// and exams.
-String lessonEventTitle(ExportLesson l, {bool showClasses = false}) {
+/// and exams. Texts from [l10n] (English when null).
+String lessonEventTitle(
+  ExportLesson l, {
+  bool showClasses = false,
+  AppLocalizations? l10n,
+}) {
+  final t = l10n ?? englishL10n;
   var s = l.subjectLong.isNotEmpty ? l.subjectLong : l.subjectLabel;
-  if (s.isEmpty) s = 'Lesson';
+  if (s.isEmpty) s = t.exportEventUntitled;
   if (showClasses && l.classes.isNotEmpty) s += ' – ${l.classes.join(', ')}';
   return switch (l.status) {
-    LessonStatus.cancelled => 'Cancelled: $s',
-    LessonStatus.exam => 'Exam: $s',
+    LessonStatus.cancelled => t.exportEventCancelled(s),
+    LessonStatus.exam => t.exportEventExam(s),
     _ => s,
   };
 }
 
 String icsSummary(ExportTimetable t, ExportLesson l) =>
-    lessonEventTitle(l, showClasses: t.showClasses);
+    lessonEventTitle(l, showClasses: t.showClasses, l10n: t.l10n);
 
 /// Event details: lesson numbers, teachers, classes, substitution, notes.
-String lessonEventDescription(ExportLesson l) => [
-  if (l.lessonNumbers.isNotEmpty) 'Lesson ${l.lessonNumbers}',
-  if (l.subject.isNotEmpty && l.subject != l.subjectLong)
-    'Subject: ${l.subject}',
-  if (l.teachers.isNotEmpty) 'Teachers: ${l.teachers.join(', ')}',
-  if (l.classes.isNotEmpty) 'Classes: ${l.classes.join(', ')}',
-  if (l.status == LessonStatus.substitution) 'Substitution',
-  if (l.replaced.isNotEmpty) 'Instead of: ${l.replaced.join(', ')}',
-  if (l.info.isNotEmpty) l.info,
-].join('\n');
+/// Texts from [l10n] (English when null).
+String lessonEventDescription(ExportLesson l, {AppLocalizations? l10n}) {
+  final t = l10n ?? englishL10n;
+  return [
+    if (l.lessonNumbers.isNotEmpty) t.exportEventLessonNumbers(l.lessonNumbers),
+    if (l.subject.isNotEmpty && l.subject != l.subjectLong)
+      t.exportEventSubject(l.subject),
+    if (l.teachers.isNotEmpty) t.exportEventTeachers(l.teachers.join(', ')),
+    if (l.classes.isNotEmpty) t.exportEventClasses(l.classes.join(', ')),
+    if (l.status == LessonStatus.substitution) t.exportStatusSubstitution,
+    if (l.replaced.isNotEmpty) t.exportEventInsteadOf(l.replaced.join(', ')),
+    if (l.info.isNotEmpty) l.info,
+  ].join('\n');
+}
 
 /// The .ics text (CRLF line endings).
 String icsString(ExportTimetable t) {
@@ -123,7 +133,7 @@ String icsString(ExportTimetable t) {
     if (l.rooms.isNotEmpty) {
       lines.add('LOCATION:${icsText(l.rooms.join(', '))}');
     }
-    final desc = lessonEventDescription(l);
+    final desc = lessonEventDescription(l, l10n: t.l10n);
     if (desc.isNotEmpty) lines.add('DESCRIPTION:${icsText(desc)}');
     if (l.status == LessonStatus.cancelled) lines.add('STATUS:CANCELLED');
     if (t.regular) {

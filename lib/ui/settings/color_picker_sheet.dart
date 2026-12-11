@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
 import '../timetable/lesson_style.dart';
 
 /// Preset lesson colors: mid tones and deeper shades that read well with
@@ -134,7 +135,10 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
             },
           ),
           const SizedBox(height: 20),
-          Text('Hue', style: theme.textTheme.labelLarge),
+          Text(
+            context.l10n.settingsPickerHue,
+            style: theme.textTheme.labelLarge,
+          ),
           const SizedBox(height: 8),
           HueSlider(
             key: const ValueKey('hue-slider'),
@@ -160,12 +164,12 @@ class _ColorPickerSheetState extends State<ColorPickerSheet> {
                         Navigator.of(context).pop();
                       },
                 icon: const Icon(Icons.restart_alt),
-                label: const Text('Reset to default'),
+                label: Text(context.l10n.settingsPickerResetToDefault),
               ),
 
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Done'),
+                child: Text(context.l10n.commonDone),
               ),
             ],
           ),
@@ -195,8 +199,9 @@ class _Swatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label:
-          'Color #${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+      label: context.l10n.settingsPickerSwatch(
+        '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+      ),
       child: InkResponse(
         onTap: onTap,
         radius: size / 2 + 4,
@@ -240,7 +245,7 @@ class HueSlider extends StatelessWidget {
         final thumbX = (hue / 360).clamp(0.0, 1.0) * w;
         return Semantics(
           slider: true,
-          label: 'Hue',
+          label: context.l10n.settingsPickerHue,
           value: '${hue.round()}°',
           increasedValue: '${((hue + 10) % 360).round()}°',
           decreasedValue: '${((hue - 10) % 360).round()}°',
@@ -304,7 +309,6 @@ class HueSlider extends StatelessWidget {
   }
 }
 
-
 /// Parses "#RGB", "#RRGGBB" or "#AARRGGBB" (the "#" is optional) to ARGB.
 /// Returns null for anything else.
 int? parseHexColor(String input) {
@@ -325,7 +329,11 @@ String formatHexColor(int argb) {
 /// Text field for a hex color. Applies valid input immediately and follows
 /// external changes (presets, hue slider) while not being edited.
 class HexColorField extends StatefulWidget {
-  const HexColorField({super.key, required this.value, required this.onChanged});
+  const HexColorField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
 
   final int value;
   final ValueChanged<int> onChanged;
@@ -335,7 +343,9 @@ class HexColorField extends StatefulWidget {
 }
 
 class _HexColorFieldState extends State<HexColorField> {
-  late final _controller = TextEditingController(text: formatHexColor(widget.value));
+  late final _controller = TextEditingController(
+    text: formatHexColor(widget.value),
+  );
   final _focus = FocusNode();
   bool _invalid = false;
 
@@ -380,10 +390,10 @@ class _HexColorFieldState extends State<HexColorField> {
         LengthLimitingTextInputFormatter(9),
       ],
       decoration: InputDecoration(
-        labelText: 'Hex code',
+        labelText: context.l10n.settingsPickerHexLabel,
         hintText: '#3F6FD8',
         prefixIcon: const Icon(Icons.tag),
-        errorText: _invalid ? 'Use #RGB, #RRGGBB or #AARRGGBB' : null,
+        errorText: _invalid ? context.l10n.settingsPickerHexError : null,
         border: const OutlineInputBorder(),
       ),
     );

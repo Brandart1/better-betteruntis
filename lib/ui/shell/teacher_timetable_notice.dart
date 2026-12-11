@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/settings.dart';
+import '../../l10n/l10n.dart';
 import '../infocenter/info_providers.dart';
 import '../infocenter/info_screen.dart';
 
@@ -111,27 +112,21 @@ class _TeacherTimetableNoticeDialogState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l = context.l10n;
     return PopScope(
       canPop: false,
       child: AlertDialog(
         key: const ValueKey('teacher-notice-dialog'),
         icon: const Icon(Icons.co_present_outlined),
-        title: const Text('About teacher timetables'),
+        title: Text(l.shellTeacherNoticeTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "This app can show teachers' timetables. Please don't use "
-                'them to find a free period to call or visit a teacher: '
-                'that time belongs to their work.',
-              ),
+              Text(l.shellTeacherNoticeIntro),
               const SizedBox(height: 12),
-              const Text(
-                'To talk to a teacher, use their office hours '
-                '(side menu → Office hours) or contact them through the school.',
-              ),
+              Text(l.shellTeacherNoticeOfficeHours),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(12),
@@ -150,10 +145,7 @@ class _TeacherTimetableNoticeDialogState
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'A period that looks free often isn\'t: hall duty '
-                        '(Gangaufsicht), on-call duty, meetings and other '
-                        "school tasks usually don't appear in the timetable "
-                        'because of the way timetables are generated.',
+                        l.shellTeacherNoticeNotFree,
                         style: TextStyle(color: scheme.onSecondaryContainer),
                       ),
                     ),
@@ -168,8 +160,7 @@ class _TeacherTimetableNoticeDialogState
                 value: _promised,
                 onChanged: (v) => setState(() => _promised = v ?? false),
                 title: Text(
-                  "I won't use teacher timetables to contact teachers in "
-                  'their free periods.',
+                  l.shellTeacherNoticePromise,
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -180,21 +171,21 @@ class _TeacherTimetableNoticeDialogState
           TextButton(
             key: const ValueKey('teacher-notice-cancel'),
             onPressed: () => _close(TeacherNoticeChoice.cancel),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           TextButton(
             key: const ValueKey('teacher-notice-office-hours'),
             onPressed: _promised
                 ? () => _close(TeacherNoticeChoice.officeHours)
                 : null,
-            child: const Text('Open office hours'),
+            child: Text(l.shellTeacherNoticeOpenOfficeHours),
           ),
           FilledButton(
             key: const ValueKey('teacher-notice-accept'),
             onPressed: _promised
                 ? () => _close(TeacherNoticeChoice.accepted)
                 : null,
-            child: const Text('Continue'),
+            child: Text(l.commonContinue),
           ),
         ],
       ),

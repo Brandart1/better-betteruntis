@@ -3,12 +3,12 @@
  * server/lib/src/proxy.dart: `/proxy/<host>/<path>?<query>` is forwarded to
  * `https://<host>/<path>?<query>` for allowlisted hosts.
  *
- * What goes upstream: method (GET/POST/HEAD), path, raw query, the body, and
- * only content-type, accept, accept-language, a bearer authorization header,
- * x-tenantid (the school login the substitution planning service,
- * substitution.webuntis.com, needs) and the WebUntis session headers below,
- * with a neutral user agent. What comes back: status, body and
- * content-type, plus `cache-control: no-store`. Redirects are not followed
+ * What goes upstream: method (GET/POST/HEAD/PUT/PATCH/DELETE), path, raw
+ * query, the body, and only content-type, accept, accept-language, a bearer
+ * authorization header, x-tenantid (the school login the substitution
+ * planning service, substitution.webuntis.com, needs) and the WebUntis
+ * session headers below, with a neutral user agent. What comes back: status,
+ * body and content-type, plus `cache-control: no-store`. Redirects are not followed
  * and their `location` is dropped.
  *
  * WebUntis website session (added 2026-11-19, maintainer: "go ahead"): some
@@ -69,9 +69,10 @@ export function sessionCookiesOf(setCookies: string[]): string[] {
 
 export const UPSTREAM_USER_AGENT = "BetterBetterUntis-Web/1.0";
 
-// PUT / PATCH / DELETE: teacher writes on WebUntis REST (excuses, lesson
-// notes, deleting reported absences) use them.
-const ALLOWED_METHODS = new Set(["GET", "POST", "HEAD", "PUT", "PATCH", "DELETE"]);
+// PUT / PATCH / DELETE: WebUntis REST writes use them (teacher writes such as
+// excuses, lesson notes, deleting reported absences). Keep in sync with the
+// app: test/api/http_methods_test.dart.
+export const ALLOWED_METHODS = new Set(["GET", "POST", "HEAD", "PUT", "PATCH", "DELETE"]);
 const ALLOW_HEADER = "GET, POST, HEAD, PUT, PATCH, DELETE";
 
 /** Statuses whose responses must not have a body. */

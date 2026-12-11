@@ -1,0 +1,2624 @@
+{
+  "@@locale": "en",
+  "accessibilityContrastDark": "White on black",
+  "accessibilityContrastDarkSubtitle": "The whole app in white and black",
+  "accessibilityContrastLight": "Black on white",
+  "accessibilityContrastLightSubtitle": "The whole app in black and white",
+  "accessibilityContrastOff": "Off",
+  "accessibilityContrastOffSubtitle": "Normal colors",
+  "accessibilityDayView": "Open on the day view",
+  "accessibilityDayViewSubtitle": "Show today's lessons instead of the whole week",
+  "accessibilityDeviceLanguage": "Device language",
+  "@accessibilityDeviceLanguage": {
+    "description": "Voice language choice: follow the app's/device's language."
+  },
+  "accessibilityHighContrast": "High contrast",
+  "accessibilityLargeHeaders": "Larger day headers",
+  "accessibilityLargeHeadersSubtitle": "Bigger weekday and date; the day view spells them out",
+  "accessibilityReadAloud": "Read aloud",
+  "@accessibilityReadAloud": {
+    "description": "Section heading."
+  },
+  "accessibilitySpeakButton": "Loudspeaker button",
+  "accessibilitySpeakButtonSubtitle": "Reads the day's lessons with your device's voice",
+  "accessibilityTestVoice": "Test the voice",
+  "accessibilityTestVoiceSample": "First lesson: Maths with Ms Müller in room 101.",
+  "@accessibilityTestVoiceSample": {
+    "description": "Spoken by the \"Test the voice\" button, in the voice language (not the app language)."
+  },
+  "accessibilityTextSample": "First lesson: Maths with Anna Müller in room R101",
+  "@accessibilityTextSample": {
+    "description": "Sample text below the text size slider."
+  },
+  "accessibilityTextSize": "Text size",
+  "accessibilityTextSizeDefault": "Default",
+  "accessibilityTextSizeLarge": "Large",
+  "accessibilityTextSizeLarger": "Larger",
+  "accessibilityTextSizeLargest": "Largest",
+  "accessibilityTextSizeSmall": "Small",
+  "accessibilityTimetable": "Timetable",
+  "@accessibilityTimetable": {
+    "description": "Section heading."
+  },
+  "accessibilityTitle": "Accessibility",
+  "accessibilityVoiceLanguage": "Voice language",
+  "accessibilityVoiceLanguageSubtitle": "Independent of the app language",
+  "accessibilityVoiceSpeed": "Voice speed · {percent}",
+  "@accessibilityVoiceSpeed": {
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "100 %"
+      }
+    }
+  },
+  "accountsActive": "Active",
+  "@accountsActive": {
+    "description": "Screen-reader label of the check mark at the active account."
+  },
+  "accountsAdd": "Add account",
+  "@accountsAdd": {
+    "description": "Button/list entry and screen title: add another login (account)."
+  },
+  "accountsAddFirst": "Add your first account",
+  "accountsAddSubtitle": "Another person or another school",
+  "accountsChildLabel": "My timetable shows",
+  "@accountsChildLabel": {
+    "description": "Side menu of a parent account with several children: label above the chips with the children's names."
+  },
+  "accountsLoadFailed": "Couldn't load accounts.",
+  "accountsManage": "Manage accounts",
+  "accountsManageEmpty": "No accounts yet",
+  "accountsManageIntro": "Add accounts from as many schools as you like. Tap one to switch to it.",
+  "accountsNoAccount": "No account",
+  "accountsOptions": "Account options",
+  "accountsProfileName": "Profile name",
+  "accountsPublicTimetable": "Public timetable",
+  "@accountsPublicTimetable": {
+    "description": "Name/subtitle of an anonymous account that shows the school's public timetable."
+  },
+  "accountsRemove": "Remove",
+  "accountsRemoveBody": "{account} at {school} will be removed from this device, including its offline timetable. You can add it again anytime.",
+  "@accountsRemoveBody": {
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "Max Mustermann"
+      },
+      "school": {
+        "type": "String",
+        "example": "Gymnasium Musterstadt"
+      }
+    }
+  },
+  "accountsRemoveSyncNote": "Your synced notes stay on the sync server. To delete them there, turn off sync for this account first.",
+  "accountsRemoveTitle": "Remove account?",
+  "accountsRename": "Rename",
+  "accountsRenameHelper": "Leave empty to use \"{name}\"",
+  "@accountsRenameHelper": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Max Mustermann"
+      }
+    }
+  },
+  "accountsRenameTitle": "Rename profile",
+  "accountsSave": "Save",
+  "accountsSheetEmpty": "No accounts yet.",
+  "accountsTapToAdd": "Tap to add one",
+  "accountsTitle": "Accounts",
+  "@accountsTitle": {
+    "description": "Title of the accounts sheet and screen; tooltip of the account button without an account."
+  },
+  "appUpdateAlreadyRunning": "An update is already running.",
+  "appUpdateChecksumMismatch": "The download is damaged (checksum mismatch).",
+  "appUpdateDownloadFailed": "Download failed. Check your connection and try again.",
+  "appUpdateFailed": "Update failed.",
+  "appUpdateFailedDetail": "Update failed: {detail}.",
+  "@appUpdateFailedDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateInstallFailed": "Installation failed.",
+  "appUpdateInstallFailedDetail": "Installation failed: {detail}.",
+  "@appUpdateInstallFailedDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNoChecksum": "This release has no checksum, so it can't be installed safely from the app. Download it from GitHub instead.",
+  "calendarAddToCalendar": "Add to calendar",
+  "@calendarAddToCalendar": {
+    "description": "Title and button of the screen that sets up a new calendar sync."
+  },
+  "calendarChoiceHidden": "· turned off in calendar app",
+  "@calendarChoiceHidden": {
+    "description": "Appended to a calendar's name in the dropdown when the calendar app hides it."
+  },
+  "calendarChoiceNew": "New calendar \"{name}\"",
+  "@calendarChoiceNew": {
+    "description": "Dropdown item: create a new calendar with this name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a – Exams"
+      }
+    }
+  },
+  "calendarChoiceSkip": "Don't add",
+  "calendarChooseOne": "Choose a calendar for at least one kind.",
+  "calendarCountAdded": "{count} added",
+  "@calendarCountAdded": {
+    "description": "Result of a sync: events added; joined with the others by \", \".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarCountRemoved": "{count} removed",
+  "@calendarCountRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarCountUpdated": "{count} updated",
+  "@calendarCountUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDefaultName": "{state, select, regular{{name} – Timetable} substitution{{name} – Substitutions} exam{{name} – Exams} cancelled{{name} – Cancelled} other{{name} – Timetable}}",
+  "@calendarDefaultName": {
+    "description": "Name of a calendar the app creates in the phone's calendar, per lesson state.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDeleteCount": "Delete ({count})",
+  "@calendarDeleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDeleteLocal": "Delete calendars on this phone",
+  "calendarDeleteLocalBody": "These calendars only exist on this phone. They are deleted with all their events. Syncs using them stop adding to them.",
+  "calendarDeleteLocalTitle": "Delete calendars on this phone?",
+  "calendarDeletedCount": "{count, plural, =1{Deleted 1 calendar.} other{Deleted {count} calendars.}}",
+  "@calendarDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarEmpty": "No timetable is synced to your calendar yet.\n\nOpen a timetable, tap Export, choose \"Calendar (.ics)\" and then \"Add to calendar\".",
+  "calendarErrorAccountRemoved": "The account was removed.",
+  "calendarErrorAppOnly": "Calendars are only available in the app.",
+  "calendarErrorCreateFailed": "Could not create the calendar \"{name}\".",
+  "@calendarErrorCreateFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a – Exams"
+      }
+    }
+  },
+  "calendarErrorLoadFailed": "Could not load the timetable.",
+  "calendarErrorNoAccess": "No calendar access. Allow it in the system settings.",
+  "calendarErrorNoConnection": "No connection.",
+  "calendarErrorOther": "Calendar error: {error}",
+  "@calendarErrorOther": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarGoogleColours": "Set the colours of Google calendars in Google Calendar. The app can only colour calendars it created itself.",
+  "calendarGoogleCreateButton": "Create calendar on the web",
+  "calendarGoogleCreateOnWeb": "For synced calendars, create them in Google Calendar on the web (this is not possible in the Google Calendar app), then come back and choose them below.",
+  "calendarGooglePhoneOnly": "\"New calendar\" only creates a calendar on this phone. It is not synced to your Google account or other devices. Delete such calendars under Menu → Calendar sync → bin icon.",
+  "calendarGoogleSyncOn": "Make sure sync is on: Google Calendar app → Settings → tap the calendar → Sync.",
+  "calendarGoogleTitle": "Sync with your Google account",
+  "calendarGoogleWait": "New calendars can take a long time to reach the phone. If one is missing, wait about 15 minutes and tap ↻ (Refresh) at the top. It should show up then.",
+  "calendarIntro": "Lessons of {name} are added to your calendar. Changes like substitutions and cancellations are updated whenever you open the app.",
+  "@calendarIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a"
+      }
+    }
+  },
+  "calendarKeepUpToDate": "Keep up to date",
+  "calendarKeepUpToDateHint": "Update the calendar when the app is opened",
+  "calendarLastSynced": "Last synced {date}",
+  "@calendarLastSynced": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "11/9/2026 14:05"
+      }
+    }
+  },
+  "calendarManual": "manual",
+  "@calendarManual": {
+    "description": "Subtitle of a sync that only runs when the user taps Sync now."
+  },
+  "calendarNewHintAndroid": "A new calendar only exists on this phone (account \"{account}\"). In Google Calendar, open the menu and turn it on under \"{account}\" if it is not shown.",
+  "@calendarNewHintAndroid": {
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "BetterBetterUntis"
+      }
+    }
+  },
+  "calendarNewHintOther": "New calendars are created in iCloud, or on this device without iCloud.",
+  "calendarNoLocal": "There are no calendars on this phone.",
+  "calendarRefresh": "Refresh calendars",
+  "calendarSaveAndSync": "Save and sync",
+  "calendarSavedGoogleHint": "{counts}. If the new calendars are missing in Google Calendar, turn on \"{account}\" in its menu.",
+  "@calendarSavedGoogleHint": {
+    "placeholders": {
+      "counts": {
+        "type": "String",
+        "example": "12 added"
+      },
+      "account": {
+        "type": "String",
+        "example": "BetterBetterUntis"
+      }
+    }
+  },
+  "calendarStateCancelled": "Cancelled lessons",
+  "calendarStateExam": "Exams",
+  "calendarStateRegular": "Regular lessons",
+  "calendarStateSubstitution": "Substitutions",
+  "calendarStopBody": "Calendars created for this timetable are deleted. Lessons added to your own calendars are removed.",
+  "calendarStopSync": "Stop sync",
+  "calendarStopTitle": "Stop calendar sync?",
+  "calendarStoppedCount": "{count, plural, =1{Stopped 1 sync without a calendar.} other{Stopped {count} syncs without a calendar.}}",
+  "@calendarStoppedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarSyncNow": "Sync now",
+  "calendarSyncedAt": "synced {date}",
+  "@calendarSyncedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "11/9/2026 14:05"
+      }
+    }
+  },
+  "calendarTitle": "Calendar sync",
+  "@calendarTitle": {
+    "description": "Title of the calendar sync screens (timetables kept in the phone's calendar)."
+  },
+  "calendarUpToDate": "Calendar is up to date",
+  "calendarWeeks": "{count} weeks",
+  "@calendarWeeks": {
+    "description": "Subtitle of a sync: how many weeks are synced (2, 4, 8 or 12).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarWeeksAhead": "Weeks ahead",
+  "commonCancel": "Cancel",
+  "commonClear": "Clear",
+  "commonClose": "Close",
+  "commonContinue": "Continue",
+  "commonDone": "Done",
+  "commonOpen": "Open",
+  "commonReset": "Reset",
+  "commonTryAgain": "Try again",
+  "exportAddToCalendar": "Add to calendar",
+  "exportButton": "Export",
+  "@exportButton": {
+    "description": "Button that creates and shares the export file (verb)"
+  },
+  "exportCellReplaced": "{status} (was {names})",
+  "@exportCellReplaced": {
+    "description": "PDF/XLSX cell: state of a substitution and the originally planned names",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Substitution"
+      },
+      "names": {
+        "type": "String",
+        "example": "HUB"
+      }
+    }
+  },
+  "exportColorsSubtitle": "Lesson colors from the timetable settings",
+  "exportColorsTitle": "Include colors",
+  "exportColumnClasses": "Classes",
+  "exportColumnDate": "Date",
+  "exportColumnDay": "Day",
+  "exportColumnEnd": "End",
+  "@exportColumnEnd": {
+    "description": "CSV/XLSX column: end time of the lesson"
+  },
+  "exportColumnInfo": "Info",
+  "exportColumnLesson": "Lesson",
+  "@exportColumnLesson": {
+    "description": "CSV/XLSX column: lesson number(s) from the time grid, e.g. 3 or 1–2"
+  },
+  "exportColumnRooms": "Rooms",
+  "exportColumnStart": "Start",
+  "@exportColumnStart": {
+    "description": "CSV/XLSX column: start time of the lesson"
+  },
+  "exportColumnStatus": "Status",
+  "exportColumnSubject": "Subject",
+  "exportColumnSubjectLong": "Subject (long)",
+  "@exportColumnSubjectLong": {
+    "description": "CSV/XLSX column: long name of the subject"
+  },
+  "exportColumnTeachers": "Teachers",
+  "exportDownloadIcs": "Download .ics",
+  "exportErrorFailed": "Export failed: {error}",
+  "@exportErrorFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportErrorLoad": "Could not load the timetable",
+  "exportErrorNoConnection": "No connection – could not load the timetable.",
+  "exportErrorNoLessons": "No lessons to export",
+  "exportEventCancelled": "Cancelled: {title}",
+  "@exportEventCancelled": {
+    "description": "Calendar event title of a cancelled lesson",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Mathematics"
+      }
+    }
+  },
+  "exportEventClasses": "Classes: {names}",
+  "@exportEventClasses": {
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "1A, 2B"
+      }
+    }
+  },
+  "exportEventExam": "Exam: {title}",
+  "@exportEventExam": {
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Mathematics"
+      }
+    }
+  },
+  "exportEventInsteadOf": "Instead of: {names}",
+  "@exportEventInsteadOf": {
+    "description": "Calendar event description: the originally planned teachers/rooms of a substitution",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "HUB, R1"
+      }
+    }
+  },
+  "exportEventLessonNumbers": "Lesson {numbers}",
+  "@exportEventLessonNumbers": {
+    "description": "Calendar event description: the lesson numbers",
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "1–2"
+      }
+    }
+  },
+  "exportEventSubject": "Subject: {subject}",
+  "@exportEventSubject": {
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "exportEventTeachers": "Teachers: {names}",
+  "@exportEventTeachers": {
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "MUE (Anna Müller)"
+      }
+    }
+  },
+  "exportEventUntitled": "Lesson",
+  "@exportEventUntitled": {
+    "description": "Calendar event title of a lesson without subject or title"
+  },
+  "exportFormatCalendar": "Calendar (.ics)",
+  "@exportFormatCalendar": {
+    "description": "Export format chip: iCalendar file"
+  },
+  "exportIcsRegularHint": "Weekly repeating events until the end of the school year, holidays left out.",
+  "exportIcsWeekHint": "One event per lesson; cancelled lessons are marked as cancelled.",
+  "exportLandscapeSubtitle": "A4, one page",
+  "exportLandscapeTitle": "Landscape",
+  "@exportLandscapeTitle": {
+    "description": "PDF page orientation switch"
+  },
+  "exportNextWeek": "Next week",
+  "exportPdfFooter": "Exported with better-betteruntis · {date}",
+  "@exportPdfFooter": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14 Nov 2026, 08:15"
+      }
+    }
+  },
+  "exportPickWeekHelp": "Pick a day of the week",
+  "exportPreviousWeek": "Previous week",
+  "exportProgressBuildingRegular": "Building regular timetable…",
+  "exportProgressCreating": "Creating {format}…",
+  "@exportProgressCreating": {
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "PDF"
+      }
+    }
+  },
+  "exportProgressDownloading": "Downloading…",
+  "exportProgressExporting": "Exporting…",
+  "exportProgressLoadingWeek": "Loading week…",
+  "exportProgressLoadingWeekOf": "Loading week {current} of {total}…",
+  "@exportProgressLoadingWeekOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportProgressPreparing": "Preparing…",
+  "exportProgressSharing": "Sharing…",
+  "exportRegularHint": "The usual weekly timetable without substitutions or cancellations, derived from the next {weeks} weeks.",
+  "@exportRegularHint": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "exportRegularTimetable": "Regular timetable",
+  "@exportRegularTimetable": {
+    "description": "The usual weekly timetable without substitutions: export option and title of such an export"
+  },
+  "exportSectionFormat": "Format",
+  "exportSectionSeparator": "Separator",
+  "@exportSectionSeparator": {
+    "description": "CSV field separator (comma or semicolon)"
+  },
+  "exportSectionWhat": "What",
+  "@exportSectionWhat": {
+    "description": "Export sheet section: what to export (regular timetable or a specific week)"
+  },
+  "exportSeparatorComma": "Comma ( , )",
+  "exportSeparatorSemicolon": "Semicolon ( ; )",
+  "exportSheetLessons": "Lessons",
+  "@exportSheetLessons": {
+    "description": "Name of the XLSX sheet with one row per lesson"
+  },
+  "exportSheetTimetable": "Timetable",
+  "@exportSheetTimetable": {
+    "description": "Name of the XLSX sheet with the timetable grid"
+  },
+  "exportSpecificWeek": "Specific week",
+  "exportStatusCancelled": "Cancelled",
+  "@exportStatusCancelled": {
+    "description": "State of a lesson in an export: the lesson is cancelled"
+  },
+  "exportStatusExam": "Exam",
+  "exportStatusRegular": "Regular",
+  "@exportStatusRegular": {
+    "description": "State of a lesson in an export (CSV column, PDF/XLSX cell): takes place as planned"
+  },
+  "exportStatusSubstitution": "Substitution",
+  "exportTextSubtitle": "Font sizes, bold subject and centering from the timetable settings",
+  "exportTextTitle": "Use text settings",
+  "exportTitle": "Export timetable",
+  "infocenterAbsence": "Absence",
+  "infocenterAbsenceDeleted": "Absence deleted",
+  "infocenterAbsenceReported": "Absence reported",
+  "infocenterAbsencesBySubject": "Absences by subject",
+  "infocenterAbsencesLoadFailed": "Could not load absences",
+  "infocenterAllAbsences": "All absences",
+  "infocenterAttachment": "Attachment",
+  "@infocenterAttachment": {
+    "description": "Name of an attachment that has no file name."
+  },
+  "infocenterAttachmentsCount": "Attachments ({count})",
+  "@infocenterAttachmentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterAttendanceAll": "Attendance in all subjects",
+  "infocenterAttendanceExplained": "Attendance is the share of lesson time you were there. Cancelled lessons don't count. A lesson counts as missed with any absence in it, also arriving late or leaving early.",
+  "infocenterAttendanceValue": "Attendance {percent}",
+  "@infocenterAttendanceValue": {
+    "description": "Screen-reader label of a subject's attendance bar.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "97 %"
+      }
+    }
+  },
+  "infocenterBySubject": "By subject",
+  "@infocenterBySubject": {
+    "description": "Chip that opens the absences per subject."
+  },
+  "infocenterCannotChangeAbsence": "The school doesn't let you change this absence anymore.",
+  "infocenterCheckConnection": "Check your internet connection and try again.",
+  "infocenterCompleted": "Completed",
+  "infocenterCustom": "Custom",
+  "@infocenterCustom": {
+    "description": "Chip on homework or exams the user added themselves (not from the school)."
+  },
+  "infocenterDelete": "Delete",
+  "infocenterDeleteAbsence": "Delete absence",
+  "infocenterDeleteAbsenceBody": "It will be removed from WebUntis, so the school no longer sees it.",
+  "infocenterDeleteAbsenceTitle": "Delete this absence?",
+  "infocenterDeleteFailed": "Couldn't delete: {error}",
+  "@infocenterDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "No connection"
+      }
+    }
+  },
+  "infocenterDismiss": "Dismiss",
+  "@infocenterDismiss": {
+    "description": "Tooltip: hide the error banner."
+  },
+  "infocenterDone": "Done",
+  "@infocenterDone": {
+    "description": "Chip on completed homework (adjective, not a button)."
+  },
+  "infocenterDueOn": "Due {date}",
+  "@infocenterDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Fri, 14 Nov"
+      }
+    }
+  },
+  "infocenterDueToday": "Due today",
+  "infocenterDueTomorrow": "Due tomorrow",
+  "infocenterDuration": "Duration",
+  "infocenterEditHomework": "Edit homework",
+  "infocenterEnteredBy": "Entered by",
+  "infocenterErrorNoConnection": "No connection.",
+  "infocenterErrorNoRight": "Your school doesn't allow this for your account.",
+  "infocenterErrorTimeout": "The server didn't respond.",
+  "infocenterErrorUnknown": "Something went wrong: {error}",
+  "@infocenterErrorUnknown": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "FormatException"
+      }
+    }
+  },
+  "infocenterExam": "Exam",
+  "infocenterExamDetails": "Exam details",
+  "infocenterExamsLoadFailed": "Could not load exams",
+  "infocenterExamsPast": "Past",
+  "@infocenterExamsPast": {
+    "description": "Section title: exams that are over."
+  },
+  "infocenterExamsPastCount": "Past ({count})",
+  "@infocenterExamsPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterExamsUpcoming": "Upcoming",
+  "@infocenterExamsUpcoming": {
+    "description": "Section title: exams still to come."
+  },
+  "infocenterExcuse": "Excuse",
+  "@infocenterExcuse": {
+    "description": "Label: the excuse status of an absence (noun)."
+  },
+  "infocenterExcuseValue": "Excuse: {status}",
+  "@infocenterExcuseValue": {
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "entschuldigt"
+      }
+    }
+  },
+  "infocenterExcused": "Excused",
+  "infocenterGrade": "Grade: {grade}",
+  "@infocenterGrade": {
+    "placeholders": {
+      "grade": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "infocenterHasAttachments": "Has attachments",
+  "infocenterHomeworkItem": "Homework",
+  "@infocenterHomeworkItem": {
+    "description": "Title of one homework card without a subject (singular)."
+  },
+  "infocenterHomeworkLoadFailed": "Could not load homework",
+  "infocenterHomeworkNext2Weeks": "Next 2 weeks",
+  "infocenterHomeworkPast4Weeks": "Past 4 weeks",
+  "infocenterHomeworkThisWeek": "This week",
+  "infocenterHours": "{hours} h",
+  "@infocenterHours": {
+    "description": "A duration in hours, short.",
+    "placeholders": {
+      "hours": {
+        "type": "String",
+        "example": "2.5"
+      }
+    }
+  },
+  "infocenterInDays": "in {count} days",
+  "@infocenterInDays": {
+    "description": "Countdown to an exam (count is 2 or more).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterInWeeks": "in {count} weeks",
+  "@infocenterInWeeks": {
+    "description": "Countdown to an exam (count is 2 or more).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterInbox": "Inbox",
+  "infocenterInboxEmpty": "Your inbox is empty",
+  "infocenterInboxLoadFailed": "Could not load the inbox",
+  "infocenterLastChangedBy": "Last changed by",
+  "infocenterLessonCount": "{count, plural, =1{1 lesson} other{{count} lessons}}",
+  "@infocenterLessonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterLinkOpenFailed": "Couldn't open the link",
+  "infocenterLoading": "Loading",
+  "@infocenterLoading": {
+    "description": "Screen-reader label of the loading placeholder."
+  },
+  "infocenterMessage": "Message",
+  "infocenterMessageLoadFailed": "Could not load the message",
+  "infocenterMessagesOfTheDay": "Messages of the day",
+  "@infocenterMessagesOfTheDay": {
+    "description": "Title of the messages screen for anonymous (school-only) accounts."
+  },
+  "infocenterMissedLessons": "Missed lessons",
+  "infocenterMotdLoadFailed": "Could not load messages of the day",
+  "infocenterNewestFirst": "Newest first",
+  "infocenterNextDay": "Next day",
+  "infocenterNo": "No",
+  "infocenterNoAbsences": "No absences",
+  "infocenterNoAbsencesInRange": "Nothing recorded in this time range.",
+  "infocenterNoAccountMessage": "Add an account to see its messages.",
+  "infocenterNoAccountTitle": "No account",
+  "infocenterNoExamsNext8Weeks": "Nothing scheduled in the next 8 weeks.",
+  "infocenterNoHomework": "No homework",
+  "infocenterNoHomeworkCheer": "No homework 🎉",
+  "infocenterNoHomeworkPast4Weeks": "No homework in the past four weeks.",
+  "infocenterNoLessonsInRange": "No lessons in this time range",
+  "infocenterNoMatches": "No matches",
+  "infocenterNoMatchesMessage": "No teacher or room matches your search.",
+  "infocenterNoMessagesOnDay": "No messages on this day",
+  "infocenterNoMessagesToday": "No messages today",
+  "infocenterNoOfficeHours": "No office hours",
+  "infocenterNoOfficeHoursAll": "None in the next two weeks.",
+  "infocenterNoOfficeHoursForClass": "None for your class in the next two weeks.",
+  "infocenterNoPastExams": "No exams in the past 8 weeks.",
+  "infocenterNoSubject": "(No subject)",
+  "@infocenterNoSubject": {
+    "description": "A message without a subject line (email subject, not a school subject)."
+  },
+  "infocenterNoUnexcusedAbsences": "No unexcused absences",
+  "infocenterNoUpcomingExams": "No upcoming exams",
+  "infocenterNotAvailableMessage": "Your school doesn't offer this for your account.",
+  "infocenterNotAvailableTitle": "Not available",
+  "infocenterNotCompleted": "Not completed",
+  "infocenterNote": "Note",
+  "infocenterNothingDueNext2Weeks": "Nothing is due in the next two weeks.",
+  "infocenterNothingDueThisWeek": "Nothing is due this week.",
+  "infocenterOfficeHoursLoadFailed": "Could not load office hours",
+  "infocenterOldestFirst": "Oldest first",
+  "infocenterOnlyMyClass": "Only my class",
+  "infocenterOnlyUnexcused": "Only unexcused",
+  "@infocenterOnlyUnexcused": {
+    "description": "Filter chip: show only unexcused absences."
+  },
+  "infocenterOverdue": "Overdue",
+  "infocenterPartialDay": "{lessons, plural, =1{Partial · {affected} of 1 lesson} other{Partial · {affected} of {lessons} lessons}}",
+  "@infocenterPartialDay": {
+    "description": "Chip on an absence that covers only some lessons of the day.",
+    "placeholders": {
+      "affected": {
+        "type": "int"
+      },
+      "lessons": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterPastExamsLoadFailed": "Could not load past exams",
+  "infocenterPatternDay": "EEE, d MMM",
+  "@infocenterPatternDay": {
+    "description": "intl DateFormat pattern (not text): weekday, day and month, e.g. 'Fri, 14 Nov'."
+  },
+  "infocenterPatternDayMonth": "d MMM",
+  "@infocenterPatternDayMonth": {
+    "description": "intl DateFormat pattern (not text): day and month, e.g. '14 Nov'."
+  },
+  "infocenterPatternDayMonthYear": "d MMM yyyy",
+  "@infocenterPatternDayMonthYear": {
+    "description": "intl DateFormat pattern (not text): day, month and year."
+  },
+  "infocenterPatternDayStamp": "EEE, d MMM yyyy, HH:mm",
+  "@infocenterPatternDayStamp": {
+    "description": "intl DateFormat pattern (not text): weekday, date and time."
+  },
+  "infocenterPatternDayYear": "EEE, d MMM yyyy",
+  "@infocenterPatternDayYear": {
+    "description": "intl DateFormat pattern (not text): weekday, day, month and year."
+  },
+  "infocenterPatternStamp": "d MMM yyyy, HH:mm",
+  "@infocenterPatternStamp": {
+    "description": "intl DateFormat pattern (not text): date and time."
+  },
+  "infocenterPercent": "{value} %",
+  "@infocenterPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "97.5"
+      }
+    }
+  },
+  "infocenterPreviousDay": "Previous day",
+  "infocenterRangeDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@infocenterRangeDays": {
+    "description": "Time range of the absences list: the last N days.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterRangeSchoolYear": "School year",
+  "infocenterRangeUpToToday": "{range}, up to today",
+  "@infocenterRangeUpToToday": {
+    "placeholders": {
+      "range": {
+        "type": "String",
+        "example": "School year"
+      }
+    }
+  },
+  "infocenterReason": "Reason",
+  "infocenterRecordLoadFailed": "Couldn't load who entered this absence.",
+  "infocenterRegistered": "Registered",
+  "@infocenterRegistered": {
+    "description": "The user is signed up for this office hour."
+  },
+  "infocenterRegistrationPossible": "Registration possible",
+  "infocenterReportAbsence": "Report absence",
+  "@infocenterReportAbsence": {
+    "description": "Button and screen title: report an absence to the school."
+  },
+  "infocenterReportBlocked": "Your school doesn't allow reporting absences for this account. Please contact the school directly.",
+  "infocenterReportChild": "Child",
+  "infocenterReportChooseChild": "Choose a child.",
+  "infocenterReportChooseReason": "Choose a reason.",
+  "infocenterReportEndBeforeStart": "The end must be after the start.",
+  "infocenterReportErrorNoRight": "Your school doesn't allow reporting absences for this account.",
+  "infocenterReportErrorOffline": "No connection. Please try again when online.",
+  "infocenterReportErrorTimeout": "The server didn't respond. Please try again.",
+  "infocenterReportFooter": "The school sees the absence right away; whether it is excused is decided by the school.",
+  "infocenterReportFrom": "From",
+  "infocenterReportNoReasons": "The school offers no absence reasons; the absence is sent without one.",
+  "infocenterReportNoteHint": "e.g. ill with a fever",
+  "infocenterReportNoteLabel": "Note (optional)",
+  "infocenterReportNoteTooLong": "The note is too long (max. {max} characters).",
+  "@infocenterReportNoteTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterReportReasonsFailed": "Could not load the absence reasons: {error}",
+  "@infocenterReportReasonsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "No connection."
+      }
+    }
+  },
+  "infocenterReportReasonsNotice": "Reasons from the school data are shown ({notice}).",
+  "@infocenterReportReasonsNotice": {
+    "placeholders": {
+      "notice": {
+        "type": "String",
+        "example": "HTTP 403"
+      }
+    }
+  },
+  "infocenterReportSend": "Send",
+  "infocenterReportTooLong": "An absence can last at most a year.",
+  "infocenterReportUntil": "Until",
+  "infocenterReportWholeDay": "Whole school day",
+  "infocenterRetry": "Retry",
+  "infocenterSearchTeachersRooms": "Search teachers or rooms",
+  "infocenterShowingSavedData": "{error} Showing saved data.",
+  "@infocenterShowingSavedData": {
+    "description": "Banner when a refresh failed but cached data is shown; {error} is a full sentence.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "No connection."
+      }
+    }
+  },
+  "infocenterStatus": "Status",
+  "infocenterSubjectMissed": "Missed {missed} of {lessons} lessons",
+  "@infocenterSubjectMissed": {
+    "placeholders": {
+      "missed": {
+        "type": "int"
+      },
+      "lessons": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterSubjectNoAbsences": "{lessons, plural, =1{No absences · 1 lesson} other{No absences · {lessons} lessons}}",
+  "@infocenterSubjectNoAbsences": {
+    "placeholders": {
+      "lessons": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterSubjectUnexcused": "{count} unexcused",
+  "@infocenterSubjectUnexcused": {
+    "description": "Number of missed lessons of a subject that are unexcused.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infocenterSummaryAbsences": "Absences",
+  "@infocenterSummaryAbsences": {
+    "description": "Label under the number of absences in the summary card."
+  },
+  "infocenterSummaryTotal": "Total",
+  "@infocenterSummaryTotal": {
+    "description": "Label under the total hours of absence in the summary card."
+  },
+  "infocenterTabAbsences": "Absences",
+  "@infocenterTabAbsences": {
+    "description": "Title of the absences screen and its side-menu entry."
+  },
+  "infocenterTabExams": "Exams",
+  "@infocenterTabExams": {
+    "description": "Title of the exams screen and its side-menu entry."
+  },
+  "infocenterTabHomework": "Homework",
+  "@infocenterTabHomework": {
+    "description": "Title of the homework screen and its side-menu entry."
+  },
+  "infocenterTabMessages": "Messages",
+  "@infocenterTabMessages": {
+    "description": "Title of the messages screen and its side-menu entry."
+  },
+  "infocenterTabOfficeHours": "Office hours",
+  "@infocenterTabOfficeHours": {
+    "description": "Title of the teachers' office hours screen and its side-menu entry."
+  },
+  "infocenterTeacher": "Teacher",
+  "@infocenterTeacher": {
+    "description": "Fallback name of a teacher without a name."
+  },
+  "infocenterTimeRange": "Time range",
+  "infocenterTimetableLoadFailed": "Could not load the timetable",
+  "infocenterTimetableNeeded": "The lessons are needed to work out the attendance.",
+  "infocenterToday": "Today",
+  "infocenterTomorrow": "Tomorrow",
+  "infocenterUnexcused": "Unexcused",
+  "@infocenterUnexcused": {
+    "description": "Status of an absence (chip, summary label)."
+  },
+  "infocenterUnknownSender": "Unknown sender",
+  "infocenterUpcoming": "Upcoming",
+  "@infocenterUpcoming": {
+    "description": "Status of an absence that lies in the future."
+  },
+  "infocenterUserParent": "Parent ({user})",
+  "@infocenterUserParent": {
+    "placeholders": {
+      "user": {
+        "type": "String",
+        "example": "mum@example.com"
+      }
+    }
+  },
+  "infocenterUserTeacher": "Teacher ({user})",
+  "@infocenterUserTeacher": {
+    "placeholders": {
+      "user": {
+        "type": "String",
+        "example": "Fch"
+      }
+    }
+  },
+  "infocenterUserYou": "You",
+  "@infocenterUserYou": {
+    "description": "Who entered an absence: this account."
+  },
+  "infocenterWasDueOn": "Was due {date}",
+  "@infocenterWasDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Fri, 14 Nov"
+      }
+    }
+  },
+  "infocenterWasDueYesterday": "Was due yesterday",
+  "infocenterWhen": "When",
+  "infocenterWholeDay": "Whole day",
+  "infocenterYes": "Yes",
+  "infocenterYesterday": "Yesterday",
+  "infocenterYourHomework": "Your homework",
+  "@infocenterYourHomework": {
+    "description": "Screen-reader label of the icon on homework the user added."
+  },
+  "loginAccountNotSaved": "Logged in, but the account couldn't be saved on this device. Please try again.",
+  "loginAddAnotherBody": "Same school or a different one — switch between them anytime.",
+  "loginAddAnotherTitle": "Add another account",
+  "loginAdvanced": "Advanced",
+  "@loginAdvanced": {
+    "description": "Expandable section of the login form with the server field."
+  },
+  "loginAlreadyAddedBody": "{account} at {school} is already on this device.",
+  "@loginAlreadyAddedBody": {
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "Max Mustermann"
+      },
+      "school": {
+        "type": "String",
+        "example": "Gymnasium Musterstadt"
+      }
+    }
+  },
+  "loginAlreadyAddedTitle": "Already added",
+  "loginAnonymous": "Log in anonymously",
+  "loginAnonymousBody": "View the school's public timetable without an account (if your school allows it).",
+  "loginChangeSchool": "Change",
+  "@loginChangeSchool": {
+    "description": "Button on the school card of the login form: go back and pick another school."
+  },
+  "loginClearSearch": "Clear",
+  "@loginClearSearch": {
+    "description": "Tooltip of the button that clears the school search field."
+  },
+  "loginDemoUnavailable": "The demo isn't available right now. {message}",
+  "@loginDemoUnavailable": {
+    "description": "Snack bar when the demo login failed; message is the login error.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "loginDisclaimer": "BetterBetterUntis is an independent app. It is not affiliated with, endorsed by or connected to Untis GmbH in any way. WebUntis is a trademark of Untis GmbH.",
+  "loginEnterManually": "Enter details manually",
+  "loginErrorClientTime": "Your device clock seems off. Turn on automatic date & time in your device settings, then try again.",
+  "loginErrorGeneric": "Something went wrong. Please try again.",
+  "loginErrorLocked": "This account is temporarily locked after too many attempts. Wait a bit, then try again.",
+  "loginErrorNetwork": "Couldn't reach the server. Check your internet connection and try again.",
+  "loginErrorNoPublicAccess": "This school doesn't offer a public timetable. Log in with your own account instead.",
+  "loginErrorNoRight": "Your account isn't allowed to use the mobile app. Ask your school's WebUntis admin.",
+  "loginErrorOther": "Login failed ({code}). {message}",
+  "@loginErrorOther": {
+    "description": "Unknown login error: Untis error code and the server's (untranslated) message.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "-8998"
+      },
+      "message": {
+        "type": "String",
+        "example": "Unknown error"
+      }
+    }
+  },
+  "loginErrorPassword": "That username and password don't match. Check them and try again.",
+  "loginErrorSchool": "We couldn't find that school on the server. Check the school name.",
+  "loginErrorTimeout": "The server didn't answer in time. If you just mistyped your password, Untis may be slowing down repeated attempts. Wait a minute, check your password, and try again.",
+  "loginErrorTooManyResults": "Too many schools match. Be more specific.",
+  "loginErrorTwoFactor": "This account needs a two-factor code.",
+  "loginFindSchoolBody": "Type its name or city, e.g. \"Goethe Gymnasium Berlin\". Add as many schools and accounts as you like.",
+  "loginFindSchoolTitle": "Find your school",
+  "loginFormManualTitle": "Enter details",
+  "loginHidePassword": "Hide password",
+  "loginIdAustriaIntro": "Untis apps can't log in with ID Austria directly. Instead, log in once on the web and scan the code WebUntis shows you.",
+  "loginIdAustriaIntroNote": "Easiest on a computer or a second device, so you can scan the screen with this phone.",
+  "loginIdAustriaOpenPortal": "Open bildung.gv.at",
+  "loginIdAustriaRequired": "My school requires parents' accounts to log in with ID Austria",
+  "loginIdAustriaStep1Body": "Open bildung.gv.at in a browser, choose \"Login\" and sign in with ID Austria.",
+  "loginIdAustriaStep1Title": "Log in to bildung.gv.at with ID Austria",
+  "loginIdAustriaStep2Body": "In the portal, open your child's school's WebUntis (the WebUntis tile or link).",
+  "loginIdAustriaStep2Title": "Open WebUntis",
+  "loginIdAustriaStep3Body": "In WebUntis, click your name / profile picture to open your profile, then the tab \"Freigaben\" (Sharing). Next to \"Zugriff über Untis Mobile\" (Access via Untis Mobile) click \"Anzeigen\" (Display).",
+  "loginIdAustriaStep3Title": "Show the QR code",
+  "loginIdAustriaStep4Body": "Tap the button below and point the camera at the code. If WebUntis is open on this phone, use \"Paste link instead\" on the scanner screen.",
+  "loginIdAustriaStep4Title": "Scan it with this app",
+  "loginIdAustriaTitle": "Log in with ID Austria",
+  "loginLogIn": "Log in",
+  "@loginLogIn": {
+    "description": "Title of the credentials form and its submit button."
+  },
+  "loginNoSchoolsBody": "Nothing matches \"{query}\". Check the spelling, try the city, or scan the QR code from your WebUntis profile.",
+  "@loginNoSchoolsBody": {
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "Goethe"
+      }
+    }
+  },
+  "loginNoSchoolsTitle": "No schools found",
+  "loginNotListed": "Not listed? Enter details manually",
+  "loginOk": "OK",
+  "loginOr": "or",
+  "@loginOr": {
+    "description": "Divider between the school search and the other ways to log in."
+  },
+  "loginPassword": "Password",
+  "loginPasswordEmpty": "Enter your password",
+  "loginPasswordNote": "Your password is only used to sign in and is never stored. The app keeps a secure key on this device.",
+  "loginProfileName": "Profile name (optional)",
+  "loginProfileNameHelper": "Shown in the account switcher, e.g. \"Me\" or \"Little sister\"",
+  "loginQrCameraDenied": "Camera access is off. Allow it in Settings, or paste the link instead.",
+  "loginQrCameraFailed": "The camera couldn't start. You can paste the link instead.",
+  "loginQrFlashlight": "Flashlight",
+  "loginQrInstructions": "Open WebUntis in a browser, go to your profile → \"Data access\" and point the camera at the QR code.",
+  "loginQrInvalid": "That's not a WebUntis login code. In WebUntis, open your profile → \"Data access\" to show the right one.",
+  "loginQrPasteLink": "Paste link instead",
+  "loginQrPasteTitle": "Paste login link",
+  "loginQrSchoolNotFound": "The school \"{school}\" from this code couldn't be found.",
+  "@loginQrSchoolNotFound": {
+    "placeholders": {
+      "school": {
+        "type": "String",
+        "example": "gym-musterstadt"
+      }
+    }
+  },
+  "loginQrSigningIn": "Signing in…",
+  "loginQrTip": "Tip: in WebUntis on the web, open your profile → \"Freigaben\" (Sharing) to show a login QR code.",
+  "loginQrUseLink": "Use link",
+  "loginRetry": "Retry",
+  "loginScanQr": "Scan QR code",
+  "loginSchoolField": "School name or ID",
+  "loginSchoolFieldEmpty": "Enter your school",
+  "loginSchoolFieldHelper": "As shown on your WebUntis login page, e.g. \"gym-musterstadt\"",
+  "loginSchoolNotFound": "We couldn't find a school called \"{name}\". Use the exact school name from the WebUntis login page, or set the server under Advanced.",
+  "@loginSchoolNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "gym-musterstadt"
+      }
+    }
+  },
+  "loginSearchFailed": "Couldn't search",
+  "loginSearchHint": "School name or city",
+  "loginSearching": "Searching schools…",
+  "loginServer": "Server",
+  "loginServerHelper": "Only change this if your school uses its own server.",
+  "loginServerHelperManual": "Optional. Skips the school lookup.",
+  "loginServerInvalid": "That doesn't look like a server address",
+  "loginShowPassword": "Show password",
+  "loginSignedInAs": "Signed in as {name}",
+  "@loginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Max Mustermann"
+      }
+    }
+  },
+  "loginSwitchToIt": "Switch to it",
+  "@loginSwitchToIt": {
+    "description": "Dialog button: switch to the account that is already on this device."
+  },
+  "loginTagline": "Your timetable — fast, clear and available offline.",
+  "loginTooManyBody": "Lots of schools match. Add the city or more of the name, e.g. \"Humboldt Köln\".",
+  "loginTooManyTitle": "Too many results — be more specific",
+  "loginTryDemo": "Try the demo",
+  "loginTwoFactorBody": "Your account is protected with two-factor authentication. Enter the 6-digit code from your authenticator app.",
+  "loginTwoFactorTitle": "Two-factor code",
+  "loginTwoFactorVerify": "Verify",
+  "loginTwoFactorWrongCode": "That code didn't work. Codes change every 30 seconds — try the current one.",
+  "loginUsername": "Username",
+  "loginUsernameEmpty": "Enter your username",
+  "loginWelcomeTo": "Welcome to",
+  "@loginWelcomeTo": {
+    "description": "Welcome screen, line above the app name \"BetterBetterUntis\"."
+  },
+  "notificationsAsPlanned": "{lesson} takes place as planned",
+  "@notificationsAsPlanned": {
+    "description": "A cancellation/substitution was withdrawn",
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "notificationsAsPlannedBody": "Your timetable is as planned.",
+  "notificationsCancelled": "{lesson} cancelled",
+  "@notificationsCancelled": {
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "notificationsChangeCount": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@notificationsChangeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsChanged": "{lesson} changed",
+  "@notificationsChanged": {
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "notificationsChannelChanges": "Changes",
+  "@notificationsChannelChanges": {
+    "description": "Android notification channel name"
+  },
+  "notificationsChannelChangesDescription": "Substitutions, cancellations, room changes and new messages",
+  "notificationsChannelDaily": "Daily summary and reminders",
+  "@notificationsChannelDaily": {
+    "description": "Android notification channel name"
+  },
+  "notificationsChannelDailyDescription": "Today's changes and tests, and reminders about tests and homework, at the time you chose",
+  "notificationsComingUp": "Coming up",
+  "@notificationsComingUp": {
+    "description": "Title of the reminders notification (upcoming tests and homework)"
+  },
+  "notificationsElementClass": "class",
+  "notificationsElementRemoved": "no {element} {name}",
+  "@notificationsElementRemoved": {
+    "description": "A teacher/room/… was removed from a lesson",
+    "placeholders": {
+      "element": {
+        "type": "String",
+        "example": "room"
+      },
+      "name": {
+        "type": "String",
+        "example": "R1"
+      }
+    }
+  },
+  "notificationsElementRoom": "room",
+  "notificationsElementSubject": "subject",
+  "notificationsElementTeacher": "teacher",
+  "@notificationsElementTeacher": {
+    "description": "Kind of element in a change line, e.g. \"teacher MUE → HUB\""
+  },
+  "notificationsExtraLesson": "{lesson}: extra lesson ({details})",
+  "@notificationsExtraLesson": {
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "PH"
+      },
+      "details": {
+        "type": "String",
+        "example": "teacher MUE, room R1"
+      }
+    }
+  },
+  "notificationsHomework": "Homework",
+  "@notificationsHomework": {
+    "description": "A homework without subject or text"
+  },
+  "notificationsLesson": "Lesson",
+  "@notificationsLesson": {
+    "description": "Name of a lesson without subject or title in a notification"
+  },
+  "notificationsMessagesTitle": "{count, plural, =1{New message} other{{count} new messages}}",
+  "@notificationsMessagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMore": "+{count} more",
+  "@notificationsMore": {
+    "description": "Last line of a notification when lines were left out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsNoChanges": "no changes",
+  "notificationsNoSubject": "(no subject)",
+  "@notificationsNoSubject": {
+    "description": "An inbox message without a subject line"
+  },
+  "notificationsOwn": "{label} (own)",
+  "@notificationsOwn": {
+    "description": "A test or homework the user added themselves",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Maths"
+      }
+    }
+  },
+  "notificationsReminderHomework": "Homework for {day}: {label}",
+  "@notificationsReminderHomework": {
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue 18.11."
+      },
+      "label": {
+        "type": "String",
+        "example": "English: p. 34"
+      }
+    }
+  },
+  "notificationsReminderTest": "Test {day} {time}: {label}",
+  "@notificationsReminderTest": {
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue 18.11."
+      },
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "label": {
+        "type": "String",
+        "example": "Maths"
+      }
+    }
+  },
+  "notificationsSummaryTest": "Test {time}: {label}",
+  "@notificationsSummaryTest": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "label": {
+        "type": "String",
+        "example": "Maths · Schularbeit"
+      }
+    }
+  },
+  "notificationsTest": "Test",
+  "@notificationsTest": {
+    "description": "An exam without subject or name"
+  },
+  "notificationsTestCount": "{count, plural, =1{1 test} other{{count} tests}}",
+  "@notificationsTestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsTimetableTitle": "{count, plural, =1{Timetable change} other{Timetable changes}}",
+  "@notificationsTimetableTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBoldSubject": "Bold subject",
+  "settingsCenterText": "Center text",
+  "settingsCenterTextHint": "Center lesson text horizontally and vertically",
+  "settingsDetailSize": "Teacher & room size",
+  "@settingsDetailSize": {
+    "description": "Slider: font size of teacher and room on lesson cards."
+  },
+  "settingsKindCancelled": "Cancelled",
+  "@settingsKindCancelled": {
+    "description": "Lesson state label (colour setting and preview label)."
+  },
+  "settingsKindExam": "Exam",
+  "settingsKindLessons": "{kind, select, regular{Regular lessons} irregular{Substitution lessons} cancelled{Cancelled lessons} exam{Exam lessons} other{Lessons}}",
+  "@settingsKindLessons": {
+    "description": "Title of the colour picker for one lesson state.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsKindRegular": "Regular",
+  "@settingsKindRegular": {
+    "description": "Lesson state: a normal lesson (colour setting and preview label)."
+  },
+  "settingsKindResetColor": "{kind, select, regular{Reset regular color} irregular{Reset substitution color} cancelled{Reset cancelled color} exam{Reset exam color} other{Reset color}}",
+  "@settingsKindResetColor": {
+    "description": "Tooltip of the reset button of one lesson state's colour.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsKindSchoolColor": "School color",
+  "@settingsKindSchoolColor": {
+    "description": "Preview label: a lesson in the colour the school set for its subject."
+  },
+  "settingsKindSubstitution": "Substitution",
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings entry (web version only) to pick the app's language."
+  },
+  "settingsLanguageBrowser": "Browser language",
+  "@settingsLanguageBrowser": {
+    "description": "Language option: follow the web browser's language (default)."
+  },
+  "settingsLanguageSynced": "With sync on, your other web versions use it too.",
+  "@settingsLanguageSynced": {
+    "description": "Note in the language dialog: the choice is synced to other web versions (not to the Android/iOS app)."
+  },
+  "settingsModeBorder": "Border",
+  "@settingsModeBorder": {
+    "description": "Segmented button: colour only the lesson card's border."
+  },
+  "settingsModeBorderTooltip": "Color only the border",
+  "settingsModeFill": "Fill",
+  "@settingsModeFill": {
+    "description": "Segmented button: colour the whole lesson card."
+  },
+  "settingsModeFillTooltip": "Color the whole lesson",
+  "settingsNotifDailySummary": "Daily summary",
+  "settingsNotifDailySummaryHint": "Today's changes and tests (also your own) at {time}. Changes found after that are notified right away.",
+  "@settingsNotifDailySummaryHint": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "07:00"
+      }
+    }
+  },
+  "settingsNotifDaysAhead": "Days ahead",
+  "settingsNotifDaysAheadValue": "{count, plural, =0{Today only} =1{Today and the next school day} other{Today and the next {count} school days}}",
+  "@settingsNotifDaysAheadValue": {
+    "description": "For which days timetable changes are notified.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotifEnabled": "Notify about changes",
+  "settingsNotifEnabledHint": "Changes, new messages, the daily summary and reminders",
+  "settingsNotifEveryDay": "Every day",
+  "@settingsNotifEveryDay": {
+    "description": "Section heading: the daily summary and reminders."
+  },
+  "settingsNotifExactTime": "Allow exact time",
+  "settingsNotifExactTimeHint": "Without “Alarms & reminders”, Android shows the daily notifications some minutes late.",
+  "@settingsNotifExactTimeHint": {
+    "description": "“Alarms & reminders” is the name of the Android permission in the system settings."
+  },
+  "settingsNotifForAccount": "For {account}",
+  "@settingsNotifForAccount": {
+    "description": "Heading: the notification settings apply to this account.",
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "Max Muster (HTL Demo)"
+      }
+    }
+  },
+  "settingsNotifHomework": "Homework",
+  "@settingsNotifHomework": {
+    "description": "Reminder before homework is due."
+  },
+  "settingsNotifHowAndroid": "The app checks when you open it, every 15 minutes while it is open, and in the background every 15 minutes on school days from an hour before the daily time until 18:00, else about every 45 minutes (Android decides the exact time, e.g. later in battery saver).",
+  "settingsNotifHowForeground": "The app checks when you open it and every 15 minutes while it is open. The daily notifications come at their time also when the app is closed, with what the app knew when it last checked; changes are only found while the app is open.",
+  "@settingsNotifHowForeground": {
+    "description": "How notifications work on platforms without background checks."
+  },
+  "settingsNotifHowIos": "The app checks when you open it, every 15 minutes while it is open, and in the background when iOS lets it: at most every 15 minutes, usually less often (iOS decides, depending on how often you use the app). Background checks need Background App Refresh, don't run after you swipe the app away, and only start once the phone has been unlocked after turning it on.",
+  "settingsNotifHowWeb": "In the browser, changes are shown inside the app while it is open (no notifications while the page is closed).",
+  "settingsNotifMessages": "New messages",
+  "settingsNotifMessagesHint": "Unread messages in the inbox",
+  "settingsNotifNoAccount": "No account selected",
+  "settingsNotifNotAllowed": "Notifications are not allowed for this app. Allow them in the system settings, then turn them on here.",
+  "settingsNotifOff": "Off",
+  "@settingsNotifOff": {
+    "description": "Dropdown item: no reminder."
+  },
+  "settingsNotifPrivacy": "Everything stays on this device: the app asks WebUntis itself with your login, nothing goes through another server. Each change is notified once; the first check only remembers what is there already. With sync on, these options (not the switch at the top) reach your other devices.",
+  "settingsNotifReminder": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@settingsNotifReminder": {
+    "description": "When a reminder before a test or homework comes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotifSummaryWebNote": "In the browser, the summary shows when the app is open at or after that time.",
+  "settingsNotifTests": "Tests",
+  "@settingsNotifTests": {
+    "description": "Reminder before tests/exams."
+  },
+  "settingsNotifTime": "Time",
+  "@settingsNotifTime": {
+    "description": "Time of day of the daily summary and reminders."
+  },
+  "settingsNotifTimeHint": "Of the summary and the reminders",
+  "settingsNotifTimePickerTitle": "Daily notifications at",
+  "@settingsNotifTimePickerTitle": {
+    "description": "Title of the time picker for the daily summary and reminders."
+  },
+  "settingsNotifTimetable": "Timetable changes",
+  "settingsNotifTimetableHint": "In your own timetable",
+  "settingsNotifications": "Notifications",
+  "settingsNotificationsOffHint": "Substitutions, cancellations, new messages",
+  "@settingsNotificationsOffHint": {
+    "description": "Subtitle of the Notifications entry when they are off: what they are about."
+  },
+  "settingsNotificationsOn": "On",
+  "@settingsNotificationsOn": {
+    "description": "Subtitle of the Notifications entry when they are turned on."
+  },
+  "settingsPickerHexError": "Use #RGB, #RRGGBB or #AARRGGBB",
+  "settingsPickerHexLabel": "Hex code",
+  "settingsPickerHue": "Hue",
+  "settingsPickerResetToDefault": "Reset to default",
+  "settingsPickerSwatch": "Color {hex}",
+  "@settingsPickerSwatch": {
+    "description": "Screen reader label of a preset colour.",
+    "placeholders": {
+      "hex": {
+        "type": "String",
+        "example": "#e57373"
+      }
+    }
+  },
+  "settingsPreview": "Preview",
+  "@settingsPreview": {
+    "description": "Heading above the sample lessons at the top of the settings screen."
+  },
+  "settingsResetAll": "Reset all",
+  "@settingsResetAll": {
+    "description": "App bar button: reset every setting on this screen."
+  },
+  "settingsResetDone": "Settings reset",
+  "@settingsResetDone": {
+    "description": "Snack bar after Reset all (past participle: the settings were reset)."
+  },
+  "settingsSchoolColors": "School colors",
+  "settingsSchoolColorsHint": "Use the subject colors set by your school for regular lessons and substitutions",
+  "settingsSectionLessonColors": "Lesson colors",
+  "settingsSectionLessons": "Lessons",
+  "settingsSectionText": "Text",
+  "@settingsSectionText": {
+    "description": "Section heading: font size, bold, centering of the lesson text."
+  },
+  "settingsShowCancelled": "Show cancelled lessons",
+  "settingsSubjectColorDefault": "Default",
+  "@settingsSubjectColorDefault": {
+    "description": "Subtitle of a subject without its own colour."
+  },
+  "settingsSubjectColors": "Subject colors",
+  "settingsSubjectColorsCount": "{count} custom",
+  "@settingsSubjectColorsCount": {
+    "description": "Subtitle of Subject colors: how many subjects have their own colour.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSubjectColorsEmpty": "No subjects known yet. Open a timetable first.",
+  "settingsSubjectColorsHint": "Own colors for single subjects",
+  "settingsSubjectColorsResetDone": "Subject colors reset",
+  "settingsSubjectColorsSearch": "Search subjects",
+  "settingsSubjectResetColor": "Reset {subject} color",
+  "@settingsSubjectResetColor": {
+    "description": "Tooltip of the reset button of one subject's colour.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "settingsSubjectSize": "Subject size",
+  "@settingsSubjectSize": {
+    "description": "Slider: font size of the subject on lesson cards."
+  },
+  "settingsThemeDefault": "Theme default",
+  "@settingsThemeDefault": {
+    "description": "Subtitle of a lesson colour that is not customised (the app theme's colour)."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen (lesson colors, text, notifications)."
+  },
+  "settingsUndo": "Undo",
+  "shellAccessibility": "Accessibility",
+  "shellBrowseAddFavourite": "Add to favourites",
+  "shellBrowseAllClasses": "All classes",
+  "@shellBrowseAllClasses": {
+    "description": "Browse timetables: heading of the full list below the favourites."
+  },
+  "shellBrowseAllRooms": "All rooms",
+  "shellBrowseAllTeachers": "All teachers",
+  "shellBrowseBuiltFromClasses": "Built from class timetables — may miss lessons without a class.",
+  "shellBrowseClasses": "Classes",
+  "shellBrowseDiscoverHint": "Teachers aren't shared with students at your school. Scan all class timetables of this week to find them.",
+  "shellBrowseFavourites": "Favourites",
+  "shellBrowseListEmpty": "Nothing here — your school may not share this list.",
+  "shellBrowseNoConnection": "No connection. Try again later.",
+  "shellBrowseNothingYet": "Nothing here yet.",
+  "shellBrowseRemoveFavourite": "Remove from favourites",
+  "shellBrowseRooms": "Rooms",
+  "shellBrowseScan": "Scan classes",
+  "shellBrowseScanAgain": "Scan again",
+  "shellBrowseScanFailed": "Scan failed: {message}",
+  "@shellBrowseScanFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Server error"
+      }
+    }
+  },
+  "shellBrowseScanning": "Scanning classes…",
+  "shellBrowseScanningProgress": "Scanning {done} / {total} classes…",
+  "@shellBrowseScanningProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shellBrowseSearchHint": "Search classes, teachers, rooms",
+  "shellBrowseTeachers": "Teachers",
+  "shellBrowseTimetables": "Browse timetables",
+  "@shellBrowseTimetables": {
+    "description": "Side-menu entry: look at the timetable of any class, teacher or room."
+  },
+  "shellBrowseTimetablesSubtitle": "Classes, teachers, rooms",
+  "shellCalendarSync": "Calendar sync",
+  "@shellCalendarSync": {
+    "description": "Side-menu entry: copy the timetable into the phone's calendars."
+  },
+  "shellDebugRawApi": "Debug: raw API data",
+  "shellDragToMove": "Drag to move {item}",
+  "@shellDragToMove": {
+    "description": "Screen reader label of the drag handle of a side-menu entry in edit mode.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "Settings"
+      }
+    }
+  },
+  "shellEditMenu": "Edit menu",
+  "@shellEditMenu": {
+    "description": "Side menu: button/entry that opens the edit mode (choose and reorder entries)."
+  },
+  "shellEditMenuHint": "Choose what the menu shows. The others are under \"More\". Drag to reorder.",
+  "shellGetApp": "Get the app",
+  "@shellGetApp": {
+    "description": "Side-menu entry (web version only): download the Android/iOS app."
+  },
+  "shellGetAppSubtitle": "Android and iOS",
+  "shellManageAccounts": "Manage accounts",
+  "shellMore": "More",
+  "@shellMore": {
+    "description": "Side-menu row that expands the entries the user moved out of the menu."
+  },
+  "shellMyTimetable": "My timetable",
+  "@shellMyTimetable": {
+    "description": "Side-menu entry: the user's own timetable (home screen)."
+  },
+  "shellSettings": "Settings",
+  "shellSync": "Sync",
+  "@shellSync": {
+    "description": "Side-menu entry: sync notes and settings between the user's devices."
+  },
+  "shellSyncSubtitle": "Notes on all your devices",
+  "shellTeacherNoticeIntro": "This app can show teachers' timetables. Please don't use them to find a free period to call or visit a teacher: that time belongs to their work.",
+  "shellTeacherNoticeNotFree": "A period that looks free often isn't: hall duty (Gangaufsicht), on-call duty, meetings and other school tasks usually don't appear in the timetable because of the way timetables are generated.",
+  "shellTeacherNoticeOfficeHours": "To talk to a teacher, use their office hours (side menu → Office hours) or contact them through the school.",
+  "shellTeacherNoticeOpenOfficeHours": "Open office hours",
+  "shellTeacherNoticePromise": "I won't use teacher timetables to contact teachers in their free periods.",
+  "shellTeacherNoticeTitle": "About teacher timetables",
+  "shellUnderMore": "Under \"More\"",
+  "@shellUnderMore": {
+    "description": "Edit mode of the side menu: subtitle of an entry that is hidden under More."
+  },
+  "shellUpdateDownloading": "Downloading…",
+  "shellUpdateDownloadingPercent": "Downloading… {percent} %",
+  "@shellUpdateDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "shellUpdateErrorGitHub": "{error} You can also download it from GitHub.",
+  "@shellUpdateErrorGitHub": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Update failed."
+      }
+    }
+  },
+  "shellUpdateFailed": "Update failed.",
+  "shellUpdateInstalling": "Installing… Confirm in the system dialog. If Android says this app may not install unknown apps, allow it in the settings it offers, then tap Update now again.",
+  "shellUpdateLater": "Later",
+  "shellUpdateNeedsPermission": "Allow BetterBetterUntis to install apps (\"Install unknown apps\" in the settings), then come back and tap Update now again.",
+  "shellUpdateNow": "Update now",
+  "shellUpdateOpenGitHub": "Open GitHub",
+  "shellUpdateOpenStore": "Open {store}",
+  "@shellUpdateOpenStore": {
+    "placeholders": {
+      "store": {
+        "type": "String",
+        "example": "SideStore"
+      }
+    }
+  },
+  "shellUpdateStoreHint": "Open {store} and update BetterBetterUntis there (My Apps). It can take a few minutes to show up.",
+  "@shellUpdateStoreHint": {
+    "placeholders": {
+      "store": {
+        "type": "String",
+        "example": "SideStore"
+      }
+    }
+  },
+  "shellUpdateTitle": "Update available",
+  "shellUpdateVersions": "Version {latest} is available. You have {current}.",
+  "@shellUpdateVersions": {
+    "placeholders": {
+      "latest": {
+        "type": "String",
+        "example": "0.5.21"
+      },
+      "current": {
+        "type": "String",
+        "example": "0.5.20"
+      }
+    }
+  },
+  "shellVersionFooter": "Version {version} · {channel}",
+  "@shellVersionFooter": {
+    "description": "Bottom of the side menu.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.5.20 (233)"
+      },
+      "channel": {
+        "type": "String",
+        "example": "beta"
+      }
+    }
+  },
+  "shellWhatsNew": "What's new",
+  "@shellWhatsNew": {
+    "description": "Side-menu entry and title of the release notes dialog/screen."
+  },
+  "shellWhatsNewAllReleases": "All releases on GitHub",
+  "shellWhatsNewLoadFailed": "Couldn't load the release notes.",
+  "shellWhatsNewNone": "No release notes available.",
+  "shellWhatsNewSubtitle": "Release notes",
+  "shellWhatsNewVersion": "Version {version}",
+  "@shellWhatsNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.5.20"
+      }
+    }
+  },
+  "syncAccountHint": "This identifies you if you ask for your data to be deleted.",
+  "syncAccountId": "Sync account: {id}",
+  "@syncAccountId": {
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "demo-school · 1234 · demo.webuntis.com"
+      }
+    }
+  },
+  "syncAccountLabel": "Sync account",
+  "@syncAccountLabel": {
+    "description": "Label above the sync identity (school · user id · server)."
+  },
+  "syncAgree": "I agree",
+  "syncAlreadySyncsBody": "Sync is already set up for this account (without a passphrase), e.g. on another device. Turn it on here too? Your notes on this device and the synced ones are merged.",
+  "syncAlreadySyncsTitle": "This account already syncs",
+  "syncAnonymousBody": "Public timetable logins can't sync: sync needs a personal WebUntis login. Your notes for this account are only stored on this device.",
+  "syncAnonymousTitle": "Sync isn't available",
+  "syncAtLeastChars": "At least {min} characters",
+  "@syncAtLeastChars": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "syncChangePassphrase": "Change passphrase",
+  "syncChangePassphraseConfirm": "Change",
+  "@syncChangePassphraseConfirm": {
+    "description": "Button (verb) confirming the new passphrase."
+  },
+  "syncChangePassphraseIntro": "Your other devices stay unlocked. Use the new passphrase on new devices.",
+  "syncChecking": "Checking for an existing sync",
+  "syncCopied": "Copied",
+  "syncCopyRecovery": "Copy recovery code",
+  "syncCreateRecoveryCode": "Create recovery code",
+  "syncCreatingRecovery": "Creating a recovery code",
+  "syncDisclaimerAge": "If you are under 14, ask a parent or guardian before turning sync on.",
+  "syncDisclaimerDelete": "Turning sync off deletes them on the server. The notes on your devices stay.",
+  "syncDisclaimerStored": "Your custom exams, homework and lesson details, and your settings (lesson and subject colours, text, accessibility, side menu), are then stored on the BetterBetterUntis server (hosted by Cloudflare), under your WebUntis school and user id. That is how your other devices find them. Accounts, passwords and calendar sync are not synced.",
+  "@syncDisclaimerStored": {
+    "description": "Opt-in notice (legal-ish): what is stored where. Translate faithfully."
+  },
+  "syncDisclaimerTitle": "Turn on sync?",
+  "syncDoesntMatch": "Doesn't match",
+  "syncE2eIsOff": "End-to-end encryption is off",
+  "syncE2eIsOn": "End-to-end encryption is on",
+  "syncE2eOffBody": "Your notes on the server are replaced by an unencrypted copy that the server can read. Your other devices stay signed in and switch to unencrypted sync by themselves (also devices that are still locked).",
+  "syncE2eOffInfo": "The server can read your synced notes. With encryption, it only stores a copy it can't read.",
+  "syncE2eOffTitle": "Turn off encryption?",
+  "syncE2eOnConfirm": "Turn on",
+  "syncE2eOnInfo": "The server only stores encrypted notes that it can't read.",
+  "syncE2eOnIntro": "Your notes on the server are replaced by an encrypted copy. Your other devices then need this passphrase once.",
+  "syncE2eTurnOff": "Turn off encryption",
+  "syncE2eTurnOn": "Turn on encryption",
+  "@syncE2eTurnOn": {
+    "description": "Button and dialog title: turn on end-to-end encryption of the synced notes."
+  },
+  "syncEncryptE2eSubtitle": "The server only stores encrypted notes that it can't read. You enter the passphrase once on each device.",
+  "syncEncryptE2eTitle": "Encrypt with a passphrase (recommended)",
+  "syncEncryptGoodToKnow": "Good to know: if you forget the passphrase and have no recovery code, nobody can get the synced copy back. Only that copy is lost; the notes on your devices stay and can be synced again with a new passphrase.\n\nIn the web version the app itself is loaded from the server, so encryption there protects less than in the phone apps. It still protects the stored data.",
+  "syncEncryptPlainSubtitle": "Simpler, but the server (and anyone with access to it) can read your notes.",
+  "syncEncryptPlainTitle": "No encryption",
+  "syncEncryptTitle": "Encrypt your notes?",
+  "syncEnterPassphrase": "Enter passphrase",
+  "@syncEnterPassphrase": {
+    "description": "Button on the locked sync card: opens the unlock dialog."
+  },
+  "syncEnterYourPassphrase": "Enter your passphrase",
+  "syncEnterYourRecoveryCode": "Enter your recovery code",
+  "syncForgetBody": "This device forgets its sync session and encryption key. Your notes on this device stay, and nothing on the server is deleted (turn sync on again and then off to delete it there).",
+  "syncForgetButton": "Forget sync on this device",
+  "syncForgetConfirm": "Forget",
+  "syncForgetTitle": "Forget sync on this device?",
+  "syncForgetting": "Forgetting sync",
+  "syncGetApps": "Get the Android / iOS app",
+  "syncHidePassphrase": "Hide passphrase",
+  "syncIntro": "Keep your custom exams, homework, lesson details and settings (colours, text, accessibility, side menu) the same on all your devices (also the web version).",
+  "syncIsOff": "Sync is off",
+  "syncIsOn": "Sync is on",
+  "syncKeyRetentionHelp": "Shorter is safer if others use this browser or you have browser extensions; longer means entering the passphrase less often.",
+  "syncKeyRetentionLabel": "Remember key in this browser",
+  "syncLastSync": "Last sync: {time}",
+  "@syncLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12/11/2026 14:05"
+      }
+    }
+  },
+  "syncLockedBody": "Your synced notes are end-to-end encrypted. Enter your sync passphrase or recovery code to sync on this device.",
+  "syncLockedHelp": "Forgot the passphrase and lost the recovery code? Turn sync off (this deletes the synced copy on the server) and turn it on again with a new passphrase. The notes on your devices stay.",
+  "syncLockedTitle": "Sync is locked on this device",
+  "syncLogInFirst": "Log in first to sync your notes.",
+  "syncMsgAccountGone": "This account no longer exists.",
+  "syncMsgAlreadyOff": "Sync had already been turned off or reset on another device, so nothing was deleted on the server. Sync is now off on this device; your notes here were kept.",
+  "syncMsgAnonymous": "Public timetable logins can't sync: sync needs a personal WebUntis login.",
+  "syncMsgClockSkew": "Your device's clock is ahead. Set the correct time and sync again.",
+  "syncMsgCorrupt": "The encryption settings on the sync server are damaged. Reset sync to start over.",
+  "syncMsgDailyLimit": "Daily sync limit reached, continues tomorrow.",
+  "syncMsgE2eAlreadyOn": "End-to-end encryption is already on.",
+  "syncMsgE2eExists": "End-to-end encryption was already set up on another device.",
+  "syncMsgE2eNotOn": "End-to-end encryption is not on.",
+  "syncMsgE2eNotSetUp": "End-to-end encryption is not set up for this account.",
+  "syncMsgE2eNotUnlocked": "End-to-end encryption is not on (or not unlocked) on this device.",
+  "syncMsgE2ePending": "Encryption is being turned on; this finishes at the next sync. Until then nothing is uploaded unencrypted.",
+  "syncMsgE2eRequired": "End-to-end encryption was turned on on another device.",
+  "syncMsgE2eTurnedOffElsewhere": "End-to-end encryption was turned off on another device.",
+  "syncMsgE2eUnfinished": "Turning on encryption did not finish. Nothing was uploaded unencrypted since. Turn on encryption again to finish it.",
+  "syncMsgFailed": "Sync failed: {error}",
+  "@syncMsgFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgHostNotAllowed": "Sync is not available for this WebUntis server.",
+  "syncMsgKeyChanged": "The encryption key changed on another device. Unlock again.",
+  "syncMsgLoginUnconfirmed": "The sync server could not confirm your WebUntis login. Try again later.",
+  "syncMsgLostPassphrase": "The connection was lost while changing the passphrase, so it is not known whether it changed: the old or the new one works now. Change it again when you are online.",
+  "syncMsgLostRecovery": "The connection was lost while creating the recovery code. Your old recovery code may have stopped working: create a new recovery code when you are online again.",
+  "syncMsgModeChanging": "The sync mode keeps changing.",
+  "syncMsgNoToken": "The sync server sent no session token.",
+  "syncMsgNotAvailable": "Sync is not available in this build.",
+  "syncMsgNotOn": "Sync is not on for this account.",
+  "syncMsgNotSaved": "The synced notes could not be saved on this device (storage full?). Sync tries again later.",
+  "syncMsgNotTurnedOff": "Sync was not turned off: this account now signs in as another WebUntis user ({now}) than the one sync was set up with ({stored}). Nothing was deleted on the server.",
+  "@syncMsgNotTurnedOff": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "stored": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgOtherAccount": "The sync server answered for another account ({account}). Sync stopped; your notes on this device were kept.",
+  "@syncMsgOtherAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgOtherAccountWeb": "This browser is now signed in to sync with another account (another tab or window). Sync stopped for this account; your notes here were kept.",
+  "syncMsgOtherUser": "This account now signs in to sync as a different WebUntis user ({user}). Sync stopped; your notes on this device were kept.",
+  "@syncMsgOtherUser": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgPassphraseMin": "The passphrase must have at least {min} characters.",
+  "@syncMsgPassphraseMin": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgPending": "Turning on encryption could not be confirmed (no answer from the sync server). It is finished automatically at the next sync; until then nothing is uploaded unencrypted. Create a new recovery code afterwards.",
+  "syncMsgRateLimited": "Too many sync requests. Try again in a minute.",
+  "syncMsgRecoveryMayNotWork": "Your recovery code may not work: create a new recovery code.",
+  "syncMsgRecoveryUnseen": "Your recovery code may not have been saved. If you don't have it, create a new recovery code.",
+  "syncMsgRejected": "The sync server rejected the request.",
+  "syncMsgReloginFailed": "Signed out of sync (the session expired or sync was turned off on another device), and signing in again failed: {error}",
+  "@syncMsgReloginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgReloginLater": "The sync session expired and signing in again failed: {error} Sync tries again later.",
+  "@syncMsgReloginLater": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgReset": "Sync was turned off or reset on another device. Your notes on this device were kept; turn sync on again to continue.",
+  "syncMsgSchoolUnconfirmed": "The sync server could not confirm this school with WebUntis.",
+  "syncMsgServerError": "The sync server had a problem (HTTP {status}). Try again later.",
+  "@syncMsgServerError": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgSignedOut": "Signed out of sync (the session expired or sync was turned off on another device).",
+  "syncMsgSignedOutDevice": "Signed out of sync on this device.",
+  "syncMsgSkipped": "{count, plural, =1{1 note or setting could not be synced (too long or not readable with this key).} other{{count} notes or settings could not be synced (too long or not readable with this key).}}",
+  "@syncMsgSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncMsgStopped": "Sync stopped.",
+  "syncMsgStorageQuota": "Your synced notes take up too much space on the server (at most 5 MB per account). Delete some long lesson details.",
+  "syncMsgTooLarge": "The sync request was too large.",
+  "syncMsgTooManyNotes": "Too many notes to sync (at most 5 000 per account).",
+  "syncMsgUnavailable": "Sync isn't available in this build.",
+  "@syncMsgUnavailable": {
+    "description": "syncMsg*: messages of the sync engine/client (lib/sync), translated where shown. English must equal the engine's text exactly."
+  },
+  "syncMsgUnexpected": "The sync server sent an unexpected answer.",
+  "syncMsgUnlockFirst": "Unlock sync on this device first.",
+  "syncMsgUnlockFirstPassphrase": "Unlock sync on this device first (enter the passphrase).",
+  "syncMsgUnreachable": "The sync server could not be reached. Check your connection.",
+  "syncMsgUnsupported": "The encryption settings on the sync server are not supported by this app version.",
+  "syncMsgUnsupportedUpdate": "The encryption settings on the sync server are not supported by this app version. Update the app.",
+  "syncMsgUntisLogin": "Could not log in to WebUntis for sync: {error}",
+  "@syncMsgUntisLogin": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgUntisUnreachable": "The sync server could not reach WebUntis. Try again later.",
+  "syncMsgWebSingleAccount": "The web version of BetterBetterUntis only supports one synced account. To sync more accounts, use the Android or iOS app ({url}).",
+  "@syncMsgWebSingleAccount": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgWrongSecret": "Wrong passphrase or recovery code.",
+  "syncNewRecoveryBody": "Your old recovery code stops working.",
+  "syncNewRecoveryCode": "New recovery code",
+  "syncNewRecoveryConfirm": "Create",
+  "syncNewRecoveryTitle": "Create a new recovery code?",
+  "syncNotYet": "Not synced yet",
+  "syncNow": "Sync now",
+  "syncOffBody": "Your notes are only stored on this device. With sync, they and your settings (colours, text, accessibility, side menu) are also stored on the BetterBetterUntis server, optionally end-to-end encrypted.",
+  "syncPassphrase": "Passphrase",
+  "syncPleaseWait": "Please wait",
+  "@syncPleaseWait": {
+    "description": "Screen reader label of a progress indicator."
+  },
+  "syncPleaseWaitEllipsis": "Please wait…",
+  "syncPrivacyNotice": "Privacy notice",
+  "syncRecoveryCode": "Recovery code",
+  "syncRecoveryIntro": "If you forget your passphrase, this code unlocks sync. Write it down or save it in a password manager.",
+  "syncRecoveryOnce": "It won't be shown again. You can create a new one later in the sync settings (the old one then stops working).",
+  "syncRecoverySaved": "I saved the recovery code",
+  "syncRecoveryTitle": "Your recovery code",
+  "syncRepeatPassphrase": "Repeat passphrase",
+  "syncRetentionDay": "1 day",
+  "syncRetentionMonth": "30 days",
+  "syncRetentionTab": "Only while this tab is open",
+  "syncRetentionUntilSignOut": "Until I turn off sync or sign out on this device",
+  "syncRetentionWeek": "7 days",
+  "syncSetPassphraseIntro": "You need this passphrase on every device that syncs. Nobody, not even the developer, can recover it for you.",
+  "syncSetPassphraseTitle": "Set a sync passphrase",
+  "syncShowPassphrase": "Show passphrase",
+  "syncSomethingWentWrong": "Something went wrong: {error}",
+  "@syncSomethingWentWrong": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStoppedBody": "This device no longer syncs: the session ended (and signing in again did not work), or sync was turned off or reset on another device. Your notes on this device were kept.",
+  "syncStoppedTitle": "Sync stopped",
+  "syncStrengthOk": "OK",
+  "@syncStrengthOk": {
+    "description": "Passphrase strength: acceptable."
+  },
+  "syncStrengthStrong": "Strong",
+  "syncStrengthTooShort": "Too short (at least {min} characters)",
+  "@syncStrengthTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStrengthWeak": "Weak: longer or with more kinds of characters is better",
+  "syncSyncing": "Syncing…",
+  "syncTitle": "Sync",
+  "@syncTitle": {
+    "description": "Title of the sync screen (sync notes and settings between the user's devices)."
+  },
+  "syncTurnOff": "Turn off sync",
+  "syncTurnOffBody": "Everything stored about you on the BetterBetterUntis server is deleted: your synced notes, the encryption data and the sessions of all your devices. Other devices stop syncing.\n\nThe notes on this device (and on your other devices) stay.",
+  "syncTurnOffConfirm": "Turn off and delete",
+  "syncTurnOffHint": "Turning sync off deletes your data on the server. The notes on your devices stay.",
+  "syncTurnOffTitle": "Turn off sync?",
+  "syncTurnOn": "Turn on sync",
+  "syncTurnOnAgain": "Turn on again",
+  "syncTurnedOff": "Sync is off. The data on the server was deleted.",
+  "syncTurningOff": "Turning off sync",
+  "@syncTurningOff": {
+    "description": "Title of the progress dialog while sync is turned off."
+  },
+  "syncTurningOffE2e": "Turning off encryption",
+  "syncTurningOn": "Turning on sync",
+  "syncTurningOnE2e": "Turning on encryption…",
+  "syncUnavailableBody": "This version of the app was built without a sync server. Your notes are only stored on this device.",
+  "syncUnavailableTitle": "Sync isn't available in this build",
+  "syncUnlock": "Unlock",
+  "syncUnlockAlreadyEncrypted": "Sync for this account is already end-to-end encrypted (set up on another device). Enter the sync passphrase to use it here.",
+  "syncUnlockIntro": "Your synced notes are end-to-end encrypted. Enter your sync passphrase to use them on this device.",
+  "syncUnlockRecoveryIntro": "Enter the recovery code you saved when you turned on encryption.",
+  "syncUnlockTitle": "Unlock sync",
+  "syncUsePassphrase": "Use the passphrase instead",
+  "syncUseRecoveryCode": "Use a recovery code instead",
+  "syncWebSingleAccountBody": "The web version of BetterBetterUntis only supports one synced account. To sync more accounts, use the Android or iOS app.",
+  "syncWithRecoverySubtitle": "Unlocks sync if you forget the passphrase.",
+  "syncWithRecoveryTitle": "Create a recovery code (recommended)",
+  "teacherColleagueLessons": "Colleagues' lessons of my classes",
+  "teacherColleagueLessonsHint": "In your timetable, show lessons that other teachers give in the classes and subjects you teach (faded)",
+  "teacherConfirmReading": "Confirm reading",
+  "teacherConfirmReadingRequest": "The sender asks you to confirm that you have read this message.",
+  "teacherConfirmedReadingOn": "You confirmed reading on {date}",
+  "@teacherConfirmedReadingOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherCouldNotConfirm": "Could not confirm: {error}",
+  "@teacherCouldNotConfirm": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherDetailsClassRegister": "Absences & lesson topic",
+  "teacherDetailsCreateExam": "Create exam",
+  "teacherDetailsExamLocked": "Exams can be created until the lesson starts.",
+  "teacherDetailsGrades": "Grades",
+  "teacherDrawerBookRoom": "Book a room",
+  "teacherDrawerBookRoomSubtitle": "A free room without a lesson",
+  "teacherDrawerClassRegister": "Class register",
+  "teacherDrawerClassRegisterSubtitle": "Today's and past lessons",
+  "teacherDrawerExams": "Exams",
+  "teacherDrawerExamsSubtitle": "Your exams, create new ones",
+  "teacherDrawerExcuses": "Excuses",
+  "teacherDrawerExcusesSubtitle": "Excuse your class's absences",
+  "teacherDrawerMyAbsences": "My absences",
+  "teacherDrawerMyAbsencesSubtitle": "Report yourself absent",
+  "teacherDrawerMyClass": "My class",
+  "teacherDrawerMyClassSubtitle": "Class teacher overview",
+  "teacherDrawerSubstitutionRequests": "Substitution requests",
+  "teacherDrawerSubstitutionRequestsSubtitle": "Accept or decline covering a lesson",
+  "teacherExamCreated": "Exam created.",
+  "teacherFreeAllRooms": "All rooms",
+  "teacherFreeCustom": "Custom…",
+  "teacherFreeLessonNumbers": "lesson {numbers}",
+  "@teacherFreeLessonNumbers": {
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "3–4"
+      }
+    }
+  },
+  "teacherFreeLoadError": "Could not load the free rooms: {error}",
+  "@teacherFreeLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherFreeNextLesson": "Next lesson",
+  "teacherFreeNoLessonNow": "No lesson is running right now.",
+  "teacherFreeNoMoreLessons": "No more lessons today.",
+  "teacherFreeRooms": "Free rooms",
+  "teacherFreeShow": "Show free rooms",
+  "teacherFreeSummary": "Free {when}: {count, plural, =1{1 room} other{{count} rooms}}",
+  "@teacherFreeSummary": {
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Mon 9 Nov · 08:00–08:50 · lesson 1"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherFreeThisLesson": "This lesson",
+  "teacherFreeWhenTitle": "Free rooms when?",
+  "teacherInsteadOf": "instead of {teacher}",
+  "@teacherInsteadOf": {
+    "description": "Substitution request notification: the absent teacher",
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherNewMessage": "New message",
+  "teacherNoRoom": "No room",
+  "teacherNotOwnColleague": "{teacher} teaches this lesson. It shows in your timetable because you teach this subject in this class.",
+  "@teacherNotOwnColleague": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherNotOwnColleagueUnknown": "Another teacher teaches this lesson. It shows in your timetable because you teach this subject in this class.",
+  "teacherNotOwnNone": "You don't give this lesson.",
+  "teacherNotOwnSubstitute": "{teacher} holds this lesson instead of you.",
+  "@teacherNotOwnSubstitute": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherNotesAdd": "Add note",
+  "teacherNotesEdit": "Edit note",
+  "teacherNotesForPupils": "Notes for pupils",
+  "teacherNotesNone": "None",
+  "@teacherNotesNone": {
+    "description": "No notes in a notes section"
+  },
+  "teacherNotesSaveError": "Could not save the notes: {error}",
+  "@teacherNotesSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherOfficeHourBook": "Book a time",
+  "teacherOfficeHourRegistrations": "Registrations for my office hours",
+  "teacherOfficeHourYourBooking": "Your booking",
+  "teacherPatternDayShort": "EEE d MMM",
+  "@teacherPatternDayShort": {
+    "description": "Date pattern (intl DateFormat) for a day in the free-room filter; don't translate the letters"
+  },
+  "teacherPupilNotesAdd": "Add notes for pupils",
+  "teacherPupilNotesEdit": "Edit notes for pupils",
+  "teacherPupilNotesHelper": "Pupils, parents and teachers see these notes.",
+  "teacherPupilNotesRemoved": "Notes for pupils removed.",
+  "teacherPupilNotesSaved": "Notes for pupils saved.",
+  "teacherReadConfirmationSent": "Read confirmation sent",
+  "teacherReply": "Reply",
+  "@teacherReply": {
+    "description": "Button: reply to a message (verb)"
+  },
+  "teacherRoomAdd": "Add a room",
+  "teacherRoomBooking": "Room booking",
+  "@teacherRoomBooking": {
+    "description": "A booked room without a class (lesson kind, chip)"
+  },
+  "teacherRoomBookingHint": "A booked room without a class",
+  "teacherRoomLocked": "Rooms can be changed until the lesson starts.",
+  "teacherRoomRemove": "Remove {room}",
+  "@teacherRoomRemove": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherRoomReplace": "Replace {room}",
+  "@teacherRoomReplace": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherSentMessages": "Sent messages",
+  "teacherStaffNotes": "Notes for teachers",
+  "teacherStaffNotesAdd": "Add notes for teachers",
+  "teacherStaffNotesEdit": "Edit notes for teachers",
+  "teacherStaffNotesHelper": "Only teachers see these notes, not pupils or parents.",
+  "teacherStaffNotesHint": "e.g. seating plan, what to watch out for",
+  "teacherStaffNotesLoadError": "Couldn't load them: {error}",
+  "@teacherStaffNotesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherStaffNotesReadOnly": "Your school doesn't let you edit them.",
+  "teacherSubstitutionRequestTitle": "{count, plural, =1{Substitution request} other{{count} substitution requests}}",
+  "@teacherSubstitutionRequestTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherSupervision": "Supervision",
+  "@teacherSupervision": {
+    "description": "A break/corridor supervision duty (lesson kind, chip, notification)"
+  },
+  "teacherSupervisionHint": "Break / corridor supervision",
+  "teacherYourDetailsDeviceOnly": "Your details · only on this device",
+  "timetableAbsenceDeleted": "Absence deleted",
+  "timetableAbsenceExcused": "Excused",
+  "timetableAbsenceStripExcused": "{label}, excused",
+  "@timetableAbsenceStripExcused": {
+    "description": "Screen reader label of an absence strip beside the lessons.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Absent · Illness"
+      }
+    }
+  },
+  "timetableAbsenceStripUnexcused": "{label}, unexcused",
+  "@timetableAbsenceStripUnexcused": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Absent · Illness"
+      }
+    }
+  },
+  "timetableAbsenceUnexcused": "Unexcused",
+  "timetableAbsent": "Absent",
+  "timetableAbsentWithReason": "Absent · {reason}",
+  "@timetableAbsentWithReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Illness"
+      }
+    }
+  },
+  "timetableAddDetails": "Add details",
+  "timetableAddFavourite": "Add to favourites",
+  "timetableAddHomework": "Add homework",
+  "timetableAddLessonDetails": "Add lesson details",
+  "timetableBackToWeek": "Back to week overview",
+  "@timetableBackToWeek": {
+    "description": "Screen reader hint of the day title in the day view (tapping it goes back to the week)."
+  },
+  "timetableCheckConnection": "Check your internet connection and try again.",
+  "timetableChipCancelled": "Cancelled",
+  "@timetableChipCancelled": {
+    "description": "Status chip in the lesson details."
+  },
+  "timetableChipCustomExam": "Custom exam",
+  "@timetableChipCustomExam": {
+    "description": "Status chip: the user marked this lesson as an exam themselves."
+  },
+  "timetableChipExam": "Exam",
+  "timetableChipSubstitution": "Substitution",
+  "timetableDetailsClasses": "Classes",
+  "timetableDetailsDue": "Due {date}",
+  "@timetableDetailsDue": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Mon 9 Nov"
+      }
+    }
+  },
+  "timetableDetailsHomework": "Homework",
+  "@timetableDetailsHomework": {
+    "description": "Lesson details: heading of the school's homework list."
+  },
+  "timetableDetailsJoinOnline": "Join online lesson",
+  "timetableDetailsLesson": "Lesson",
+  "@timetableDetailsLesson": {
+    "description": "Lesson details: title of a lesson without a subject."
+  },
+  "timetableDetailsLessonNumbers": "Lesson {numbers}",
+  "@timetableDetailsLessonNumbers": {
+    "description": "Lesson details: the lesson number(s) of the school day.",
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "3 or 1–2"
+      }
+    }
+  },
+  "timetableDetailsOnline": "Online lesson",
+  "timetableDetailsRooms": "Rooms",
+  "timetableDetailsTeachers": "Teachers",
+  "timetableDismiss": "Dismiss",
+  "timetableEditDetails": "Edit details",
+  "timetableEditHomework": "Edit homework",
+  "timetableEditLessonDetails": "Edit lesson details",
+  "timetableErrorOffline": "No connection. Showing saved timetable.",
+  "timetableErrorTimeout": "Server didn't respond. Showing saved timetable.",
+  "timetableErrorUnknown": "Something went wrong: {error}",
+  "@timetableErrorUnknown": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "FormatException"
+      }
+    }
+  },
+  "timetableExamDetails": "Exam details",
+  "timetableExport": "Export",
+  "@timetableExport": {
+    "description": "Tooltip of the app bar button that opens the export sheet (verb)."
+  },
+  "timetableHomeworkHint": "e.g. p. 12, exercises 3–5",
+  "timetableHomeworkMark": "Homework",
+  "@timetableHomeworkMark": {
+    "description": "Screen reader label of the small homework icon on a lesson card (one homework)."
+  },
+  "timetableJumpToDate": "Jump to date",
+  "timetableLoadFailed": "Could not load the timetable",
+  "timetableMarkAsExam": "Mark as exam",
+  "timetableNextDay": "Next day (→)",
+  "timetableNextWeek": "Next week (→)",
+  "timetableNoAccount": "No account selected",
+  "timetableNoConnection": "No connection",
+  "timetableNoLessons": "No lessons",
+  "@timetableNoLessons": {
+    "description": "Day view: a day without lessons."
+  },
+  "timetableNoPersonalBody": "This account doesn't have a timetable of its own, and no children are linked to it. Parent accounts: if you added this account before, remove it and log in again to load your children.\n\nYou can still open any class, teacher or room.",
+  "timetableNoPersonalTitle": "No personal timetable",
+  "timetableNotUpdatedYet": "Not updated yet",
+  "timetableNoteHint": "e.g. mündliche Wiederholung, topics, pages",
+  "@timetableNoteHint": {
+    "description": "Hint of the lesson details text field (the user's own notes on a lesson). \"mündliche Wiederholung\" is an example from German-speaking schools."
+  },
+  "timetableNotePrivate": "Only for you, not sent to the school.",
+  "timetablePreviousDay": "Previous day (←)",
+  "@timetablePreviousDay": {
+    "description": "Tooltip; (←) is the keyboard shortcut."
+  },
+  "timetablePreviousWeek": "Previous week (←)",
+  "timetableReadAloud": "Read this day aloud",
+  "timetableRemoveCustomExam": "Remove custom exam",
+  "timetableRemoveDetails": "Remove details",
+  "timetableRemoveFavourite": "Remove from favourites",
+  "timetableRemoveHomework": "Remove homework",
+  "timetableRetry": "Retry",
+  "timetableSave": "Save",
+  "timetableSkip": "Skip",
+  "timetableSlowFirstLoad": "The first load of a teacher or room timetable might take a while.",
+  "timetableSpeechCancelled": "cancelled",
+  "timetableSpeechDate": "{weekday}, {day} {month}.",
+  "@timetableSpeechDate": {
+    "description": "Read aloud (in the speech language): first sentence, the date.",
+    "placeholders": {
+      "weekday": {
+        "type": "String",
+        "example": "Monday"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String",
+        "example": "November"
+      }
+    }
+  },
+  "timetableSpeechExam": "exam",
+  "timetableSpeechHoliday": "Holiday: {name}.",
+  "@timetableSpeechHoliday": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Autumn holidays"
+      }
+    }
+  },
+  "timetableSpeechHomework": "homework",
+  "timetableSpeechInRooms": "{what} in room {rooms}",
+  "@timetableSpeechInRooms": {
+    "placeholders": {
+      "what": {
+        "type": "String",
+        "example": "Maths with Anna Müller"
+      },
+      "rooms": {
+        "type": "String",
+        "example": "R101"
+      }
+    }
+  },
+  "timetableSpeechLesson": "{ordinal} lesson",
+  "@timetableSpeechLesson": {
+    "description": "Read aloud: \"first lesson\", \"first and second lesson\" (the first letter is capitalised by the app).",
+    "placeholders": {
+      "ordinal": {
+        "type": "String",
+        "example": "first"
+      }
+    }
+  },
+  "timetableSpeechLessonsRange": "lessons {from} to {to}",
+  "@timetableSpeechLessonsRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableSpeechList": "{rest} and {last}",
+  "@timetableSpeechList": {
+    "description": "Read aloud: the end of a list (\"Maths, English and German\").",
+    "placeholders": {
+      "rest": {
+        "type": "String",
+        "example": "Maths, English"
+      },
+      "last": {
+        "type": "String",
+        "example": "German"
+      }
+    }
+  },
+  "timetableSpeechNoLessons": "No lessons.",
+  "timetableSpeechOrdinals": "first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth",
+  "@timetableSpeechOrdinals": {
+    "description": "Read aloud: the ordinals 1 to 15, lower case, separated by \", \" (in the form used before \"lesson\")."
+  },
+  "timetableSpeechSentence": "{when}: {details}.",
+  "@timetableSpeechSentence": {
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "First lesson"
+      },
+      "details": {
+        "type": "String",
+        "example": "Maths with Anna Müller in room R101, cancelled"
+      }
+    }
+  },
+  "timetableSpeechSubstitution": "substitution",
+  "timetableSpeechWithTeachers": "{what} with {teachers}",
+  "@timetableSpeechWithTeachers": {
+    "placeholders": {
+      "what": {
+        "type": "String",
+        "example": "Maths"
+      },
+      "teachers": {
+        "type": "String",
+        "example": "Anna Müller"
+      }
+    }
+  },
+  "timetableStopReading": "Stop reading",
+  "timetableTitle": "Timetable",
+  "@timetableTitle": {
+    "description": "App bar title of the timetable screen when no date can be shown yet."
+  },
+  "timetableToday": "Today (T)",
+  "@timetableToday": {
+    "description": "Tooltip; T is the keyboard shortcut and stays T in every language."
+  },
+  "timetableUpdatedHoursAgo": "Updated {hours} h ago",
+  "@timetableUpdatedHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableUpdatedJustNow": "Updated just now",
+  "timetableUpdatedMinutesAgo": "Updated {minutes} min ago",
+  "@timetableUpdatedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableUpdatedOn": "Updated on {date}",
+  "@timetableUpdatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "9 Nov"
+      }
+    }
+  },
+  "timetableYourDetails": "Your details",
+  "@timetableYourDetails": {
+    "description": "Lesson details: subtitle of the user's own note on the lesson."
+  },
+  "timetableYourHomework": "Your homework"
+}

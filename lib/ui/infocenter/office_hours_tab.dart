@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/info.dart';
 import '../../core/models.dart';
 import '../../core/office_hour_booking.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'info_common.dart';
 import 'info_providers.dart';
@@ -47,8 +48,8 @@ class TeacherOfficeHours {
   final String detail;
   final List<OfficeHourItem> items;
 
-  String get title {
-    final n = name.isEmpty ? 'Teacher' : name;
+  String titleOf(AppLocalizations l) {
+    final n = name.isEmpty ? l.infocenterTeacher : name;
     return detail.isEmpty ? n : '$n · $detail';
   }
 }
@@ -132,6 +133,7 @@ class _OfficeHoursTabState extends ConsumerState<OfficeHoursTab> {
         if (officeHourMatches(o, _query)) o,
     ];
 
+    final l = context.l10n;
     final filter = Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),
       child: Column(
@@ -139,7 +141,7 @@ class _OfficeHoursTabState extends ConsumerState<OfficeHoursTab> {
         children: [
           AppSearchField(
             fieldKey: const ValueKey('officehours-search'),
-            hintText: 'Search teachers or rooms',
+            hintText: l.infocenterSearchTeachersRooms,
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
           const SizedBox(height: 8),
@@ -148,7 +150,7 @@ class _OfficeHoursTabState extends ConsumerState<OfficeHoursTab> {
             children: [
               FilterChip(
                 key: const ValueKey('officehours-only-mine'),
-                label: const Text('Only my class'),
+                label: Text(l.infocenterOnlyMyClass),
                 selected: _onlyMine,
                 onSelected: (v) => setState(() => _onlyMine = v),
               ),
@@ -158,7 +160,7 @@ class _OfficeHoursTabState extends ConsumerState<OfficeHoursTab> {
                 ActionChip(
                   key: const ValueKey('officehours-registrations'),
                   avatar: const Icon(Icons.how_to_reg_outlined, size: 18),
-                  label: const Text('Registrations for my office hours'),
+                  label: Text(l.teacherOfficeHourRegistrations),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => OfficeHourRegistrationsScreen(
@@ -176,25 +178,25 @@ class _OfficeHoursTabState extends ConsumerState<OfficeHoursTab> {
     return CachedListView<List<OfficeHourItem>>(
       value: value,
       onRefresh: () => forceRefresh(ref, #officeHours, p, q),
-      errorTitle: 'Could not load office hours',
+      errorTitle: l.infocenterOfficeHoursLoadFailed,
       header: filter,
-      isEmpty: (l) => shown(l).isEmpty,
+      isEmpty: (items) => shown(items).isEmpty,
       empty: _query.isNotEmpty
-          ? const InfoEmptyState(
+          ? InfoEmptyState(
               icon: Icons.search_off,
-              title: 'No matches',
-              message: 'No teacher or room matches your search.',
+              title: l.infocenterNoMatches,
+              message: l.infocenterNoMatchesMessage,
             )
           : InfoEmptyState(
               icon: Icons.event_busy_outlined,
-              title: 'No office hours',
+              title: l.infocenterNoOfficeHours,
               message: _onlyMine
-                  ? 'None for your class in the next two weeks.'
-                  : 'None in the next two weeks.',
+                  ? l.infocenterNoOfficeHoursForClass
+                  : l.infocenterNoOfficeHoursAll,
             ),
       builder: (context, items) => [
         for (final g in groupByTeacher(shown(items))) ...[
-          SliverToBoxAdapter(child: InfoSectionHeader(g.title)),
+          SliverToBoxAdapter(child: InfoSectionHeader(g.titleOf(l))),
           SliverList.list(
             children: [
               for (final o in g.items)
@@ -243,6 +245,7 @@ class OfficeHourCard extends ConsumerWidget {
     final ok = successColors(context);
     final email = o.email.trim();
     final phone = o.phone.trim();
+    final l = context.l10n;
     return Card.outlined(
       key: ValueKey('officehour-${o.id}'),
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -254,7 +257,7 @@ class OfficeHourCard extends ConsumerWidget {
             Text(
               showTeacher
                   ? (o.teacherName.trim().isEmpty
-                        ? 'Teacher'
+                        ? l.infocenterTeacher
                         : o.teacherName.trim())
                   : formatDay(
                       context,
@@ -294,13 +297,13 @@ class OfficeHourCard extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: o.registered
                     ? InfoChip(
-                        'Registered',
+                        l.infocenterRegistered,
                         icon: Icons.how_to_reg,
                         background: ok.bg,
                         foreground: ok.fg,
                       )
-                    : const InfoChip(
-                        'Registration possible',
+                    : InfoChip(
+                        l.infocenterRegistrationPossible,
                         icon: Icons.edit_calendar_outlined,
                       ),
               ),
@@ -324,7 +327,11 @@ class OfficeHourCard extends ConsumerWidget {
                         : Icons.event_available_outlined,
                     size: 18,
                   ),
-                  label: Text(o.registered ? 'Your booking' : 'Book a time'),
+                  label: Text(
+                    o.registered
+                        ? l.teacherOfficeHourYourBooking
+                        : l.teacherOfficeHourBook,
+                  ),
                 ),
               ),
             if (email.isNotEmpty || phone.isNotEmpty)

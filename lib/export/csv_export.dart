@@ -23,19 +23,20 @@ String defaultCsvSeparator(String? localeTag) {
 /// Header + rows shared by the CSV and the XLSX "Lessons" sheet.
 List<List<String>> lessonTable(ExportTimetable t) {
   final regular = t.regular;
+  final l10n = t.l10n;
   final header = [
-    if (!regular) 'Date',
-    'Day',
-    'Start',
-    'End',
-    'Lesson',
-    'Subject',
-    'Subject (long)',
-    'Teachers',
-    'Rooms',
-    'Classes',
-    if (!regular) 'Status',
-    'Info',
+    if (!regular) l10n.exportColumnDate,
+    l10n.exportColumnDay,
+    l10n.exportColumnStart,
+    l10n.exportColumnEnd,
+    l10n.exportColumnLesson,
+    l10n.exportColumnSubject,
+    l10n.exportColumnSubjectLong,
+    l10n.exportColumnTeachers,
+    l10n.exportColumnRooms,
+    l10n.exportColumnClasses,
+    if (!regular) l10n.exportColumnStatus,
+    l10n.exportColumnInfo,
   ];
   final date = DateFormat('yyyy-MM-dd');
   final rows = [
@@ -51,7 +52,7 @@ List<List<String>> lessonTable(ExportTimetable t) {
         l.teachers.join(', '),
         l.rooms.join(', '),
         l.classes.join(', '),
-        if (!regular) l.status.label,
+        if (!regular) l.status.labelOf(l10n),
         l.info,
       ],
   ];

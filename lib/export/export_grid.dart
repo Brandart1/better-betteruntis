@@ -3,6 +3,7 @@
 library;
 
 import '../core/models.dart';
+import '../l10n/l10n.dart';
 import 'export_model.dart';
 
 class GridRow {
@@ -53,14 +54,22 @@ List<GridRow> gridRows(
 }
 
 /// Text lines of a lesson in a grid cell: subject, teachers, rooms (and
-/// classes for teacher/room timetables), plus the state when not regular.
-List<String> cellLines(ExportLesson l, {required bool showClasses}) => [
-  l.subjectLabel,
-  if (l.teachersShort.isNotEmpty) l.teachersShort.join(', '),
-  if (l.rooms.isNotEmpty) l.rooms.join(', '),
-  if (showClasses && l.classes.isNotEmpty) l.classes.join(', '),
-  if (l.status != LessonStatus.regular)
-    l.replaced.isEmpty || l.status != LessonStatus.substitution
-        ? l.status.label
-        : '${l.status.label} (was ${l.replaced.join(', ')})',
-];
+/// classes for teacher/room timetables), plus the state when not regular
+/// (in [l10n]'s language, English when null).
+List<String> cellLines(
+  ExportLesson l, {
+  required bool showClasses,
+  AppLocalizations? l10n,
+}) {
+  final t = l10n ?? englishL10n;
+  return [
+    l.subjectLabel,
+    if (l.teachersShort.isNotEmpty) l.teachersShort.join(', '),
+    if (l.rooms.isNotEmpty) l.rooms.join(', '),
+    if (showClasses && l.classes.isNotEmpty) l.classes.join(', '),
+    if (l.status != LessonStatus.regular)
+      l.replaced.isEmpty || l.status != LessonStatus.substitution
+          ? l.status.labelOf(t)
+          : t.exportCellReplaced(l.status.labelOf(t), l.replaced.join(', ')),
+  ];
+}

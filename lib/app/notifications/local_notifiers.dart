@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/notifications.dart';
+import '../../l10n/l10n.dart';
 
 /// The notifier for this platform: system notifications on Android / iOS,
 /// in-app everywhere else (web).
@@ -79,6 +80,7 @@ class PluginLocalNotifier implements LocalNotifier {
   @override
   Future<void> show(AppNotification n) async {
     await _ensureInit();
+    final l = systemL10n();
     await _plugin.show(
       id: n.id,
       title: n.title,
@@ -87,9 +89,8 @@ class PluginLocalNotifier implements LocalNotifier {
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
-          'Changes',
-          channelDescription:
-              'Substitutions, cancellations, room changes and new messages',
+          l.notificationsChannelChanges,
+          channelDescription: l.notificationsChannelChangesDescription,
           styleInformation: BigTextStyleInformation(n.body),
         ),
         iOS: const DarwinNotificationDetails(),
@@ -115,6 +116,7 @@ class PluginLocalNotifier implements LocalNotifier {
   Future<void> schedule(AppNotification n, DateTime at) async {
     await _ensureInit();
     final exact = await exactTimeAllowed();
+    final l = systemL10n();
     await _plugin.zonedSchedule(
       id: n.id,
       title: n.title,
@@ -129,10 +131,8 @@ class PluginLocalNotifier implements LocalNotifier {
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           dailyChannelId,
-          'Daily summary and reminders',
-          channelDescription:
-              "Today's changes and tests, and reminders about tests and "
-              'homework, at the time you chose',
+          l.notificationsChannelDaily,
+          channelDescription: l.notificationsChannelDailyDescription,
           styleInformation: BigTextStyleInformation(n.body),
         ),
         iOS: const DarwinNotificationDetails(),

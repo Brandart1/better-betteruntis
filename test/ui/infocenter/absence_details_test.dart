@@ -2,6 +2,7 @@ import 'package:better_betteruntis/core/info.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
+import 'package:better_betteruntis/l10n/l10n.dart';
 import 'package:better_betteruntis/ui/infocenter/absence_lessons.dart';
 import 'package:better_betteruntis/ui/infocenter/absences_tab.dart';
 import 'package:flutter/material.dart';
@@ -103,13 +104,13 @@ void main() {
 
   test('describeAbsenceUser: you, another parent, a teacher', () {
     final a = parentAccount();
-    expect(describeAbsenceUser('Parent', a), 'You');
+    expect(describeAbsenceUser(englishL10n, 'Parent', a), 'You');
     expect(
-      describeAbsenceUser('mum@example.com', a),
+      describeAbsenceUser(englishL10n, 'mum@example.com', a),
       'Parent (mum@example.com)',
     );
-    expect(describeAbsenceUser('Fch', a), 'Teacher (Fch)');
-    expect(describeAbsenceUser(' ', a), isNull);
+    expect(describeAbsenceUser(englishL10n, 'Fch', a), 'Teacher (Fch)');
+    expect(describeAbsenceUser(englishL10n, ' ', a), isNull);
   });
 
   testWidgets('parent: shows who entered it and deletes after confirming', (

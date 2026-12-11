@@ -23,10 +23,14 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <!-- localeConfig: the app's languages (en, de), so Android 13+ offers a
+         per-app language in Settings → Apps → BetterBetterUntis → Language.
+         Keep in step with lib/l10n/parts/ (docs/L10N.md). -->
     <application
         android:label="BetterBetterUntis"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -12,8 +12,13 @@ import 'export_grid.dart';
 import 'export_model.dart';
 import 'zip_patch.dart';
 
+/// Sheet names of an English export; others follow the export's language
+/// ([xlsxGridSheet], [xlsxLessonsSheet]).
 const kGridSheet = 'Timetable';
 const kLessonsSheet = 'Lessons';
+
+String xlsxGridSheet(ExportTimetable t) => t.l10n.exportSheetTimetable;
+String xlsxLessonsSheet(ExportTimetable t) => t.l10n.exportSheetLessons;
 
 /// Workbook font (what the excel package writes as the default font).
 const kXlsxFontName = 'Arial';
@@ -72,10 +77,12 @@ Uint8List buildXlsx(
 }) {
   final excel = Excel.createExcel();
   final defaultName = excel.getDefaultSheet() ?? 'Sheet1';
-  final grid = excel[kGridSheet];
-  final lessons = excel[kLessonsSheet];
-  excel.setDefaultSheet(kGridSheet);
-  if (defaultName != kGridSheet && defaultName != kLessonsSheet) {
+  final gridSheet = xlsxGridSheet(t);
+  final lessonsSheet = xlsxLessonsSheet(t);
+  final grid = excel[gridSheet];
+  final lessons = excel[lessonsSheet];
+  excel.setDefaultSheet(gridSheet);
+  if (defaultName != gridSheet && defaultName != lessonsSheet) {
     excel.delete(defaultName);
   }
 
@@ -197,7 +204,7 @@ Uint8List buildXlsx(
       final runs = <_Run>[];
       var needed = 0.0;
       for (final l in here) {
-        final lines = cellLines(l, showClasses: t.showClasses);
+        final lines = cellLines(l, showClasses: t.showClasses, l10n: t.l10n);
         if (runs.isNotEmpty) {
           runs.add(const _Run('\n\n', subject: false));
           needed += detailPt * 1.5; // the blank line
@@ -288,6 +295,7 @@ Uint8List buildXlsx(
     bytes = _richGridCells(
       bytes,
       rich,
+      sheet: gridSheet,
       subjectPt: subjectPt,
       detailPt: detailPt,
       boldSubject: text!.boldSubject,
@@ -333,11 +341,12 @@ String? worksheetPath(Uint8List xlsx, String sheet) {
 Uint8List _richGridCells(
   Uint8List xlsx,
   Map<String, _RichCell> cells, {
+  required String sheet,
   required double subjectPt,
   required double detailPt,
   required bool boldSubject,
 }) {
-  final path = worksheetPath(xlsx, kGridSheet);
+  final path = worksheetPath(xlsx, sheet);
   if (path == null) return xlsx;
   String runs(_RichCell cell) {
     final color = cell.fill != null && isDarkColor(cell.fill!)

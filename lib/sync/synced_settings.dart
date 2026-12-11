@@ -15,7 +15,8 @@
 /// `accessibility.<field>`; the side menu as `drawer.order` (the ids in
 /// order, one record) and `drawer.visible.<id>` (shown directly or under
 /// "More", one record per entry the user toggled, so choices made on
-/// different devices merge). Values are canonical JSON (integral numbers as
+/// different devices merge); `web.language` between web versions only
+/// (Android/iOS treat it as unknown). Values are canonical JSON (integral numbers as
 /// int), so every platform compares them the same way.
 ///
 /// [SettingStamp]s (value + updatedAt per name, tombstones included) are
@@ -29,6 +30,7 @@ import '../core/accessibility.dart';
 import '../core/drawer_menu.dart';
 import '../core/notifications.dart';
 import '../core/settings.dart';
+import '../core/web_language.dart';
 
 /// Reserved key namespace of synced settings on the server.
 const String settingsKeyPrefix = 'settings|';
@@ -256,6 +258,32 @@ RemoteSettingValue _readDrawerSetting(String name, String text, bool deleted) {
   return raw is bool ? SettingValue(raw) : const InvalidSetting();
 }
 
+// ------------------------------------------------------- web version only
+
+const String _web = 'web.';
+
+/// The language of the web version ('en' / 'de'; the browser's language =
+/// no record). Only web clients know it: native apps follow the system's
+/// language and leave the record alone.
+const String webLanguageSetting = 'web.language';
+
+/// The web-only settings that differ from their defaults (nothing unless
+/// [web]).
+Map<String, Object> webSettingsOf(String? language, {required bool web}) => {
+  if (web && parseWebLanguage(language) != null) webLanguageSetting: language!,
+};
+
+/// The web language after synced [changes] (value null = the browser's
+/// language); [language] unless [web] and the changes contain it.
+String? applyWebLanguageChange(
+  String? language,
+  Map<String, Object?> changes, {
+  required bool web,
+}) {
+  if (!web || !changes.containsKey(webLanguageSetting)) return language;
+  return parseWebLanguage(changes[webLanguageSetting]);
+}
+
 /// Result of reading a remote setting.
 sealed class RemoteSettingValue {
   const RemoteSettingValue();
@@ -369,8 +397,11 @@ Map<String, Object> favouriteSettingsOf(Map<String, Set<String>> favourites) =>
             accountSettingKey(e.key, '$favouritePrefix$k'): true,
     };
 
-/// Whether this app version syncs a setting called [name].
-bool isKnownSetting(String name) {
+/// Whether this app version syncs a setting called [name]. [web]: this is
+/// the web version; settings only the web version has (`web.*`) are
+/// unknown to Android/iOS, which never apply, stamp or write them.
+bool isKnownSetting(String name, {bool web = false}) {
+  if (name.startsWith(_web)) return web && name == webLanguageSetting;
   if (name.startsWith('drawer.')) return _isDrawerSetting(name);
   if (name.startsWith(favouritePrefix)) return isFavouriteSetting(name);
   if (name.startsWith(notificationPrefix)) return isNotificationSetting(name);
@@ -391,8 +422,18 @@ RemoteSettingValue readRemoteSetting(
   String name,
   String text, {
   bool deleted = false,
+  bool web = false,
 }) {
-  if (!isKnownSetting(name)) return const UnknownSetting();
+  if (!isKnownSetting(name, web: web)) return const UnknownSetting();
+  if (name == webLanguageSetting) {
+    if (deleted) return const SettingValue(null);
+    try {
+      final code = parseWebLanguage(jsonDecode(text));
+      return code == null ? const InvalidSetting() : SettingValue(code);
+    } on FormatException {
+      return const InvalidSetting();
+    }
+  }
   if (_isDrawerSetting(name)) return _readDrawerSetting(name, text, deleted);
   if (isFavouriteSetting(name)) {
     if (deleted) return const SettingValue(null);

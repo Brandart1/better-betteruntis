@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// The app's search field: a filled, rounded bar with a search icon and a
 /// clear button, so it stands out from the content (plain underlined fields
 /// were easy to miss).
@@ -50,7 +52,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
         suffixIcon: _controller.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear',
+                tooltip: context.l10n.commonClear,
                 icon: const Icon(Icons.close),
                 onPressed: () {
                   _controller.clear();

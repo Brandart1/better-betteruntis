@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 
 /// Key of one info stream. Equality uses the account id (not the instance)
 /// so re-emitted accounts don't resubscribe; the selected child counts too,
@@ -207,16 +208,14 @@ final officeHoursOfferedProvider = Provider.autoDispose.family<bool, Account>((
 });
 
 /// User-facing text for an info center error.
-String describeInfoError(Object? e) {
+String describeInfoError(AppLocalizations l, Object? e) {
   if (e is UntisException) {
-    if (e.isTimeout) return "The server didn't respond.";
-    if (e.isNetwork) return 'No connection.';
-    if (e.code == UntisException.noRight) {
-      return "Your school doesn't allow this for your account.";
-    }
+    if (e.isTimeout) return l.infocenterErrorTimeout;
+    if (e.isNetwork) return l.infocenterErrorNoConnection;
+    if (e.code == UntisException.noRight) return l.infocenterErrorNoRight;
     return e.message;
   }
-  return 'Something went wrong: $e';
+  return l.infocenterErrorUnknown('$e');
 }
 
 /// What the school lets a pupil account do with absences (one

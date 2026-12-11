@@ -6,6 +6,7 @@ import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/teacher_tools.dart';
+import '../../l10n/l10n.dart';
 import '../classreg/room_booking_screen.dart'
     show ErrorBox, teacherToolErrorText;
 import '../classreg/time_range_field.dart';
@@ -30,19 +31,39 @@ class ElementPickerScreen extends ConsumerStatefulWidget {
 }
 
 class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
-  static const _tabs = [
-    (ElementType.klasse, 'Classes', Icons.groups_outlined),
-    (ElementType.teacher, 'Teachers', Icons.school_outlined),
-    (ElementType.room, 'Rooms', Icons.meeting_room_outlined),
+  static const _types = [
+    (ElementType.klasse, Icons.groups_outlined),
+    (ElementType.teacher, Icons.school_outlined),
+    (ElementType.room, Icons.meeting_room_outlined),
   ];
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    // (type, tab label, icon, heading of the full list)
+    final tabs = [
+      for (final (type, icon) in _types)
+        switch (type) {
+          ElementType.teacher => (
+            type,
+            l.shellBrowseTeachers,
+            icon,
+            l.shellBrowseAllTeachers,
+          ),
+          ElementType.room => (
+            type,
+            l.shellBrowseRooms,
+            icon,
+            l.shellBrowseAllRooms,
+          ),
+          _ => (type, l.shellBrowseClasses, icon, l.shellBrowseAllClasses),
+        },
+    ];
     final names = ref.watch(nameResolverProvider).value;
     final account = ref.watch(activeAccountProvider).value;
     return DefaultTabController(
-      length: _tabs.length,
+      length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
@@ -50,7 +71,7 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: AppSearchField(
               fieldKey: const ValueKey('browse-search'),
-              hintText: 'Search classes, teachers, rooms',
+              hintText: l.shellBrowseSearchHint,
               onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
             ),
           ),
@@ -60,11 +81,11 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
               ? TabBar(
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
-                  tabs: [for (final t in _tabs) Tab(text: t.$2)],
+                  tabs: [for (final t in tabs) Tab(text: t.$2)],
                 )
               : TabBar(
                   tabs: [
-                    for (final t in _tabs) Tab(icon: Icon(t.$3), text: t.$2),
+                    for (final t in tabs) Tab(icon: Icon(t.$3), text: t.$2),
                   ],
                 ),
         ),
@@ -72,13 +93,13 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
             ? const Center(child: CircularProgressIndicator())
             : TabBarView(
                 children: [
-                  for (final t in _tabs)
+                  for (final t in tabs)
                     _gated(
                       t.$1,
                       _ElementList(
                         type: t.$1,
                         account: account,
-                        allLabel: 'All ${t.$2.toLowerCase()}',
+                        allLabel: t.$4,
                         header: _header(t.$1, _browsable(names, t.$1), account),
                         elements: _browsable(names, t.$1)
                             .where(
@@ -152,17 +173,13 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
           onScan: () => _discover(account),
         ),
       if (_builtFromClasses(type, account))
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(
             children: [
-              Icon(Icons.info_outline, size: 16),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Built from class timetables — may miss lessons without a class.',
-                ),
-              ),
+              const Icon(Icons.info_outline, size: 16),
+              const SizedBox(width: 8),
+              Expanded(child: Text(context.l10n.shellBrowseBuiltFromClasses)),
             ],
           ),
         ),
@@ -199,14 +216,14 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
       case _FreeMode.now:
         final u = unitAt(grid, now);
         if (u == null) {
-          note = 'No lesson is running right now.';
+          note = context.l10n.teacherFreeNoLessonNow;
         } else {
           range = TimeRange(dateOnly(now), u.start, u.end);
         }
       case _FreeMode.next:
         final u = nextUnitAfter(grid, now);
         if (u == null) {
-          note = 'No more lessons today.';
+          note = context.l10n.teacherFreeNoMoreLessons;
         } else {
           range = TimeRange(dateOnly(now), u.start, u.end);
         }
@@ -246,8 +263,7 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
         _freeMode = _FreeMode.off;
         _freeRange = null;
         _freeIds = null;
-        _freeError =
-            'Could not load the free rooms: ${teacherToolErrorText(e)}';
+        _freeError = context.l10n.teacherFreeLoadError(teacherToolErrorText(e));
       });
     }
   }
@@ -267,7 +283,7 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, setDialog) => AlertDialog(
-          title: const Text('Free rooms when?'),
+          title: Text(context.l10n.teacherFreeWhenTitle),
           content: SingleChildScrollView(
             child: TimeRangeField(
               value: value,
@@ -278,14 +294,14 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(c).pop(),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               key: const ValueKey('freefilter-apply'),
               onPressed: value.isValid
                   ? () => Navigator.of(c).pop(value)
                   : null,
-              child: const Text('Show free rooms'),
+              child: Text(context.l10n.teacherFreeShow),
             ),
           ],
         ),
@@ -297,15 +313,16 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
     final grid = ref.watch(nameResolverProvider).value?.timeGrid;
     final hasGrid = grid != null && !grid.isFallback;
     final range = _freeRange;
+    final l = context.l10n;
     String? summary;
     if (range != null) {
       final numbers = grid == null
           ? ''
           : lessonNumbers(grid, range.startTime, range.endTime);
       summary = [
-        dateFormat(context, 'EEE d MMM').format(range.date),
+        dateFormat(context, l.teacherPatternDayShort).format(range.date),
         '${hhmm(range.start)}–${hhmm(range.end)}',
-        if (numbers.isNotEmpty) 'lesson $numbers',
+        if (numbers.isNotEmpty) l.teacherFreeLessonNumbers(numbers),
       ].join(' · ');
     }
     Widget chip(_FreeMode m, String label) => ChoiceChip(
@@ -320,16 +337,19 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Free rooms', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            l.teacherFreeRooms,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              chip(_FreeMode.off, 'All rooms'),
-              if (hasGrid) chip(_FreeMode.now, 'This lesson'),
-              if (hasGrid) chip(_FreeMode.next, 'Next lesson'),
-              chip(_FreeMode.custom, 'Custom…'),
+              chip(_FreeMode.off, l.teacherFreeAllRooms),
+              if (hasGrid) chip(_FreeMode.now, l.teacherFreeThisLesson),
+              if (hasGrid) chip(_FreeMode.next, l.teacherFreeNextLesson),
+              chip(_FreeMode.custom, l.teacherFreeCustom),
             ],
           ),
           if (_freeLoading)
@@ -342,8 +362,7 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 key: const ValueKey('freefilter-summary'),
-                'Free $summary: ${_freeIds?.length ?? 0} '
-                '${_freeIds?.length == 1 ? 'room' : 'rooms'}',
+                l.teacherFreeSummary(summary, _freeIds?.length ?? 0),
               ),
             ),
           if (_freeNote != null)
@@ -366,7 +385,9 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
 
   bool _scanning = false;
   (int, int)? _progress;
-  String? _scanError;
+
+  /// The failed scan's error (shown translated by [_DiscoverCard]).
+  UntisException? _scanError;
 
   Future<void> _discover(Account account) async {
     if (_scanning) return;
@@ -386,13 +407,7 @@ class _ElementPickerScreenState extends ConsumerState<ElementPickerScreen> {
             },
           );
     } on UntisException catch (e) {
-      if (mounted) {
-        setState(
-          () => _scanError = e.isNetwork || e.isTimeout
-              ? 'No connection. Try again later.'
-              : 'Scan failed: ${e.message}',
-        );
-      }
+      if (mounted) setState(() => _scanError = e);
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
@@ -410,13 +425,15 @@ class _DiscoverCard extends StatelessWidget {
 
   final bool scanning;
   final (int, int)? progress;
-  final String? error;
+  final UntisException? error;
   final int found;
   final VoidCallback onScan;
 
   @override
   Widget build(BuildContext context) {
     final p = progress;
+    final l = context.l10n;
+    final e = error;
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Padding(
@@ -424,10 +441,7 @@ class _DiscoverCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Teachers aren't shared with students at your school. Scan all "
-              'class timetables of this week to find them.',
-            ),
+            Text(l.shellBrowseDiscoverHint),
             const SizedBox(height: 12),
             if (scanning) ...[
               LinearProgressIndicator(
@@ -436,15 +450,17 @@ class _DiscoverCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 p == null
-                    ? 'Scanning classes…'
-                    : 'Scanning ${p.$1} / ${p.$2} classes…',
+                    ? l.shellBrowseScanning
+                    : l.shellBrowseScanningProgress(p.$1, p.$2),
               ),
             ] else ...[
-              if (error != null)
+              if (e != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    error!,
+                    e.isNetwork || e.isTimeout
+                        ? l.shellBrowseNoConnection
+                        : l.shellBrowseScanFailed(e.message),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -453,7 +469,9 @@ class _DiscoverCard extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onScan,
                 icon: const Icon(Icons.manage_search),
-                label: Text(found == 0 ? 'Scan classes' : 'Scan again'),
+                label: Text(
+                  found == 0 ? l.shellBrowseScan : l.shellBrowseScanAgain,
+                ),
               ),
             ],
           ],
@@ -482,10 +500,9 @@ class _ElementList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     if (elements.isEmpty && header.isEmpty) {
-      return const Center(
-        child: Text('Nothing here — your school may not share this list.'),
-      );
+      return Center(child: Text(l.shellBrowseListEmpty));
     }
     final a = account;
     final starrable = a != null && canBeFavourite(type);
@@ -500,15 +517,18 @@ class _ElementList extends ConsumerWidget {
     final rows = <Widget>[
       ...header,
       if (favourites.isNotEmpty) ...[
-        _SectionHeader('Favourites', key: ValueKey('browse-favourites-$type')),
+        _SectionHeader(
+          l.shellBrowseFavourites,
+          key: ValueKey('browse-favourites-$type'),
+        ),
         for (final e in favourites)
           _tile(context, ref, e, true, starrable, copy: true),
         if (rest.isNotEmpty) _SectionHeader(allLabel),
       ],
       if (elements.isEmpty)
-        const Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: Text('Nothing here yet.')),
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: Center(child: Text(l.shellBrowseNothingYet)),
         ),
       for (final e in rest) _tile(context, ref, e, fav(e), starrable),
     ];
@@ -544,7 +564,9 @@ class _ElementList extends ConsumerWidget {
             key: ValueKey(
               'browse-star-${copy ? 'fav-' : ''}${e.type.name}-${e.id}',
             ),
-            tooltip: favourite ? 'Remove from favourites' : 'Add to favourites',
+            tooltip: favourite
+                ? context.l10n.shellBrowseRemoveFavourite
+                : context.l10n.shellBrowseAddFavourite,
             isSelected: favourite,
             icon: const Icon(Icons.star_border),
             selectedIcon: const Icon(Icons.star),

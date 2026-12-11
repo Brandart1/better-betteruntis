@@ -1,0 +1,50 @@
+{
+  "accountsTitle": "Accounts",
+  "@accountsTitle": {
+    "description": "Title of the accounts sheet and screen; tooltip of the account button without an account."
+  },
+  "accountsNoAccount": "No account",
+  "accountsTapToAdd": "Tap to add one",
+  "accountsSheetEmpty": "No accounts yet.",
+  "accountsAdd": "Add account",
+  "@accountsAdd": {
+    "description": "Button/list entry and screen title: add another login (account)."
+  },
+  "accountsAddSubtitle": "Another person or another school",
+  "accountsManage": "Manage accounts",
+  "accountsChildLabel": "My timetable shows",
+  "@accountsChildLabel": {
+    "description": "Side menu of a parent account with several children: label above the chips with the children's names."
+  },
+  "accountsManageIntro": "Add accounts from as many schools as you like. Tap one to switch to it.",
+  "accountsManageEmpty": "No accounts yet",
+  "accountsAddFirst": "Add your first account",
+  "accountsLoadFailed": "Couldn't load accounts.",
+  "accountsPublicTimetable": "Public timetable",
+  "@accountsPublicTimetable": {
+    "description": "Name/subtitle of an anonymous account that shows the school's public timetable."
+  },
+  "accountsActive": "Active",
+  "@accountsActive": {
+    "description": "Screen-reader label of the check mark at the active account."
+  },
+  "accountsOptions": "Account options",
+  "accountsRename": "Rename",
+  "accountsRemove": "Remove",
+  "accountsRemoveTitle": "Remove account?",
+  "accountsRemoveBody": "{account} at {school} will be removed from this device, including its offline timetable. You can add it again anytime.",
+  "@accountsRemoveBody": {
+    "placeholders": {
+      "account": { "type": "String", "example": "Max Mustermann" },
+      "school": { "type": "String", "example": "Gymnasium Musterstadt" }
+    }
+  },
+  "accountsRemoveSyncNote": "Your synced notes stay on the sync server. To delete them there, turn off sync for this account first.",
+  "accountsRenameTitle": "Rename profile",
+  "accountsProfileName": "Profile name",
+  "accountsRenameHelper": "Leave empty to use \"{name}\"",
+  "@accountsRenameHelper": {
+    "placeholders": { "name": { "type": "String", "example": "Max Mustermann" } }
+  },
+  "accountsSave": "Save"
+}

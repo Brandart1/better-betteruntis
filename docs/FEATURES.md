@@ -58,7 +58,7 @@ One screen per drawer entry (`/info/messages`, `/info/homework`, `/info/exams`, 
 ## Notifications & background
 - [ ] Break notification: next lesson info (subject/room/teacher/class each None/Short/Long)
 - [ ] Before-first-lesson notification (lead time, default 30 min); optional in multi-hour lessons
-- [x] Background refresh (Android WorkManager, every 15 min in school hours; iOS on start/resume; web while open)
+- [x] Background refresh (Android WorkManager, every 15 min in school hours; iOS BGTaskScheduler app refresh when iOS allows it, at most every 15 min, after the first unlock, plus start/resume; web while open)
 - [x] Change notifications: substitutions, cancellations, room changes (today + N school days), new messages
 - [x] Daily summary at a chosen time (today's changes and tests, own ones included); later changes notified at once
 - [x] Reminders N days before tests and homework (school and own)

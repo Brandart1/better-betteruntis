@@ -53,18 +53,17 @@ class SyncIdentity {
 /// the system's secure storage and ignore this.
 enum WebKeyRetention {
   /// Only in memory: never written to storage; a reload asks again.
-  tab('Only while this tab is open'),
-  day('1 day', Duration(days: 1)),
-  week('7 days', Duration(days: 7)),
-  month('30 days', Duration(days: 30)),
+  tab,
+  day(Duration(days: 1)),
+  week(Duration(days: 7)),
+  month(Duration(days: 30)),
 
   /// No expiry: until sync is turned off or signed out on this device.
-  untilSignOut('Until I turn off sync or sign out on this device');
+  untilSignOut;
 
-  const WebKeyRetention(this.label, [this.maxAge]);
+  const WebKeyRetention([this.maxAge]);
 
-  /// User-facing name.
-  final String label;
+  // User-facing name: `labelOf` in ui/sync/sync_dialogs.dart.
 
   /// How long the stored key is used (null: [tab], or no expiry).
   final Duration? maxAge;

@@ -14,6 +14,7 @@ import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
 import '../../core/settings.dart';
 import '../../core/teacher_tools.dart';
+import '../../l10n/l10n.dart';
 import 'lesson_layout.dart';
 import 'lesson_style.dart';
 import 'timetable_absences.dart';
@@ -296,12 +297,15 @@ class LessonDetailsPage extends ConsumerWidget {
     final subjects = p.ofType(ElementType.subject).toList();
     final title = subjects.isNotEmpty
         ? subjects.map((s) => names.longName(s, original: s.id == 0)).join(', ')
-        : (p.customTitle.isNotEmpty ? p.customTitle : 'Lesson');
+        : (p.customTitle.isNotEmpty
+              ? p.customTitle
+              : context.l10n.timetableDetailsLesson);
     final numbers = lessonNumbers(names.timeGrid, block.start, block.end);
     final when = [
       dateFormat(context, 'EEE d MMM').format(block.start),
       '${hhmm(minuteOfDay(block.start))} – ${hhmm(minuteOfDay(block.end))}',
-      if (numbers.isNotEmpty) 'Lesson $numbers',
+      if (numbers.isNotEmpty)
+        context.l10n.timetableDetailsLessonNumbers(numbers),
     ].join(' · ');
 
     final texts = <String>{
@@ -380,7 +384,7 @@ class LessonDetailsPage extends ConsumerWidget {
                   key: const ValueKey('details-classreg'),
                   onPressed: () => onOpenClassRegister(this.block),
                   icon: const Icon(Icons.fact_check_outlined),
-                  label: const Text('Absences & lesson topic'),
+                  label: Text(context.l10n.teacherDetailsClassRegister),
                 ),
               ),
             if (onOpenGrades != null &&
@@ -394,7 +398,7 @@ class LessonDetailsPage extends ConsumerWidget {
                   key: const ValueKey('lesson-grades'),
                   onPressed: () => onOpenGrades(this.block),
                   icon: const Icon(Icons.grade_outlined),
-                  label: const Text('Grades'),
+                  label: Text(context.l10n.teacherDetailsGrades),
                 ),
               ),
             if (onCreateExam != null &&
@@ -409,7 +413,7 @@ class LessonDetailsPage extends ConsumerWidget {
                   key: const ValueKey('lesson-exam-create'),
                   onPressed: started ? null : () => onCreateExam(this.block),
                   icon: const Icon(Icons.assignment_add),
-                  label: const Text('Create exam'),
+                  label: Text(context.l10n.teacherDetailsCreateExam),
                 ),
               ),
             if (started &&
@@ -422,7 +426,7 @@ class LessonDetailsPage extends ConsumerWidget {
                 key: const ValueKey('lesson-exam-locked'),
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Exams can be created until the lesson starts.',
+                  context.l10n.teacherDetailsExamLocked,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -440,7 +444,7 @@ class LessonDetailsPage extends ConsumerWidget {
             if (onEditLessonInfo != null)
               _NotesSection(
                 key: const ValueKey('pupil-notes'),
-                title: 'Notes for pupils',
+                title: context.l10n.teacherNotesForPupils,
                 text: {
                   for (final q in block.periods)
                     if (q.infoText.trim().isNotEmpty) q.infoText.trim(),
@@ -458,14 +462,14 @@ class LessonDetailsPage extends ConsumerWidget {
               ),
             for (final a in absences) _AbsenceNote(absence: a),
             _ElementSection(
-              'Teachers',
+              context.l10n.timetableDetailsTeachers,
               ElementType.teacher,
               p,
               names,
               onOpenElement,
             ),
             _ElementSection(
-              'Classes',
+              context.l10n.timetableDetailsClasses,
               ElementType.klasse,
               p,
               names,
@@ -482,7 +486,7 @@ class LessonDetailsPage extends ConsumerWidget {
               )
             else
               _ElementSection(
-                'Rooms',
+                context.l10n.timetableDetailsRooms,
                 ElementType.room,
                 p,
                 names,
@@ -502,7 +506,10 @@ class LessonDetailsPage extends ConsumerWidget {
               ),
             if (homework.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('Homework', style: theme.textTheme.titleSmall),
+              Text(
+                context.l10n.timetableDetailsHomework,
+                style: theme.textTheme.titleSmall,
+              ),
               for (final h in homework)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -512,7 +519,9 @@ class LessonDetailsPage extends ConsumerWidget {
                   title: Text(h.text),
                   subtitle: Text(
                     [
-                      'Due ${dateFormat(context, 'EEE d MMM').format(h.endDate)}',
+                      context.l10n.timetableDetailsDue(
+                        dateFormat(context, 'EEE d MMM').format(h.endDate),
+                      ),
                       if (h.remark.isNotEmpty) h.remark,
                     ].join(' · '),
                   ),
@@ -527,14 +536,14 @@ class LessonDetailsPage extends ConsumerWidget {
                     mode: LaunchMode.externalApplication,
                   ),
                   icon: const Icon(Icons.videocam_outlined),
-                  label: const Text('Join online lesson'),
+                  label: Text(context.l10n.timetableDetailsJoinOnline),
                 )
               else
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.wifi),
-                    SizedBox(width: 8),
-                    Text('Online lesson'),
+                    const Icon(Icons.wifi),
+                    const SizedBox(width: 8),
+                    Text(context.l10n.timetableDetailsOnline),
                   ],
                 ),
             ],
@@ -593,13 +602,14 @@ class _NotOwnNote extends StatelessWidget {
       for (final t in period.ofType(ElementType.teacher))
         if (t.id != 0) names.longName(t),
     ].join(', ');
+    final l = context.l10n;
     final text = colleague
-        ? '${who.isEmpty ? 'Another teacher' : who} teaches this lesson. '
-              'It shows in your timetable because you teach this subject in '
-              'this class.'
+        ? (who.isEmpty
+              ? l.teacherNotOwnColleagueUnknown
+              : l.teacherNotOwnColleague(who))
         : who.isEmpty
-        ? "You don't give this lesson."
-        : '$who holds this lesson instead of you.';
+        ? l.teacherNotOwnNone
+        : l.teacherNotOwnSubstitute(who);
     return Padding(
       key: const ValueKey('details-not-own'),
       padding: const EdgeInsets.only(top: 12),
@@ -639,7 +649,12 @@ class _AbsenceNote extends StatelessWidget {
     final status = a.excuseStatus.trim();
     final sub = [
       '${hhmm(minuteOfDay(a.start))} – ${hhmm(minuteOfDay(a.end))}',
-      if (status.isNotEmpty) status else a.excused ? 'Excused' : 'Unexcused',
+      if (status.isNotEmpty)
+        status
+      else
+        a.excused
+            ? context.l10n.timetableAbsenceExcused
+            : context.l10n.timetableAbsenceUnexcused,
       if (a.text.trim().isNotEmpty) a.text.trim(),
     ].join(' · ');
     return Padding(
@@ -660,7 +675,7 @@ class _AbsenceNote extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      absenceLabel(a),
+                      absenceLabel(a, context.l10n),
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: colors.fg,
                       ),
@@ -690,6 +705,7 @@ class _StatusChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     (Color, Color) colors(int? custom, Color bg, Color fg) =>
         custom == null ? (bg, fg) : (Color(custom), onColorFor(Color(custom)));
     final (cBg, cFg) = colors(
@@ -712,20 +728,23 @@ class _StatusChips extends StatelessWidget {
     final (rDefBg, rDefFg, _) = roomBookingDefaults(cs);
     final (rBg, rFg) = colors(settings.roomBookingColor, rDefBg, rDefFg);
     final chips = <Widget>[
-      if (block.isCancelled) _chip(Icons.block, 'Cancelled', cBg, cFg),
+      if (block.isCancelled)
+        _chip(Icons.block, l.timetableChipCancelled, cBg, cFg),
       if (block.isExam)
         _chip(
           Icons.assignment_outlined,
-          block.periods.any((p) => p.isSchoolExam) ? 'Exam' : 'Custom exam',
+          block.periods.any((p) => p.isSchoolExam)
+              ? l.timetableChipExam
+              : l.timetableChipCustomExam,
           eBg,
           eFg,
         ),
       if (!block.isCancelled && block.isIrregular)
-        _chip(Icons.swap_horiz, 'Substitution', iBg, iFg),
+        _chip(Icons.swap_horiz, l.timetableChipSubstitution, iBg, iFg),
       if (!block.isCancelled && block.first.isBreakSupervision)
-        _chip(Icons.visibility_outlined, 'Supervision', sBg, sFg),
+        _chip(Icons.visibility_outlined, l.teacherSupervision, sBg, sFg),
       if (!block.isCancelled && block.first.isRoomBooking)
-        _chip(Icons.meeting_room_outlined, 'Room booking', rBg, rFg),
+        _chip(Icons.meeting_room_outlined, l.teacherRoomBooking, rBg, rFg),
     ];
     if (chips.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -804,6 +823,7 @@ class _RoomSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final refs = period.ofType(ElementType.room).toList();
+    final l = context.l10n;
     // Greyed out (disabled) once the lesson has started.
     Widget icon(String key, IconData i, String tip, VoidCallback onTap) =>
         IconButton(
@@ -819,7 +839,7 @@ class _RoomSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Rooms', style: theme.textTheme.titleSmall),
+          Text(l.timetableDetailsRooms, style: theme.textTheme.titleSmall),
           const SizedBox(height: 6),
           Wrap(
             spacing: 4,
@@ -842,13 +862,13 @@ class _RoomSection extends StatelessWidget {
                       icon(
                         'room-replace-${r.id}',
                         Icons.autorenew,
-                        'Replace ${names.longName(r)}',
+                        l.teacherRoomReplace(names.longName(r)),
                         () => onAction(RoomAction.replace(r)),
                       ),
                       icon(
                         'room-remove-${r.id}',
                         Icons.close,
-                        'Remove ${names.longName(r)}',
+                        l.teacherRoomRemove(names.longName(r)),
                         () => onAction(RoomAction.remove(r)),
                       ),
                     ],
@@ -857,18 +877,18 @@ class _RoomSection extends StatelessWidget {
               icon(
                 'room-add',
                 Icons.add,
-                'Add a room',
+                l.teacherRoomAdd,
                 () => onAction(const RoomAction.add()),
               ),
             ],
           ),
-          if (refs.isEmpty && !editable) const Text('No room'),
+          if (refs.isEmpty && !editable) Text(l.teacherNoRoom),
           if (!editable)
             Padding(
               key: const ValueKey('details-rooms-locked'),
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'Rooms can be changed until the lesson starts.',
+                l.teacherRoomLocked,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -933,14 +953,15 @@ class ElementChip extends StatelessWidget {
 
 /// Asks for lesson details (e.g. "mündliche Wiederholung", exam topics)
 /// or, with another [hint], the user's homework. Returns the text, or null
-/// when cancelled/skipped.
+/// when cancelled/skipped. [dismissLabel] defaults to "Cancel", [hint] to the
+/// lesson details hint; pass [homeworkHint] for the homework one.
 Future<String?> askLessonDetails(
   BuildContext context, {
   required String title,
   String initial = '',
-  String dismissLabel = 'Cancel',
-  String hint = 'e.g. mündliche Wiederholung, topics, pages',
-  String helper = 'Only for you, not sent to the school.',
+  String? dismissLabel,
+  String? hint,
+  String? helper,
 }) => showDialog<String>(
   context: context,
   builder: (_) => _LessonDetailsDialog(
@@ -952,7 +973,8 @@ Future<String?> askLessonDetails(
   ),
 );
 
-/// Hint of the homework dialog.
+/// Hint of the homework dialog: pass it as [askLessonDetails]' `hint`; the
+/// dialog shows it translated ([AppLocalizations.timetableHomeworkHint]).
 const homeworkHint = 'e.g. p. 12, exercises 3–5';
 
 /// Saves the user's [note] for [keys] (all periods of a lesson) and brings
@@ -977,9 +999,9 @@ class _LessonDetailsDialog extends StatefulWidget {
   });
   final String title;
   final String initial;
-  final String dismissLabel;
-  final String hint;
-  final String helper;
+  final String? dismissLabel;
+  final String? hint;
+  final String? helper;
 
   @override
   State<_LessonDetailsDialog> createState() => _LessonDetailsDialogState();
@@ -996,6 +1018,12 @@ class _LessonDetailsDialogState extends State<_LessonDetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final hint = switch (widget.hint) {
+      null => l.timetableNoteHint,
+      homeworkHint => l.timetableHomeworkHint,
+      final h => h,
+    };
     return AlertDialog(
       title: Text(widget.title),
       content: TextField(
@@ -1008,9 +1036,9 @@ class _LessonDetailsDialogState extends State<_LessonDetailsDialog> {
         maxLength: 4000,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          hintText: widget.hint,
+          hintText: hint,
           helperMaxLines: 3,
-          helperText: widget.helper,
+          helperText: widget.helper ?? l.timetableNotePrivate,
           border: const OutlineInputBorder(),
         ),
       ),
@@ -1018,12 +1046,12 @@ class _LessonDetailsDialogState extends State<_LessonDetailsDialog> {
         TextButton(
           key: const ValueKey('lesson-details-dismiss'),
           onPressed: () => Navigator.pop(context),
-          child: Text(widget.dismissLabel),
+          child: Text(widget.dismissLabel ?? l.commonCancel),
         ),
         FilledButton(
           key: const ValueKey('lesson-details-save'),
           onPressed: () => Navigator.pop(context, _text.text.trim()),
-          child: const Text('Save'),
+          child: Text(l.timetableSave),
         ),
       ],
     );
@@ -1066,6 +1094,7 @@ class _NotesSection extends StatelessWidget {
     );
     final text = this.text;
     final empty = text == null || text.isEmpty;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -1075,7 +1104,7 @@ class _NotesSection extends StatelessWidget {
           const SizedBox(height: 4),
           if (text != null)
             Text(
-              empty ? 'None' : text,
+              empty ? l.teacherNotesNone : text,
               key: textKey,
               style: empty ? muted : theme.textTheme.bodyMedium,
             ),
@@ -1085,7 +1114,7 @@ class _NotesSection extends StatelessWidget {
               key: editKey,
               onPressed: onEdit,
               icon: Icon(empty ? Icons.add : Icons.edit_outlined),
-              label: Text(empty ? 'Add note' : 'Edit note'),
+              label: Text(empty ? l.teacherNotesAdd : l.teacherNotesEdit),
             ),
         ],
       ),
@@ -1140,14 +1169,13 @@ class _StaffNotesSectionState extends State<_StaffNotesSection> {
 
   Future<void> _edit() async {
     final before = _notes?.text ?? '';
+    final l = context.l10n;
     final text = await askLessonDetails(
       context,
-      title: before.isEmpty
-          ? 'Add notes for teachers'
-          : 'Edit notes for teachers',
+      title: before.isEmpty ? l.teacherStaffNotesAdd : l.teacherStaffNotesEdit,
       initial: before,
-      hint: 'e.g. seating plan, what to watch out for',
-      helper: 'Only teachers see these notes, not pupils or parents.',
+      hint: l.teacherStaffNotesHint,
+      helper: l.teacherStaffNotesHelper,
     );
     if (text == null || text.trim() == before || !mounted) return;
     setState(() {
@@ -1159,7 +1187,7 @@ class _StaffNotesSectionState extends State<_StaffNotesSection> {
       if (mounted) setState(() => _notes = saved);
     } catch (e) {
       if (mounted) {
-        setState(() => _saveError = 'Could not save the notes: ${_message(e)}');
+        setState(() => _saveError = l.teacherNotesSaveError(_message(e)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -1172,9 +1200,10 @@ class _StaffNotesSectionState extends State<_StaffNotesSection> {
     final small = theme.textTheme.bodySmall;
     final notes = _notes;
     final error = _loadError;
+    final l = context.l10n;
     if (notes == null) {
       return _NotesSection(
-        title: 'Notes for teachers',
+        title: l.teacherStaffNotes,
         showEdit: false,
         text: null,
         children: [
@@ -1186,7 +1215,7 @@ class _StaffNotesSectionState extends State<_StaffNotesSection> {
             )
           else
             Text(
-              "Couldn't load them: $error",
+              l.teacherStaffNotesLoadError(error),
               key: const ValueKey('staff-notes-error'),
               style: small?.copyWith(color: theme.colorScheme.error),
             ),
@@ -1194,7 +1223,7 @@ class _StaffNotesSectionState extends State<_StaffNotesSection> {
       );
     }
     return _NotesSection(
-      title: 'Notes for teachers',
+      title: l.teacherStaffNotes,
       text: notes.text,
       textKey: const ValueKey('staff-notes-text'),
       editKey: const ValueKey('staff-notes-edit'),
@@ -1215,7 +1244,7 @@ class _StaffNotesSectionState extends State<_StaffNotesSection> {
           ),
         if (!notes.editable)
           Text(
-            "Your school doesn't let you edit them.",
+            l.teacherStaffNotesReadOnly,
             key: const ValueKey('staff-notes-readonly'),
             style: small?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
@@ -1254,13 +1283,16 @@ class _UserNoteSection extends ConsumerWidget {
       homework: p.userHomework,
     );
     final schoolExam = block.periods.any((q) => q.isSchoolExam);
+    final l = context.l10n;
 
     void save(LessonNote n) => saveLessonNote(ref, noteKeys, n);
 
     Future<void> editDetails() async {
       final text = await askLessonDetails(
         context,
-        title: note.text.isEmpty ? 'Add lesson details' : 'Edit lesson details',
+        title: note.text.isEmpty
+            ? l.timetableAddLessonDetails
+            : l.timetableEditLessonDetails,
         initial: note.text,
       );
       if (text == null) return;
@@ -1270,7 +1302,9 @@ class _UserNoteSection extends ConsumerWidget {
     Future<void> editHomework() async {
       final text = await askLessonDetails(
         context,
-        title: note.homework.isEmpty ? 'Add homework' : 'Edit homework',
+        title: note.homework.isEmpty
+            ? l.timetableAddHomework
+            : l.timetableEditHomework,
         initial: note.homework,
         hint: homeworkHint,
       );
@@ -1282,9 +1316,9 @@ class _UserNoteSection extends ConsumerWidget {
       save(note.copyWith(exam: true));
       final text = await askLessonDetails(
         context,
-        title: 'Exam details',
+        title: l.timetableExamDetails,
         initial: note.text,
-        dismissLabel: 'Skip',
+        dismissLabel: l.timetableSkip,
       );
       if (text == null) return;
       save(note.copyWith(exam: true, text: text));
@@ -1304,12 +1338,12 @@ class _UserNoteSection extends ConsumerWidget {
                 title: Text(note.text),
                 subtitle: Text(
                   onEditLessonInfo == null
-                      ? 'Your details'
-                      : 'Your details · only on this device',
+                      ? l.timetableYourDetails
+                      : l.teacherYourDetailsDeviceOnly,
                 ),
                 trailing: IconButton(
                   key: const ValueKey('lesson-details-remove'),
-                  tooltip: 'Remove details',
+                  tooltip: l.timetableRemoveDetails,
                   icon: const Icon(Icons.close),
                   onPressed: () => save(note.copyWith(text: '')),
                 ),
@@ -1324,10 +1358,10 @@ class _UserNoteSection extends ConsumerWidget {
               child: ListTile(
                 leading: const Icon(Icons.menu_book_outlined),
                 title: Text(note.homework),
-                subtitle: const Text('Your homework'),
+                subtitle: Text(l.timetableYourHomework),
                 trailing: IconButton(
                   key: const ValueKey('lesson-homework-remove'),
-                  tooltip: 'Remove homework',
+                  tooltip: l.timetableRemoveHomework,
                   icon: const Icon(Icons.close),
                   onPressed: () => save(note.copyWith(homework: '')),
                 ),
@@ -1349,7 +1383,9 @@ class _UserNoteSection extends ConsumerWidget {
                     note.text.isEmpty ? Icons.add : Icons.edit_outlined,
                   ),
                   label: Text(
-                    note.text.isEmpty ? 'Add details' : 'Edit details',
+                    note.text.isEmpty
+                        ? l.timetableAddDetails
+                        : l.timetableEditDetails,
                   ),
                 ),
               TextButton.icon(
@@ -1359,7 +1395,9 @@ class _UserNoteSection extends ConsumerWidget {
                   note.homework.isEmpty ? Icons.add : Icons.edit_outlined,
                 ),
                 label: Text(
-                  note.homework.isEmpty ? 'Add homework' : 'Edit homework',
+                  note.homework.isEmpty
+                      ? l.timetableAddHomework
+                      : l.timetableEditHomework,
                 ),
               ),
               if (note.exam)
@@ -1371,7 +1409,7 @@ class _UserNoteSection extends ConsumerWidget {
                     color: theme.colorScheme.error,
                   ),
                   label: Text(
-                    'Remove custom exam',
+                    l.timetableRemoveCustomExam,
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
                 )
@@ -1380,7 +1418,7 @@ class _UserNoteSection extends ConsumerWidget {
                   key: const ValueKey('lesson-exam-add'),
                   onPressed: markExam,
                   icon: const Icon(Icons.assignment_outlined),
-                  label: const Text('Mark as exam'),
+                  label: Text(l.timetableMarkAsExam),
                 ),
             ],
           ),

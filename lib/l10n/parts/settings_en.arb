@@ -1,0 +1,234 @@
+{
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen (lesson colors, text, notifications)."
+  },
+  "settingsResetAll": "Reset all",
+  "@settingsResetAll": {
+    "description": "App bar button: reset every setting on this screen."
+  },
+  "settingsResetDone": "Settings reset",
+  "@settingsResetDone": {
+    "description": "Snack bar after Reset all (past participle: the settings were reset)."
+  },
+  "settingsUndo": "Undo",
+  "settingsPreview": "Preview",
+  "@settingsPreview": {
+    "description": "Heading above the sample lessons at the top of the settings screen."
+  },
+  "settingsNotifications": "Notifications",
+  "settingsNotificationsOn": "On",
+  "@settingsNotificationsOn": {
+    "description": "Subtitle of the Notifications entry when they are turned on."
+  },
+  "settingsNotificationsOffHint": "Substitutions, cancellations, new messages",
+  "@settingsNotificationsOffHint": {
+    "description": "Subtitle of the Notifications entry when they are off: what they are about."
+  },
+  "settingsSectionLessonColors": "Lesson colors",
+  "settingsSectionText": "Text",
+  "@settingsSectionText": {
+    "description": "Section heading: font size, bold, centering of the lesson text."
+  },
+  "settingsSectionLessons": "Lessons",
+  "settingsKindRegular": "Regular",
+  "@settingsKindRegular": {
+    "description": "Lesson state: a normal lesson (colour setting and preview label)."
+  },
+  "settingsKindSubstitution": "Substitution",
+  "settingsKindCancelled": "Cancelled",
+  "@settingsKindCancelled": {
+    "description": "Lesson state label (colour setting and preview label)."
+  },
+  "settingsKindExam": "Exam",
+  "settingsKindSchoolColor": "School color",
+  "@settingsKindSchoolColor": {
+    "description": "Preview label: a lesson in the colour the school set for its subject."
+  },
+  "settingsKindLessons": "{kind, select, regular{Regular lessons} irregular{Substitution lessons} cancelled{Cancelled lessons} exam{Exam lessons} other{Lessons}}",
+  "@settingsKindLessons": {
+    "description": "Title of the colour picker for one lesson state.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsKindResetColor": "{kind, select, regular{Reset regular color} irregular{Reset substitution color} cancelled{Reset cancelled color} exam{Reset exam color} other{Reset color}}",
+  "@settingsKindResetColor": {
+    "description": "Tooltip of the reset button of one lesson state's colour.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsThemeDefault": "Theme default",
+  "@settingsThemeDefault": {
+    "description": "Subtitle of a lesson colour that is not customised (the app theme's colour)."
+  },
+  "settingsModeFill": "Fill",
+  "@settingsModeFill": {
+    "description": "Segmented button: colour the whole lesson card."
+  },
+  "settingsModeFillTooltip": "Color the whole lesson",
+  "settingsModeBorder": "Border",
+  "@settingsModeBorder": {
+    "description": "Segmented button: colour only the lesson card's border."
+  },
+  "settingsModeBorderTooltip": "Color only the border",
+  "settingsSubjectColors": "Subject colors",
+  "settingsSubjectColorsHint": "Own colors for single subjects",
+  "settingsSubjectColorsCount": "{count} custom",
+  "@settingsSubjectColorsCount": {
+    "description": "Subtitle of Subject colors: how many subjects have their own colour.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSchoolColors": "School colors",
+  "settingsSchoolColorsHint": "Use the subject colors set by your school for regular lessons and substitutions",
+  "settingsSubjectSize": "Subject size",
+  "@settingsSubjectSize": {
+    "description": "Slider: font size of the subject on lesson cards."
+  },
+  "settingsDetailSize": "Teacher & room size",
+  "@settingsDetailSize": {
+    "description": "Slider: font size of teacher and room on lesson cards."
+  },
+  "settingsBoldSubject": "Bold subject",
+  "settingsCenterText": "Center text",
+  "settingsCenterTextHint": "Center lesson text horizontally and vertically",
+  "settingsShowCancelled": "Show cancelled lessons",
+  "settingsPickerHue": "Hue",
+  "settingsPickerResetToDefault": "Reset to default",
+  "settingsPickerSwatch": "Color {hex}",
+  "@settingsPickerSwatch": {
+    "description": "Screen reader label of a preset colour.",
+    "placeholders": {
+      "hex": {
+        "type": "String",
+        "example": "#e57373"
+      }
+    }
+  },
+  "settingsPickerHexLabel": "Hex code",
+  "settingsPickerHexError": "Use #RGB, #RRGGBB or #AARRGGBB",
+  "settingsSubjectColorsResetDone": "Subject colors reset",
+  "settingsSubjectColorsEmpty": "No subjects known yet. Open a timetable first.",
+  "settingsSubjectColorsSearch": "Search subjects",
+  "settingsSubjectColorDefault": "Default",
+  "@settingsSubjectColorDefault": {
+    "description": "Subtitle of a subject without its own colour."
+  },
+  "settingsSubjectResetColor": "Reset {subject} color",
+  "@settingsSubjectResetColor": {
+    "description": "Tooltip of the reset button of one subject's colour.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "settingsNotifNotAllowed": "Notifications are not allowed for this app. Allow them in the system settings, then turn them on here.",
+  "settingsNotifTimePickerTitle": "Daily notifications at",
+  "@settingsNotifTimePickerTitle": {
+    "description": "Title of the time picker for the daily summary and reminders."
+  },
+  "settingsNotifOff": "Off",
+  "@settingsNotifOff": {
+    "description": "Dropdown item: no reminder."
+  },
+  "settingsNotifReminder": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@settingsNotifReminder": {
+    "description": "When a reminder before a test or homework comes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotifDaysAheadValue": "{count, plural, =0{Today only} =1{Today and the next school day} other{Today and the next {count} school days}}",
+  "@settingsNotifDaysAheadValue": {
+    "description": "For which days timetable changes are notified.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotifNoAccount": "No account selected",
+  "settingsNotifHowWeb": "In the browser, changes are shown inside the app while it is open (no notifications while the page is closed).",
+  "settingsNotifHowIos": "The app checks when you open it, every 15 minutes while it is open, and in the background when iOS lets it: at most every 15 minutes, usually less often (iOS decides, depending on how often you use the app). Background checks need Background App Refresh, don't run after you swipe the app away, and only start once the phone has been unlocked after turning it on.",
+  "settingsNotifHowAndroid": "The app checks when you open it, every 15 minutes while it is open, and in the background every 15 minutes on school days from an hour before the daily time until 18:00, else about every 45 minutes (Android decides the exact time, e.g. later in battery saver).",
+  "settingsNotifHowForeground": "The app checks when you open it and every 15 minutes while it is open. The daily notifications come at their time also when the app is closed, with what the app knew when it last checked; changes are only found while the app is open.",
+  "@settingsNotifHowForeground": {
+    "description": "How notifications work on platforms without background checks."
+  },
+  "settingsNotifSummaryWebNote": "In the browser, the summary shows when the app is open at or after that time.",
+  "settingsNotifForAccount": "For {account}",
+  "@settingsNotifForAccount": {
+    "description": "Heading: the notification settings apply to this account.",
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "Max Muster (HTL Demo)"
+      }
+    }
+  },
+  "settingsNotifEnabled": "Notify about changes",
+  "settingsNotifEnabledHint": "Changes, new messages, the daily summary and reminders",
+  "settingsNotifTimetable": "Timetable changes",
+  "settingsNotifTimetableHint": "In your own timetable",
+  "settingsNotifMessages": "New messages",
+  "settingsNotifMessagesHint": "Unread messages in the inbox",
+  "settingsNotifDaysAhead": "Days ahead",
+  "settingsNotifEveryDay": "Every day",
+  "@settingsNotifEveryDay": {
+    "description": "Section heading: the daily summary and reminders."
+  },
+  "settingsNotifDailySummary": "Daily summary",
+  "settingsNotifDailySummaryHint": "Today's changes and tests (also your own) at {time}. Changes found after that are notified right away.",
+  "@settingsNotifDailySummaryHint": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "07:00"
+      }
+    }
+  },
+  "settingsNotifTime": "Time",
+  "@settingsNotifTime": {
+    "description": "Time of day of the daily summary and reminders."
+  },
+  "settingsNotifTimeHint": "Of the summary and the reminders",
+  "settingsNotifTests": "Tests",
+  "@settingsNotifTests": {
+    "description": "Reminder before tests/exams."
+  },
+  "settingsNotifHomework": "Homework",
+  "@settingsNotifHomework": {
+    "description": "Reminder before homework is due."
+  },
+  "settingsNotifExactTime": "Allow exact time",
+  "settingsNotifExactTimeHint": "Without “Alarms & reminders”, Android shows the daily notifications some minutes late.",
+  "@settingsNotifExactTimeHint": {
+    "description": "“Alarms & reminders” is the name of the Android permission in the system settings."
+  },
+  "settingsNotifPrivacy": "Everything stays on this device: the app asks WebUntis itself with your login, nothing goes through another server. Each change is notified once; the first check only remembers what is there already. With sync on, these options (not the switch at the top) reach your other devices.",
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings entry (web version only) to pick the app's language."
+  },
+  "settingsLanguageBrowser": "Browser language",
+  "@settingsLanguageBrowser": {
+    "description": "Language option: follow the web browser's language (default)."
+  },
+  "settingsLanguageSynced": "With sync on, your other web versions use it too.",
+  "@settingsLanguageSynced": {
+    "description": "Note in the language dialog: the choice is synced to other web versions (not to the Android/iOS app)."
+  }
+}

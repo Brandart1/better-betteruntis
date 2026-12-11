@@ -1,0 +1,192 @@
+{
+  "teacherSupervision": "Supervision",
+  "@teacherSupervision": {
+    "description": "A break/corridor supervision duty (lesson kind, chip, notification)"
+  },
+  "teacherSupervisionHint": "Break / corridor supervision",
+  "teacherRoomBooking": "Room booking",
+  "@teacherRoomBooking": {
+    "description": "A booked room without a class (lesson kind, chip)"
+  },
+  "teacherRoomBookingHint": "A booked room without a class",
+  "teacherColleagueLessons": "Colleagues' lessons of my classes",
+  "teacherColleagueLessonsHint": "In your timetable, show lessons that other teachers give in the classes and subjects you teach (faded)",
+  "teacherInsteadOf": "instead of {teacher}",
+  "@teacherInsteadOf": {
+    "description": "Substitution request notification: the absent teacher",
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherSubstitutionRequestTitle": "{count, plural, =1{Substitution request} other{{count} substitution requests}}",
+  "@teacherSubstitutionRequestTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherDrawerClassRegister": "Class register",
+  "teacherDrawerClassRegisterSubtitle": "Today's and past lessons",
+  "teacherDrawerExams": "Exams",
+  "teacherDrawerExamsSubtitle": "Your exams, create new ones",
+  "teacherDrawerMyClass": "My class",
+  "teacherDrawerMyClassSubtitle": "Class teacher overview",
+  "teacherDrawerExcuses": "Excuses",
+  "teacherDrawerExcusesSubtitle": "Excuse your class's absences",
+  "teacherDrawerSubstitutionRequests": "Substitution requests",
+  "teacherDrawerSubstitutionRequestsSubtitle": "Accept or decline covering a lesson",
+  "teacherDrawerMyAbsences": "My absences",
+  "teacherDrawerMyAbsencesSubtitle": "Report yourself absent",
+  "teacherDrawerBookRoom": "Book a room",
+  "teacherDrawerBookRoomSubtitle": "A free room without a lesson",
+  "teacherSentMessages": "Sent messages",
+  "teacherNewMessage": "New message",
+  "teacherReply": "Reply",
+  "@teacherReply": {
+    "description": "Button: reply to a message (verb)"
+  },
+  "teacherReadConfirmationSent": "Read confirmation sent",
+  "teacherCouldNotConfirm": "Could not confirm: {error}",
+  "@teacherCouldNotConfirm": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherConfirmReadingRequest": "The sender asks you to confirm that you have read this message.",
+  "teacherConfirmReading": "Confirm reading",
+  "teacherConfirmedReadingOn": "You confirmed reading on {date}",
+  "@teacherConfirmedReadingOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherOfficeHourRegistrations": "Registrations for my office hours",
+  "teacherOfficeHourYourBooking": "Your booking",
+  "teacherOfficeHourBook": "Book a time",
+  "teacherFreeRooms": "Free rooms",
+  "teacherFreeAllRooms": "All rooms",
+  "teacherFreeThisLesson": "This lesson",
+  "teacherFreeNextLesson": "Next lesson",
+  "teacherFreeCustom": "Custom…",
+  "teacherFreeNoLessonNow": "No lesson is running right now.",
+  "teacherFreeNoMoreLessons": "No more lessons today.",
+  "teacherFreeLoadError": "Could not load the free rooms: {error}",
+  "@teacherFreeLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherFreeWhenTitle": "Free rooms when?",
+  "teacherFreeShow": "Show free rooms",
+  "teacherFreeLessonNumbers": "lesson {numbers}",
+  "@teacherFreeLessonNumbers": {
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "3–4"
+      }
+    }
+  },
+  "teacherFreeSummary": "Free {when}: {count, plural, =1{1 room} other{{count} rooms}}",
+  "@teacherFreeSummary": {
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Mon 9 Nov · 08:00–08:50 · lesson 1"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherPatternDayShort": "EEE d MMM",
+  "@teacherPatternDayShort": {
+    "description": "Date pattern (intl DateFormat) for a day in the free-room filter; don't translate the letters"
+  },
+  "teacherYourDetailsDeviceOnly": "Your details · only on this device",
+  "teacherDetailsClassRegister": "Absences & lesson topic",
+  "teacherDetailsGrades": "Grades",
+  "teacherDetailsCreateExam": "Create exam",
+  "teacherDetailsExamLocked": "Exams can be created until the lesson starts.",
+  "teacherNotOwnColleague": "{teacher} teaches this lesson. It shows in your timetable because you teach this subject in this class.",
+  "@teacherNotOwnColleague": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherNotOwnColleagueUnknown": "Another teacher teaches this lesson. It shows in your timetable because you teach this subject in this class.",
+  "teacherNotOwnNone": "You don't give this lesson.",
+  "teacherNotOwnSubstitute": "{teacher} holds this lesson instead of you.",
+  "@teacherNotOwnSubstitute": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherRoomReplace": "Replace {room}",
+  "@teacherRoomReplace": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherRoomRemove": "Remove {room}",
+  "@teacherRoomRemove": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherRoomAdd": "Add a room",
+  "teacherNoRoom": "No room",
+  "teacherRoomLocked": "Rooms can be changed until the lesson starts.",
+  "teacherNotesNone": "None",
+  "@teacherNotesNone": {
+    "description": "No notes in a notes section"
+  },
+  "teacherNotesAdd": "Add note",
+  "teacherNotesEdit": "Edit note",
+  "teacherNotesForPupils": "Notes for pupils",
+  "teacherStaffNotes": "Notes for teachers",
+  "teacherStaffNotesAdd": "Add notes for teachers",
+  "teacherStaffNotesEdit": "Edit notes for teachers",
+  "teacherStaffNotesHint": "e.g. seating plan, what to watch out for",
+  "teacherStaffNotesHelper": "Only teachers see these notes, not pupils or parents.",
+  "teacherStaffNotesLoadError": "Couldn't load them: {error}",
+  "@teacherStaffNotesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherStaffNotesReadOnly": "Your school doesn't let you edit them.",
+  "teacherNotesSaveError": "Could not save the notes: {error}",
+  "@teacherNotesSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherPupilNotesAdd": "Add notes for pupils",
+  "teacherPupilNotesEdit": "Edit notes for pupils",
+  "teacherPupilNotesHelper": "Pupils, parents and teachers see these notes.",
+  "teacherPupilNotesRemoved": "Notes for pupils removed.",
+  "teacherPupilNotesSaved": "Notes for pupils saved.",
+  "teacherExamCreated": "Exam created."
+}

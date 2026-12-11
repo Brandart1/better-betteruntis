@@ -30,6 +30,10 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
+      # The committed lib/l10n/app_*.arb and lib/l10n/gen/ must match
+      # lib/l10n/parts/ (docs/L10N.md).
+      - name: Translations up to date
+        run: dart tool/merge_l10n.dart --force && git diff --exit-code -- lib/l10n
       - run: flutter analyze
       - run: flutter test
 

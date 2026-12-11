@@ -6,6 +6,7 @@ import '../../core/info.dart';
 import '../../core/messaging.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'html_text.dart';
 import 'info_common.dart';
@@ -185,6 +186,7 @@ class SentMessageDetailScreen extends ConsumerWidget {
     );
     if (ok != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     try {
       await ref.read(messagingRepositoryProvider).revoke(account, messageId);
       ref.invalidate(sentMessageProvider((account, messageId)));
@@ -192,7 +194,7 @@ class SentMessageDetailScreen extends ConsumerWidget {
       messenger.showSnackBar(const SnackBar(content: Text('Message revoked')));
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not revoke: ${describeInfoError(e)}')),
+        SnackBar(content: Text('Could not revoke: ${describeInfoError(l, e)}')),
       );
     }
   }

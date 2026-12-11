@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/info.dart';
 import '../../core/lesson_notes.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/lesson_details_sheet.dart';
 import 'info_common.dart';
 
@@ -18,7 +19,7 @@ class CustomChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return InfoChip(
-      'Custom',
+      context.l10n.infocenterCustom,
       key: const ValueKey('custom-chip'),
       icon: Icons.edit_outlined,
       // Neutral: the tertiary colours already mark exams that are soon.
@@ -42,7 +43,7 @@ Future<void> editCustomHomework(
   final note = _noteOf(ref, source);
   final text = await askLessonDetails(
     context,
-    title: 'Edit homework',
+    title: context.l10n.infocenterEditHomework,
     initial: note.homework,
     hint: homeworkHint,
   );
@@ -60,7 +61,7 @@ Future<void> editCustomExam(
   final note = _noteOf(ref, source);
   final text = await askLessonDetails(
     context,
-    title: 'Exam details',
+    title: context.l10n.infocenterExamDetails,
     initial: note.text,
   );
   if (text == null || !context.mounted) return;

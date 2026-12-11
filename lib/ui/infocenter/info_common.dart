@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import '../timetable/week_data_view.dart' show UpdatedLabel;
 import 'info_providers.dart';
@@ -102,7 +103,9 @@ class _InfoFrameState extends State<InfoFrame> {
         ),
         for (final e in errors)
           InfoErrorBanner(
-            message: '${describeInfoError(e)} Showing saved data.',
+            message: context.l10n.infocenterShowingSavedData(
+              describeInfoError(context.l10n, e),
+            ),
             onRetry: widget.onRefresh,
             onDismiss: () => setState(() => _dismissed.add(e)),
           ),
@@ -244,7 +247,7 @@ class InfoSkeleton extends StatelessWidget {
         ),
     ];
     return Semantics(
-      label: 'Loading',
+      label: context.l10n.infocenterLoading,
       child: ExcludeSemantics(
         child: Center(
           key: const ValueKey('info-skeleton'),
@@ -304,15 +307,15 @@ class InfoErrorState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               network
-                  ? 'Check your internet connection and try again.'
-                  : describeInfoError(error),
+                  ? context.l10n.infocenterCheckConnection
+                  : describeInfoError(context.l10n, error),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.l10n.infocenterRetry),
             ),
           ],
         ),
@@ -353,9 +356,12 @@ class InfoErrorBanner extends StatelessWidget {
                 style: TextStyle(color: cs.onErrorContainer),
               ),
             ),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.infocenterRetry),
+            ),
             IconButton(
-              tooltip: 'Dismiss',
+              tooltip: context.l10n.infocenterDismiss,
               onPressed: onDismiss,
               icon: Icon(Icons.close, size: 18, color: cs.onErrorContainer),
             ),
@@ -513,7 +519,9 @@ class AttachmentList extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
             leading: Icon(_iconFor(a.name)),
-            title: Text(a.name.isEmpty ? 'Attachment' : a.name),
+            title: Text(
+              a.name.isEmpty ? context.l10n.infocenterAttachment : a.name,
+            ),
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => openLink(context, ref, a.url),
           ),
@@ -535,11 +543,10 @@ class AttachmentList extends ConsumerWidget {
 Future<void> openLink(BuildContext context, WidgetRef ref, String url) async {
   final uri = Uri.tryParse(url.trim());
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final failed = context.l10n.infocenterLinkOpenFailed;
   final ok = uri != null && await ref.read(urlOpenerProvider)(uri);
   if (!ok) {
-    messenger?.showSnackBar(
-      const SnackBar(content: Text("Couldn't open the link")),
-    );
+    messenger?.showSnackBar(SnackBar(content: Text(failed)));
   }
 }
 
@@ -584,18 +591,19 @@ String formatTimeRange(BuildContext context, DateTime start, DateTime end) {
 /// "Today", "Tomorrow", "Yesterday" or "Fri, 14 Nov" (with year when not this
 /// year).
 String formatDay(BuildContext context, DateTime day, DateTime now) {
+  final l = context.l10n;
   final diff = dateOnly(day).difference(dateOnly(now)).inHours / 24;
   switch (diff.round()) {
     case 0:
-      return 'Today';
+      return l.infocenterToday;
     case 1:
-      return 'Tomorrow';
+      return l.infocenterTomorrow;
     case -1:
-      return 'Yesterday';
+      return l.infocenterYesterday;
   }
   return dateFormat(
     context,
-    day.year == now.year ? 'EEE, d MMM' : 'EEE, d MMM yyyy',
+    day.year == now.year ? l.infocenterPatternDay : l.infocenterPatternDayYear,
   ).format(day);
 }
 
@@ -609,10 +617,13 @@ String formatRelativeDate(BuildContext context, DateTime? at, DateTime now) {
   if (at == null) return '';
   final d = daysUntil(at, now);
   if (d == 0) return dateFormat(context, 'HH:mm').format(at);
-  if (d == -1) return 'Yesterday';
+  final l = context.l10n;
+  if (d == -1) return l.infocenterYesterday;
   if (d > -7 && d < 0) return dateFormat(context, 'EEE').format(at);
   return dateFormat(
     context,
-    at.year == now.year ? 'd MMM' : 'd MMM yyyy',
+    at.year == now.year
+        ? l.infocenterPatternDayMonth
+        : l.infocenterPatternDayMonthYear,
   ).format(at);
 }

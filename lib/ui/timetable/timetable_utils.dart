@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 
 /// Page index that corresponds to the current week/day in "infinite" pagers.
 const kPagerOrigin = 10000;
@@ -43,15 +44,49 @@ String hhmm(int minutes) =>
     '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
 
 /// Locale-aware [DateFormat] that falls back to the default locale when the
-/// app's locale has no date symbols loaded.
+/// app's locale has no date symbols loaded. In German a lone day of the
+/// month gets its ordinal dot ("d MMM" → "9. Nov."), so the same patterns
+/// serve both languages.
 DateFormat dateFormat(BuildContext context, String pattern) {
-  final locale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
-  if (locale != null) {
+  final l = Localizations.maybeLocaleOf(context);
+  return localeDateFormat(pattern, l?.toLanguageTag(), l?.languageCode);
+}
+
+/// [dateFormat] for an explicit locale ([tag] e.g. "de-AT", [languageCode]
+/// "de"); the default locale when [tag] is null or has no date symbols.
+DateFormat localeDateFormat(
+  String pattern,
+  String? tag, [
+  String? languageCode,
+]) {
+  if (tag != null) {
     try {
-      if (DateFormat.localeExists(locale)) return DateFormat(pattern, locale);
+      if (DateFormat.localeExists(tag)) {
+        final p = (languageCode ?? tag.split(RegExp('[-_]')).first) == 'de'
+            ? germanDayDots(pattern)
+            : pattern;
+        return DateFormat(p, tag);
+      }
     } catch (_) {}
   }
   return DateFormat(pattern);
+}
+
+/// [pattern] with a dot after every single `d` that has none ("EEE d MMM" →
+/// "EEE d. MMM"); `dd` and quoted text stay as they are.
+String germanDayDots(String pattern) {
+  final out = StringBuffer();
+  var quoted = false;
+  for (var i = 0; i < pattern.length; i++) {
+    final c = pattern[i];
+    out.write(c);
+    if (c == "'") quoted = !quoted;
+    if (quoted || c != 'd') continue;
+    final prev = i > 0 ? pattern[i - 1] : '';
+    final next = i + 1 < pattern.length ? pattern[i + 1] : '';
+    if (prev != 'd' && next != 'd' && next != '.') out.write('.');
+  }
+  return out.toString();
 }
 
 /// "10 – 14 Nov" or "27 Oct – 1 Nov" (or with years across a year boundary).
@@ -69,12 +104,13 @@ String formatWeekRange(BuildContext context, DateTime first, DateTime last) {
 
 /// "just now", "5 min ago", "3 h ago", "on 9 Nov".
 String formatUpdated(BuildContext context, DateTime? then, DateTime now) {
-  if (then == null) return 'Not updated yet';
+  final l = context.l10n;
+  if (then == null) return l.timetableNotUpdatedYet;
   final diff = now.difference(then);
-  if (diff.inMinutes < 1) return 'Updated just now';
-  if (diff.inMinutes < 60) return 'Updated ${diff.inMinutes} min ago';
-  if (diff.inHours < 24) return 'Updated ${diff.inHours} h ago';
-  return 'Updated on ${dateFormat(context, 'd MMM').format(then)}';
+  if (diff.inMinutes < 1) return l.timetableUpdatedJustNow;
+  if (diff.inMinutes < 60) return l.timetableUpdatedMinutesAgo(diff.inMinutes);
+  if (diff.inHours < 24) return l.timetableUpdatedHoursAgo(diff.inHours);
+  return l.timetableUpdatedOn(dateFormat(context, 'd MMM').format(then));
 }
 
 /// Weekdays (1 = Mon) to display: Mon–Fri plus Sat/Sun if the grid or the

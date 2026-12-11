@@ -1,4 +1,4 @@
-/// Periodic background check for notifications (Android only; see
+/// Periodic background check for notifications (Android and iOS; see
 /// background_check_io.dart). Web builds get a no-op so the workmanager
 /// plugin isn't part of the web bundle.
 library;

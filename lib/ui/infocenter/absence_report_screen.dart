@@ -9,6 +9,7 @@ import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'info_common.dart';
 import 'info_providers.dart';
@@ -89,17 +90,17 @@ class AbsenceReportDraft {
 
   /// The first problem, or null when the draft can be sent. [reasons] are
   /// the selectable reasons; a reason is required only when there are any.
-  String? validate(List<AbsenceReason> reasons) {
-    if (studentId == null) return 'Choose a child.';
-    if (!end.isAfter(start)) return 'The end must be after the start.';
+  String? validate(AppLocalizations l, List<AbsenceReason> reasons) {
+    if (studentId == null) return l.infocenterReportChooseChild;
+    if (!end.isAfter(start)) return l.infocenterReportEndBeforeStart;
     if (end.difference(start) > const Duration(days: 366)) {
-      return 'An absence can last at most a year.';
+      return l.infocenterReportTooLong;
     }
     if (reasons.isNotEmpty && !reasons.any((r) => r.id == reasonId)) {
-      return 'Choose a reason.';
+      return l.infocenterReportChooseReason;
     }
     if (text.length > maxTextLength) {
-      return 'The note is too long (max. $maxTextLength characters).';
+      return l.infocenterReportNoteTooLong(maxTextLength);
     }
     return null;
   }
@@ -114,19 +115,17 @@ class AbsenceReportDraft {
 }
 
 /// User-facing text for a failed report.
-String describeReportError(Object? e) {
+String describeReportError(AppLocalizations l, Object? e) {
   if (e is UntisException) {
-    if (e.isTimeout) return "The server didn't respond. Please try again.";
-    if (e.isNetwork) return 'No connection. Please try again when online.';
+    if (e.isTimeout) return l.infocenterReportErrorTimeout;
+    if (e.isNetwork) return l.infocenterReportErrorOffline;
     if (e.code == UntisException.noRight) {
       final m = e.message.trim();
-      return m.isEmpty || m == 'HTTP 403'
-          ? "Your school doesn't allow reporting absences for this account."
-          : m;
+      return m.isEmpty || m == 'HTTP 403' ? l.infocenterReportErrorNoRight : m;
     }
     return e.message;
   }
-  return 'Something went wrong: $e';
+  return l.infocenterErrorUnknown('$e');
 }
 
 /// Opens the form; resolves to true when an absence was reported.
@@ -284,7 +283,8 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
   Future<void> _submit() async {
     final reasons = _options?.reasons ?? const <AbsenceReason>[];
     final draft = _draft;
-    final problem = draft.validate(reasons);
+    final l = context.l10n;
+    final problem = draft.validate(l, reasons);
     setState(() {
       _showValidation = true;
       _error = null;
@@ -301,7 +301,7 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = describeReportError(e);
+        _error = describeReportError(l, e);
       });
     }
   }
@@ -314,8 +314,9 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
     final children = widget.account.children;
     final reasons = _options?.reasons ?? const <AbsenceReason>[];
     final draft = _draft;
-    final problem = _showValidation ? draft.validate(reasons) : null;
-    final dayFmt = dateFormat(context, 'EEE, d MMM yyyy');
+    final l = context.l10n;
+    final problem = _showValidation ? draft.validate(l, reasons) : null;
+    final dayFmt = dateFormat(context, l.infocenterPatternDayYear);
     final enabled = !_submitting;
 
     Widget notice(
@@ -355,24 +356,23 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
       if (_blocked)
         notice(
           Icons.block,
-          "Your school doesn't allow reporting absences for this account. "
-          'Please contact the school directly.',
+          l.infocenterReportBlocked,
           error: true,
           key: const ValueKey('absence-report-blocked'),
         ),
       if (_optionsError != null)
         notice(
           Icons.info_outline,
-          'Could not load the absence reasons: '
-          '${describeReportError(_optionsError)}',
+          l.infocenterReportReasonsFailed(
+            describeReportError(l, _optionsError),
+          ),
           error: false,
           key: const ValueKey('absence-report-options-error'),
         )
       else if ((_options?.notice ?? '').isNotEmpty)
         notice(
           Icons.info_outline,
-          'Reasons from the school data are shown '
-          '(${_options!.notice}).',
+          l.infocenterReportReasonsNotice(_options!.notice),
           error: false,
           key: const ValueKey('absence-report-options-notice'),
         ),
@@ -382,8 +382,8 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
           child: DropdownButtonFormField<int>(
             key: const ValueKey('absence-report-child'),
             initialValue: _studentId,
-            decoration: const InputDecoration(
-              labelText: 'Child',
+            decoration: InputDecoration(
+              labelText: l.infocenterReportChild,
               border: OutlineInputBorder(),
             ),
             items: [
@@ -404,12 +404,12 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.person_outline),
           title: Text(children.single.displayName),
-          subtitle: const Text('Child'),
+          subtitle: Text(l.infocenterReportChild),
         ),
       AdaptiveSwitchTile(
         key: const ValueKey('absence-report-whole-day'),
         contentPadding: EdgeInsets.zero,
-        title: const Text('Whole school day'),
+        title: Text(l.infocenterReportWholeDay),
         subtitle: Text(
           '${hhmm(draft.startMinutes)} – ${hhmm(draft.endMinutes)}',
         ),
@@ -425,7 +425,7 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
             : null,
       ),
       _DateTimeRow(
-        label: 'From',
+        label: l.infocenterReportFrom,
         keyPrefix: 'absence-report-start',
         date: dayFmt.format(_startDay),
         time: hhmm(draft.startMinutes),
@@ -434,7 +434,7 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
         onTime: () => _pickTime(start: true),
       ),
       _DateTimeRow(
-        label: 'Until',
+        label: l.infocenterReportUntil,
         keyPrefix: 'absence-report-end',
         date: dayFmt.format(_endDay),
         time: hhmm(draft.endMinutes),
@@ -453,8 +453,8 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
           key: ValueKey('absence-report-reason-${_options.hashCode}'),
           initialValue: _reasonId,
           isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Reason',
+          decoration: InputDecoration(
+            labelText: l.infocenterReason,
             border: OutlineInputBorder(),
           ),
           items: [
@@ -465,7 +465,7 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
         )
       else
         Text(
-          'The school offers no absence reasons; the absence is sent without one.',
+          l.infocenterReportNoReasons,
           style: theme.textTheme.bodySmall?.copyWith(
             color: cs.onSurfaceVariant,
           ),
@@ -478,9 +478,9 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
         minLines: 2,
         maxLines: 5,
         maxLength: AbsenceReportDraft.maxTextLength,
-        decoration: const InputDecoration(
-          labelText: 'Note (optional)',
-          hintText: 'e.g. ill with a fever',
+        decoration: InputDecoration(
+          labelText: l.infocenterReportNoteLabel,
+          hintText: l.infocenterReportNoteHint,
           border: OutlineInputBorder(),
         ),
         onChanged: (_) => setState(() {}),
@@ -506,15 +506,14 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
         ),
       const SizedBox(height: 8),
       Text(
-        'The school sees the absence right away; whether it is excused is '
-        'decided by the school.',
+        l.infocenterReportFooter,
         style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
       ),
     ];
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Report absence'),
+        title: Text(l.infocenterReportAbsence),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -531,7 +530,7 @@ class _AbsenceReportScreenState extends ConsumerState<AbsenceReportScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text('Send'),
+                  : Text(l.infocenterReportSend),
             ),
           ),
         ],

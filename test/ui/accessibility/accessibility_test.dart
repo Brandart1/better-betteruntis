@@ -3,6 +3,7 @@ import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
+import 'package:better_betteruntis/l10n/l10n.dart';
 import 'package:better_betteruntis/ui/accessibility/accessibility_screen.dart';
 import 'package:better_betteruntis/ui/shell/app.dart';
 import 'package:better_betteruntis/ui/timetable/day_speech.dart';
@@ -12,6 +13,7 @@ import 'package:better_betteruntis/ui/timetable/timetable_screen.dart';
 import 'package:better_betteruntis/ui/timetable/timetable_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,6 +72,10 @@ Period p(
 
 void main() {
   final monday = DateTime(2026, 11, 9);
+
+  // The app loads intl's date symbols of every language with
+  // GlobalMaterialLocalizations; the spoken weekday and month come from them.
+  setUpAll(() => GlobalMaterialLocalizations.delegate.load(const Locale('de')));
 
   group('settings', () {
     test('json round trip, tolerant', () {
@@ -232,7 +238,66 @@ void main() {
           names: names,
           language: SpeechLanguage.de,
         ),
-        contains('in Raum R101, Hausübung.'),
+        contains('in Raum R101, Hausaufgabe.'),
+      );
+    });
+
+    test('German speech language: German date and grammar', () {
+      final march = DateTime(2027, 3, 2); // a Tuesday
+      final ps = [
+        p(1, march, 1, units: 2, subject: DemoIds.d, teacher: DemoIds.sch),
+        p(2, march, 3, cancelled: true),
+        p(3, march, 4),
+        p(4, march, 5),
+        p(5, march, 6),
+      ];
+      final text = daySpeech(
+        date: march,
+        periods: ps,
+        names: names,
+        language: SpeechLanguage.de,
+      );
+      expect(text, startsWith('Dienstag, 2. März. '));
+      expect(
+        text,
+        contains('Erste und zweite Stunde: Deutsch bei Peter Schmidt'),
+      );
+      expect(text, contains('Dritte Stunde: Mathematik bei Anna Müller'));
+      expect(text, contains('in Raum R101, entfällt.'));
+      expect(text, isNot(contains('lesson')));
+      expect(
+        daySpeech(
+          date: DateTime(2027, 3, 7),
+          periods: ps,
+          names: names,
+          language: SpeechLanguage.de,
+        ),
+        'Sonntag, 7. März. Keine Stunden.',
+      );
+    });
+
+    testWidgets('"Device language" speaks the app language', (t) async {
+      late SpeechLanguage resolved;
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) {
+              resolved = resolveSpeechLanguage(context, SpeechLanguage.system);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(resolved, SpeechLanguage.de);
+      expect(
+        speechL10n(SpeechLanguage.de).accessibilityTestVoiceSample,
+        startsWith('Erste Stunde'),
       );
     });
   });

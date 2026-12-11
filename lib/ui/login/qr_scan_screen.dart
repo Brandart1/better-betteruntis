@@ -7,6 +7,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'login_flow.dart';
 import 'qr_parser.dart';
 
@@ -18,6 +19,7 @@ Future<LoginOutcome> performQrLogin(
   QrLogin qr,
 ) async {
   final api = ref.read(untisApiProvider);
+  final l = context.l10n;
   School school;
   if (qr.host == null) {
     try {
@@ -26,11 +28,11 @@ Future<LoginOutcome> performQrLogin(
       return LoginFailed(
         e.code == UntisException.invalidSchool ||
                 e.code == UntisException.tooManyResults
-            ? "The school \"${qr.school}\" from this code couldn't be found."
-            : friendlyLoginError(e),
+            ? l.loginQrSchoolNotFound(qr.school)
+            : friendlyLoginError(e, l),
       );
     } catch (e) {
-      return LoginFailed(friendlyLoginError(e));
+      return LoginFailed(friendlyLoginError(e, l));
     }
   } else {
     school = School(
@@ -124,14 +126,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
       _lastInvalid = raw;
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              "That's not a WebUntis login code. In WebUntis, open your "
-              'profile → "Data access" to show the right one.',
-            ),
-          ),
-        );
+        ..showSnackBar(SnackBar(content: Text(context.l10n.loginQrInvalid)));
       return;
     }
     setState(() => _busy = true);
@@ -166,17 +161,18 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        title: const Text('Scan QR code'),
+        title: Text(l.loginScanQr),
         actions: [
           if (_controller != null)
             IconButton(
-              tooltip: 'Flashlight',
+              tooltip: l.loginQrFlashlight,
               icon: const Icon(Icons.flashlight_on_outlined),
               onPressed: () => _controller!.toggleTorch(),
             ),
@@ -192,10 +188,8 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                 errorBuilder: (context, error) => _CameraError(
                   message:
                       error.errorCode == MobileScannerErrorCode.permissionDenied
-                      ? 'Camera access is off. Allow it in Settings, or '
-                            'paste the link instead.'
-                      : "The camera couldn't start. You can paste the link "
-                            'instead.',
+                      ? l.loginQrCameraDenied
+                      : l.loginQrCameraFailed,
                 ),
               ),
           const _Viewfinder(),
@@ -210,8 +204,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Open WebUntis in a browser, go to your profile → '
-                        '"Data access" and point the camera at the QR code.',
+                        l.loginQrInstructions,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: Colors.white,
@@ -221,7 +214,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
                       FilledButton.tonalIcon(
                         onPressed: _busy ? null : _pasteLink,
                         icon: const Icon(Icons.link_rounded),
-                        label: const Text('Paste link instead'),
+                        label: Text(l.loginQrPasteLink),
                       ),
                     ],
                   ),
@@ -230,15 +223,18 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
             ),
           ),
           if (_busy)
-            const ColoredBox(
+            ColoredBox(
               color: Colors.black54,
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text('Signing in…', style: TextStyle(color: Colors.white)),
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
+                    Text(
+                      l.loginQrSigningIn,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ],
                 ),
               ),
@@ -316,7 +312,7 @@ class _PasteLinkDialogState extends State<_PasteLinkDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Paste login link'),
+    title: Text(context.l10n.loginQrPasteTitle),
     content: TextField(
       key: const ValueKey('qrLinkField'),
       controller: _ctrl,
@@ -331,11 +327,11 @@ class _PasteLinkDialogState extends State<_PasteLinkDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _ctrl.text),
-        child: const Text('Use link'),
+        child: Text(context.l10n.loginQrUseLink),
       ),
     ],
   );
