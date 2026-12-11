@@ -5,6 +5,7 @@ import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
+import '../../l10n/l10n.dart';
 import 'color_picker_sheet.dart';
 import '../common/search_field.dart';
 
@@ -73,6 +74,7 @@ class _SubjectColorsScreenState extends ConsumerState<SubjectColorsScreen> {
     final notifier = ref.read(timetableSettingsProvider.notifier);
     final namesAsync = ref.watch(nameResolverProvider);
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
 
     final subjects = namesAsync.hasValue
         ? colorableSubjects(namesAsync.value!)
@@ -96,11 +98,11 @@ class _SubjectColorsScreenState extends ConsumerState<SubjectColorsScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: const Text('Subject colors reset'),
+            content: Text(l.settingsSubjectColorsResetDone),
             // With an action, SnackBars persist by default; time out instead.
             persist: false,
             action: SnackBarAction(
-              label: 'Undo',
+              label: l.settingsUndo,
               onPressed: () =>
                   notifier.update((c) => c.copyWith(subjectColors: before)),
             ),
@@ -117,11 +119,11 @@ class _SubjectColorsScreenState extends ConsumerState<SubjectColorsScreen> {
     if (namesAsync.isLoading && !namesAsync.hasValue && all.isEmpty) {
       body = const Center(child: CircularProgressIndicator());
     } else if (all.isEmpty) {
-      body = const Center(
+      body = Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'No subjects known yet. Open a timetable first.',
+            l.settingsSubjectColorsEmpty,
             textAlign: TextAlign.center,
           ),
         ),
@@ -135,7 +137,7 @@ class _SubjectColorsScreenState extends ConsumerState<SubjectColorsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: AppSearchField(
                 fieldKey: const ValueKey('subject-search'),
-                hintText: 'Search subjects',
+                hintText: l.settingsSubjectColorsSearch,
                 onChanged: (v) => setState(() => _query = v.trim()),
               ),
             ),
@@ -153,12 +155,12 @@ class _SubjectColorsScreenState extends ConsumerState<SubjectColorsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Subject colors'),
+        title: Text(l.settingsSubjectColors),
         actions: [
           TextButton(
             key: const ValueKey('reset-subject-colors'),
             onPressed: s.subjectColors.isEmpty ? null : resetAll,
-            child: const Text('Reset all'),
+            child: Text(l.settingsResetAll),
           ),
         ],
       ),
@@ -184,10 +186,11 @@ class _SubjectTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final color = value == null ? defaultColor : Color(value!);
+    final l = context.l10n;
     final long = entry.longName.trim();
     final subtitle = [
       if (long.isNotEmpty && long != entry.name) long,
-      value == null ? 'Default' : formatHexColor(value!),
+      value == null ? l.settingsSubjectColorDefault : formatHexColor(value!),
     ].join(' · ');
     return ListTile(
       key: ValueKey('subject-${entry.key}'),
@@ -207,7 +210,7 @@ class _SubjectTile extends StatelessWidget {
           ? const Icon(Icons.chevron_right)
           : IconButton(
               key: ValueKey('subject-reset-${entry.key}'),
-              tooltip: 'Reset ${entry.name} color',
+              tooltip: l.settingsSubjectResetColor(entry.name),
               icon: const Icon(Icons.restart_alt),
               onPressed: () => onChanged(null),
             ),

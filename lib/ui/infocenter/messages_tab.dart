@@ -6,6 +6,7 @@ import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'html_text.dart';
 import 'info_common.dart';
@@ -43,6 +44,7 @@ class MessagesTab extends ConsumerWidget {
     final motdStatus = InfoStatus.of(motd);
     final inboxStatus = inbox == null ? null : InfoStatus.of(inbox);
     final dayLabel = formatDay(context, day, now);
+    final l = context.l10n;
 
     return InfoFrame(
       statuses: [motdStatus, ?inboxStatus],
@@ -50,23 +52,24 @@ class MessagesTab extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(
           child: InfoSectionHeader(
-            offset == 0 ? 'Today' : dayLabel,
+            offset == 0 ? l.infocenterToday : dayLabel,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (offset != 0)
                   TextButton(
-                    onPressed: () => ref.read(motdDayOffsetProvider.notifier).set(0),
-                    child: const Text('Today'),
+                    onPressed: () =>
+                        ref.read(motdDayOffsetProvider.notifier).set(0),
+                    child: Text(l.infocenterToday),
                   ),
                 IconButton(
-                  tooltip: 'Previous day',
+                  tooltip: l.infocenterPreviousDay,
                   icon: const Icon(Icons.chevron_left),
                   onPressed: () =>
                       ref.read(motdDayOffsetProvider.notifier).set(offset - 1),
                 ),
                 IconButton(
-                  tooltip: 'Next day',
+                  tooltip: l.infocenterNextDay,
                   icon: const Icon(Icons.chevron_right),
                   onPressed: () =>
                       ref.read(motdDayOffsetProvider.notifier).set(offset + 1),
@@ -78,38 +81,50 @@ class MessagesTab extends ConsumerWidget {
         ..._section<List<Message>>(
           context,
           value: motd,
-          errorText: 'Could not load messages of the day',
+          errorText: l.infocenterMotdLoadFailed,
           onRetry: () => forceRefresh(ref, #motd, motdP, motdQ),
           empty: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
             child: Text(
-              offset == 0 ? 'No messages today' : 'No messages on this day',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              offset == 0
+                  ? l.infocenterNoMessagesToday
+                  : l.infocenterNoMessagesOnDay,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           build: (list) => [
-            SliverList.list(children: [for (final m in list) MessageOfDayCard(message: m)]),
+            SliverList.list(
+              children: [for (final m in list) MessageOfDayCard(message: m)],
+            ),
           ],
         ),
         if (inbox != null) ...[
-          const SliverToBoxAdapter(child: InfoSectionHeader('Inbox')),
+          SliverToBoxAdapter(child: InfoSectionHeader(l.infocenterInbox)),
           ..._section<List<InboxMessage>>(
             context,
             value: inbox,
-            errorText: 'Could not load the inbox',
+            errorText: l.infocenterInboxLoadFailed,
             onRetry: () => forceRefresh(ref, #inbox, inboxP, inboxQ),
-            empty: const InfoEmptyState(
+            empty: InfoEmptyState(
               icon: Icons.inbox_outlined,
-              title: 'Your inbox is empty',
+              title: l.infocenterInboxEmpty,
             ),
             build: (list) {
               final sorted = [...list]
-                ..sort((a, b) => (b.sentAt ?? DateTime(0)).compareTo(a.sentAt ?? DateTime(0)));
+                ..sort(
+                  (a, b) => (b.sentAt ?? DateTime(0)).compareTo(
+                    a.sentAt ?? DateTime(0),
+                  ),
+                );
               return [
                 SliverList.separated(
                   itemCount: sorted.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1, indent: 56),
-                  itemBuilder: (context, i) => InboxTile(message: sorted[i], now: now),
+                  separatorBuilder: (_, _) =>
+                      const Divider(height: 1, indent: 56),
+                  itemBuilder: (context, i) =>
+                      InboxTile(message: sorted[i], now: now),
                 ),
               ];
             },
@@ -136,15 +151,23 @@ class MessagesTab extends ConsumerWidget {
           SliverToBoxAdapter(
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+              leading: Icon(
+                Icons.error_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               title: Text(errorText),
-              subtitle: Text(describeInfoError(status.error)),
-              trailing: TextButton(onPressed: onRetry, child: const Text('Retry')),
+              subtitle: Text(describeInfoError(context.l10n, status.error)),
+              trailing: TextButton(
+                onPressed: onRetry,
+                child: Text(context.l10n.infocenterRetry),
+              ),
             ),
           ),
         ];
       }
-      return const [SliverToBoxAdapter(child: InfoSkeleton(count: 2, shrinkWrap: true))];
+      return const [
+        SliverToBoxAdapter(child: InfoSkeleton(count: 2, shrinkWrap: true)),
+      ];
     }
     if (data.isEmpty) return [SliverToBoxAdapter(child: empty)];
     return build(data);
@@ -183,7 +206,9 @@ class _MessageOfDayCardState extends ConsumerState<MessageOfDayCard> {
                 children: [
                   Expanded(
                     child: Text(
-                      m.subject.isEmpty ? 'Message' : m.subject,
+                      m.subject.isEmpty
+                          ? context.l10n.infocenterMessage
+                          : m.subject,
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
@@ -241,6 +266,7 @@ class InboxTile extends StatelessWidget {
     final theme = Theme.of(context);
     final unread = !m.isRead;
     final weight = unread ? FontWeight.bold : null;
+    final l = context.l10n;
     return ListTile(
       key: ValueKey('inbox-${m.id}'),
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -252,7 +278,9 @@ class InboxTile extends StatelessWidget {
             CircleAvatar(
               backgroundColor: theme.colorScheme.secondaryContainer,
               child: Text(
-                m.sender.isEmpty ? '?' : m.sender.characters.first.toUpperCase(),
+                m.sender.isEmpty
+                    ? '?'
+                    : m.sender.characters.first.toUpperCase(),
                 style: TextStyle(color: theme.colorScheme.onSecondaryContainer),
               ),
             ),
@@ -267,7 +295,10 @@ class InboxTile extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: theme.colorScheme.surface, width: 1.5),
+                    border: Border.all(
+                      color: theme.colorScheme.surface,
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
@@ -278,22 +309,28 @@ class InboxTile extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              m.sender.isEmpty ? 'Unknown sender' : m.sender,
+              m.sender.isEmpty ? l.infocenterUnknownSender : m.sender,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: weight),
             ),
           ),
           if (m.hasAttachments)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(Icons.attach_file, size: 16, semanticLabel: 'Has attachments'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Icon(
+                Icons.attach_file,
+                size: 16,
+                semanticLabel: l.infocenterHasAttachments,
+              ),
             ),
           Text(
             formatRelativeDate(context, m.sentAt, now),
             style: theme.textTheme.labelSmall?.copyWith(
               fontWeight: weight,
-              color: unread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+              color: unread
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -302,7 +339,7 @@ class InboxTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            m.subject.isEmpty ? '(No subject)' : m.subject,
+            m.subject.isEmpty ? l.infocenterNoSubject : m.subject,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -328,6 +365,7 @@ class MessageDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(activeAccountProvider).value;
     final theme = Theme.of(context);
+    final l = context.l10n;
     Widget body;
     if (account == null) {
       body = const Center(child: CircularProgressIndicator());
@@ -340,7 +378,7 @@ class MessageDetailScreen extends ConsumerWidget {
             SliverList.list(
               children: [
                 SelectableText(
-                  d.subject.isEmpty ? '(No subject)' : d.subject,
+                  d.subject.isEmpty ? l.infocenterNoSubject : d.subject,
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
@@ -348,13 +386,16 @@ class MessageDetailScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        d.sender.isEmpty ? 'Unknown sender' : d.sender,
+                        d.sender.isEmpty ? l.infocenterUnknownSender : d.sender,
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
                     if (d.sentAt != null)
                       Text(
-                        dateFormat(context, 'EEE, d MMM yyyy, HH:mm').format(d.sentAt!),
+                        dateFormat(
+                          context,
+                          l.infocenterPatternDayStamp,
+                        ).format(d.sentAt!),
                         style: theme.textTheme.bodySmall,
                       ),
                   ],
@@ -367,7 +408,9 @@ class MessageDetailScreen extends ConsumerWidget {
                 ),
                 if (d.attachments.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  InfoSectionHeader('Attachments (${d.attachments.length})'),
+                  InfoSectionHeader(
+                    l.infocenterAttachmentsCount(d.attachments.length),
+                  ),
                   AttachmentList(d.attachments, dense: false),
                 ],
               ],
@@ -375,13 +418,16 @@ class MessageDetailScreen extends ConsumerWidget {
           ],
         ),
         AsyncValue(error: final e?) => InfoErrorState(
-          title: 'Could not load the message',
+          title: l.infocenterMessageLoadFailed,
           error: e,
           onRetry: () => ref.invalidate(p),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       };
     }
-    return Scaffold(appBar: AppBar(title: const Text('Message')), body: body);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.infocenterMessage)),
+      body: body,
+    );
   }
 }

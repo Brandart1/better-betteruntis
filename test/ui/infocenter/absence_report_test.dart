@@ -8,6 +8,7 @@ import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
+import 'package:better_betteruntis/l10n/l10n.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/infocenter/absence_report_screen.dart';
 import 'package:better_betteruntis/ui/infocenter/info_screen.dart';
@@ -103,21 +104,39 @@ void main() {
         reasonId: reason,
         text: text,
       );
-      expect(d().validate(reasons), isNull);
-      expect(d(student: null).validate(reasons), 'Choose a child.');
-      expect(d(endM: 480).validate(reasons), contains('after the start'));
-      expect(d(startM: 700).validate(reasons), contains('after the start'));
+      expect(d().validate(englishL10n, reasons), isNull);
+      expect(
+        d(student: null).validate(englishL10n, reasons),
+        'Choose a child.',
+      );
+      expect(
+        d(endM: 480).validate(englishL10n, reasons),
+        contains('after the start'),
+      );
+      expect(
+        d(startM: 700).validate(englishL10n, reasons),
+        contains('after the start'),
+      );
       // A later end day makes an earlier end time fine.
       expect(
-        d(startM: 700, endDay: DateTime(2026, 11, 11)).validate(reasons),
+        d(
+          startM: 700,
+          endDay: DateTime(2026, 11, 11),
+        ).validate(englishL10n, reasons),
         isNull,
       );
-      expect(d(reason: null).validate(reasons), 'Choose a reason.');
-      expect(d(reason: 9).validate(reasons), 'Choose a reason.');
-      expect(d(reason: null).validate(const []), isNull);
-      expect(d(text: 'x' * 501).validate(reasons), contains('too long'));
       expect(
-        d(endDay: DateTime(2027, 12, 1)).validate(reasons),
+        d(reason: null).validate(englishL10n, reasons),
+        'Choose a reason.',
+      );
+      expect(d(reason: 9).validate(englishL10n, reasons), 'Choose a reason.');
+      expect(d(reason: null).validate(englishL10n, const []), isNull);
+      expect(
+        d(text: 'x' * 501).validate(englishL10n, reasons),
+        contains('too long'),
+      );
+      expect(
+        d(endDay: DateTime(2027, 12, 1)).validate(englishL10n, reasons),
         contains('at most a year'),
       );
       final r = d(text: '  Fieber  ').toReport();
@@ -128,15 +147,18 @@ void main() {
 
     test('error texts', () {
       expect(
-        describeReportError(const UntisException(-8509, 'HTTP 403')),
+        describeReportError(
+          englishL10n,
+          const UntisException(-8509, 'HTTP 403'),
+        ),
         contains("doesn't allow"),
       );
       expect(
-        describeReportError(const UntisException(0, 'x')),
+        describeReportError(englishL10n, const UntisException(0, 'x')),
         contains('No connection'),
       );
       expect(
-        describeReportError(const UntisException(-1, 'Overlaps')),
+        describeReportError(englishL10n, const UntisException(-1, 'Overlaps')),
         'Overlaps',
       );
     });

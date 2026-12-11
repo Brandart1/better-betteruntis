@@ -119,6 +119,232 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Version hat keine Prüfsumme und kann deshalb nicht sicher aus der App installiert werden. Stattdessen von GitHub herunterladen.';
 
   @override
+  String get calendarAddToCalendar => 'Zum Kalender hinzufügen';
+
+  @override
+  String get calendarChoiceHidden => '· in der Kalender-App ausgeblendet';
+
+  @override
+  String calendarChoiceNew(String name) {
+    return 'Neuer Kalender „$name“';
+  }
+
+  @override
+  String get calendarChoiceSkip => 'Nicht hinzufügen';
+
+  @override
+  String get calendarChooseOne =>
+      'Für mindestens eine Art einen Kalender wählen.';
+
+  @override
+  String calendarCountAdded(int count) {
+    return '$count hinzugefügt';
+  }
+
+  @override
+  String calendarCountRemoved(int count) {
+    return '$count entfernt';
+  }
+
+  @override
+  String calendarCountUpdated(int count) {
+    return '$count aktualisiert';
+  }
+
+  @override
+  String calendarDefaultName(String name, String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'regular': '$name – Stundenplan',
+      'substitution': '$name – Vertretungen',
+      'exam': '$name – Prüfungen',
+      'cancelled': '$name – Entfall',
+      'other': '$name – Stundenplan',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String calendarDeleteCount(int count) {
+    return 'Löschen ($count)';
+  }
+
+  @override
+  String get calendarDeleteLocal => 'Kalender auf diesem Telefon löschen';
+
+  @override
+  String get calendarDeleteLocalBody =>
+      'Diese Kalender gibt es nur auf diesem Telefon. Sie werden mit allen Terminen gelöscht. Syncs, die sie verwenden, tragen dort nichts mehr ein.';
+
+  @override
+  String get calendarDeleteLocalTitle => 'Kalender auf diesem Telefon löschen?';
+
+  @override
+  String calendarDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kalender gelöscht.',
+      one: '1 Kalender gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarEmpty =>
+      'Noch wird kein Stundenplan mit deinem Kalender synchronisiert.\n\nEinen Stundenplan öffnen, auf Exportieren tippen, „Kalender (.ics)“ und dann „Zum Kalender hinzufügen“ wählen.';
+
+  @override
+  String get calendarErrorAccountRemoved => 'Das Konto wurde entfernt.';
+
+  @override
+  String get calendarErrorAppOnly => 'Kalender gibt es nur in der App.';
+
+  @override
+  String calendarErrorCreateFailed(String name) {
+    return 'Der Kalender „$name“ konnte nicht angelegt werden.';
+  }
+
+  @override
+  String get calendarErrorLoadFailed =>
+      'Der Stundenplan konnte nicht geladen werden.';
+
+  @override
+  String get calendarErrorNoAccess =>
+      'Kein Zugriff auf den Kalender. In den Systemeinstellungen erlauben.';
+
+  @override
+  String get calendarErrorNoConnection => 'Keine Verbindung.';
+
+  @override
+  String calendarErrorOther(String error) {
+    return 'Kalenderfehler: $error';
+  }
+
+  @override
+  String get calendarGoogleColours =>
+      'Die Farben von Google-Kalendern in Google Kalender festlegen. Die App kann nur selbst angelegte Kalender einfärben.';
+
+  @override
+  String get calendarGoogleCreateButton => 'Kalender im Web anlegen';
+
+  @override
+  String get calendarGoogleCreateOnWeb =>
+      'Synchronisierte Kalender in Google Kalender im Web anlegen (in der Google-Kalender-App geht das nicht), dann zurückkommen und unten auswählen.';
+
+  @override
+  String get calendarGooglePhoneOnly =>
+      '„Neuer Kalender“ legt nur einen Kalender auf diesem Telefon an. Er wird nicht mit dem Google-Konto oder anderen Geräten synchronisiert. Solche Kalender unter Menü → Kalender-Sync → Papierkorb-Symbol löschen.';
+
+  @override
+  String get calendarGoogleSyncOn =>
+      'Die Synchronisierung muss eingeschaltet sein: Google-Kalender-App → Einstellungen → Kalender antippen → Synchronisieren.';
+
+  @override
+  String get calendarGoogleTitle => 'Mit dem Google-Konto synchronisieren';
+
+  @override
+  String get calendarGoogleWait =>
+      'Neue Kalender können lange brauchen, bis sie auf dem Telefon ankommen. Fehlt einer, etwa 15 Minuten warten und oben auf ↻ (Aktualisieren) tippen. Dann sollte er erscheinen.';
+
+  @override
+  String calendarIntro(String name) {
+    return 'Die Stunden von $name werden in deinen Kalender eingetragen. Änderungen wie Vertretungen und Entfälle werden bei jedem Öffnen der App aktualisiert.';
+  }
+
+  @override
+  String get calendarKeepUpToDate => 'Aktuell halten';
+
+  @override
+  String get calendarKeepUpToDateHint =>
+      'Kalender beim Öffnen der App aktualisieren';
+
+  @override
+  String calendarLastSynced(String date) {
+    return 'Zuletzt synchronisiert: $date';
+  }
+
+  @override
+  String get calendarManual => 'manuell';
+
+  @override
+  String calendarNewHintAndroid(String account) {
+    return 'Ein neuer Kalender existiert nur auf diesem Telefon (Konto „$account“). Falls er nicht angezeigt wird, in Google Kalender das Menü öffnen und ihn unter „$account“ einschalten.';
+  }
+
+  @override
+  String get calendarNewHintOther =>
+      'Neue Kalender werden in iCloud angelegt, ohne iCloud auf diesem Gerät.';
+
+  @override
+  String get calendarNoLocal => 'Auf diesem Telefon gibt es keine Kalender.';
+
+  @override
+  String get calendarRefresh => 'Kalender aktualisieren';
+
+  @override
+  String get calendarSaveAndSync => 'Speichern und synchronisieren';
+
+  @override
+  String calendarSavedGoogleHint(String counts, String account) {
+    return '$counts. Falls die neuen Kalender in Google Kalender fehlen, dort im Menü „$account“ einschalten.';
+  }
+
+  @override
+  String get calendarStateCancelled => 'Entfallene Stunden';
+
+  @override
+  String get calendarStateExam => 'Prüfungen';
+
+  @override
+  String get calendarStateRegular => 'Reguläre Stunden';
+
+  @override
+  String get calendarStateSubstitution => 'Vertretungen';
+
+  @override
+  String get calendarStopBody =>
+      'Für diesen Stundenplan angelegte Kalender werden gelöscht. In eigene Kalender eingetragene Stunden werden entfernt.';
+
+  @override
+  String get calendarStopSync => 'Sync beenden';
+
+  @override
+  String get calendarStopTitle => 'Kalender-Sync beenden?';
+
+  @override
+  String calendarStoppedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Syncs ohne Kalender beendet.',
+      one: '1 Sync ohne Kalender beendet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarSyncNow => 'Jetzt synchronisieren';
+
+  @override
+  String calendarSyncedAt(String date) {
+    return 'synchronisiert $date';
+  }
+
+  @override
+  String get calendarTitle => 'Kalender-Sync';
+
+  @override
+  String get calendarUpToDate => 'Kalender ist aktuell';
+
+  @override
+  String calendarWeeks(int count) {
+    return '$count Wochen';
+  }
+
+  @override
+  String get calendarWeeksAhead => 'Wochen im Voraus';
+
+  @override
   String get commonCancel => 'Abbrechen';
 
   @override
@@ -364,6 +590,550 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportTitle => 'Stundenplan exportieren';
 
   @override
+  String get infocenterAbsence => 'Abwesenheit';
+
+  @override
+  String get infocenterAbsenceDeleted => 'Abwesenheit gelöscht';
+
+  @override
+  String get infocenterAbsenceReported => 'Abwesenheit gemeldet';
+
+  @override
+  String get infocenterAbsencesBySubject => 'Abwesenheiten nach Fach';
+
+  @override
+  String get infocenterAbsencesLoadFailed =>
+      'Abwesenheiten konnten nicht geladen werden';
+
+  @override
+  String get infocenterAllAbsences => 'Alle Abwesenheiten';
+
+  @override
+  String get infocenterAttachment => 'Anhang';
+
+  @override
+  String infocenterAttachmentsCount(int count) {
+    return 'Anhänge ($count)';
+  }
+
+  @override
+  String get infocenterAttendanceAll => 'Anwesenheit in allen Fächern';
+
+  @override
+  String get infocenterAttendanceExplained =>
+      'Die Anwesenheit ist der Anteil der Unterrichtszeit ohne Abwesenheit. Entfallene Stunden zählen nicht. Eine Stunde gilt als versäumt, sobald darin eine Abwesenheit liegt – auch bei Verspätung oder früherem Gehen.';
+
+  @override
+  String infocenterAttendanceValue(String percent) {
+    return 'Anwesenheit $percent';
+  }
+
+  @override
+  String get infocenterBySubject => 'Nach Fach';
+
+  @override
+  String get infocenterCannotChangeAbsence =>
+      'Die Schule erlaubt keine Änderung dieser Abwesenheit mehr.';
+
+  @override
+  String get infocenterCheckConnection =>
+      'Internetverbindung prüfen und erneut versuchen.';
+
+  @override
+  String get infocenterCompleted => 'Erledigt';
+
+  @override
+  String get infocenterCustom => 'Eigene';
+
+  @override
+  String get infocenterDelete => 'Löschen';
+
+  @override
+  String get infocenterDeleteAbsence => 'Abwesenheit löschen';
+
+  @override
+  String get infocenterDeleteAbsenceBody =>
+      'Sie wird aus WebUntis entfernt und ist für die Schule dann nicht mehr sichtbar.';
+
+  @override
+  String get infocenterDeleteAbsenceTitle => 'Diese Abwesenheit löschen?';
+
+  @override
+  String infocenterDeleteFailed(String error) {
+    return 'Löschen fehlgeschlagen: $error';
+  }
+
+  @override
+  String get infocenterDismiss => 'Ausblenden';
+
+  @override
+  String get infocenterDone => 'Erledigt';
+
+  @override
+  String infocenterDueOn(String date) {
+    return 'Fällig am $date';
+  }
+
+  @override
+  String get infocenterDueToday => 'Heute fällig';
+
+  @override
+  String get infocenterDueTomorrow => 'Morgen fällig';
+
+  @override
+  String get infocenterDuration => 'Dauer';
+
+  @override
+  String get infocenterEditHomework => 'Hausaufgabe bearbeiten';
+
+  @override
+  String get infocenterEnteredBy => 'Eingetragen von';
+
+  @override
+  String get infocenterErrorNoConnection => 'Keine Verbindung.';
+
+  @override
+  String get infocenterErrorNoRight =>
+      'Die Schule erlaubt das für dieses Konto nicht.';
+
+  @override
+  String get infocenterErrorTimeout => 'Der Server hat nicht geantwortet.';
+
+  @override
+  String infocenterErrorUnknown(String error) {
+    return 'Etwas ist schiefgelaufen: $error';
+  }
+
+  @override
+  String get infocenterExam => 'Prüfung';
+
+  @override
+  String get infocenterExamDetails => 'Prüfungsdetails';
+
+  @override
+  String get infocenterExamsLoadFailed =>
+      'Prüfungen konnten nicht geladen werden';
+
+  @override
+  String get infocenterExamsPast => 'Vergangen';
+
+  @override
+  String infocenterExamsPastCount(int count) {
+    return 'Vergangen ($count)';
+  }
+
+  @override
+  String get infocenterExamsUpcoming => 'Anstehend';
+
+  @override
+  String get infocenterExcuse => 'Entschuldigung';
+
+  @override
+  String infocenterExcuseValue(String status) {
+    return 'Entschuldigung: $status';
+  }
+
+  @override
+  String get infocenterExcused => 'Entschuldigt';
+
+  @override
+  String infocenterGrade(String grade) {
+    return 'Note: $grade';
+  }
+
+  @override
+  String get infocenterHasAttachments => 'Mit Anhängen';
+
+  @override
+  String get infocenterHomeworkItem => 'Hausaufgabe';
+
+  @override
+  String get infocenterHomeworkLoadFailed =>
+      'Hausaufgaben konnten nicht geladen werden';
+
+  @override
+  String get infocenterHomeworkNext2Weeks => 'Nächste 2 Wochen';
+
+  @override
+  String get infocenterHomeworkPast4Weeks => 'Letzte 4 Wochen';
+
+  @override
+  String get infocenterHomeworkThisWeek => 'Diese Woche';
+
+  @override
+  String infocenterHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String infocenterInDays(int count) {
+    return 'in $count Tagen';
+  }
+
+  @override
+  String infocenterInWeeks(int count) {
+    return 'in $count Wochen';
+  }
+
+  @override
+  String get infocenterInbox => 'Posteingang';
+
+  @override
+  String get infocenterInboxEmpty => 'Der Posteingang ist leer';
+
+  @override
+  String get infocenterInboxLoadFailed =>
+      'Der Posteingang konnte nicht geladen werden';
+
+  @override
+  String get infocenterLastChangedBy => 'Zuletzt geändert von';
+
+  @override
+  String infocenterLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Stunden',
+      one: '1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get infocenterLinkOpenFailed =>
+      'Der Link konnte nicht geöffnet werden';
+
+  @override
+  String get infocenterLoading => 'Wird geladen';
+
+  @override
+  String get infocenterMessage => 'Nachricht';
+
+  @override
+  String get infocenterMessageLoadFailed =>
+      'Die Nachricht konnte nicht geladen werden';
+
+  @override
+  String get infocenterMessagesOfTheDay => 'Nachrichten des Tages';
+
+  @override
+  String get infocenterMissedLessons => 'Versäumte Stunden';
+
+  @override
+  String get infocenterMotdLoadFailed =>
+      'Nachrichten des Tages konnten nicht geladen werden';
+
+  @override
+  String get infocenterNewestFirst => 'Neueste zuerst';
+
+  @override
+  String get infocenterNextDay => 'Nächster Tag';
+
+  @override
+  String get infocenterNo => 'Nein';
+
+  @override
+  String get infocenterNoAbsences => 'Keine Abwesenheiten';
+
+  @override
+  String get infocenterNoAbsencesInRange =>
+      'In diesem Zeitraum ist nichts eingetragen.';
+
+  @override
+  String get infocenterNoAccountMessage =>
+      'Ein Konto hinzufügen, um seine Nachrichten zu sehen.';
+
+  @override
+  String get infocenterNoAccountTitle => 'Kein Konto';
+
+  @override
+  String get infocenterNoExamsNext8Weeks =>
+      'In den nächsten 8 Wochen ist nichts geplant.';
+
+  @override
+  String get infocenterNoHomework => 'Keine Hausaufgaben';
+
+  @override
+  String get infocenterNoHomeworkCheer => 'Keine Hausaufgaben 🎉';
+
+  @override
+  String get infocenterNoHomeworkPast4Weeks =>
+      'Keine Hausaufgaben in den letzten vier Wochen.';
+
+  @override
+  String get infocenterNoLessonsInRange => 'Keine Stunden in diesem Zeitraum';
+
+  @override
+  String get infocenterNoMatches => 'Keine Treffer';
+
+  @override
+  String get infocenterNoMatchesMessage =>
+      'Keine Lehrkraft und kein Raum passt zur Suche.';
+
+  @override
+  String get infocenterNoMessagesOnDay => 'An diesem Tag keine Nachrichten';
+
+  @override
+  String get infocenterNoMessagesToday => 'Heute keine Nachrichten';
+
+  @override
+  String get infocenterNoOfficeHours => 'Keine Sprechstunden';
+
+  @override
+  String get infocenterNoOfficeHoursAll => 'In den nächsten zwei Wochen keine.';
+
+  @override
+  String get infocenterNoOfficeHoursForClass =>
+      'In den nächsten zwei Wochen keine für deine Klasse.';
+
+  @override
+  String get infocenterNoPastExams =>
+      'Keine Prüfungen in den letzten 8 Wochen.';
+
+  @override
+  String get infocenterNoSubject => '(Kein Betreff)';
+
+  @override
+  String get infocenterNoUnexcusedAbsences =>
+      'Keine nicht entschuldigten Abwesenheiten';
+
+  @override
+  String get infocenterNoUpcomingExams => 'Keine anstehenden Prüfungen';
+
+  @override
+  String get infocenterNotAvailableMessage =>
+      'Die Schule bietet das für dieses Konto nicht an.';
+
+  @override
+  String get infocenterNotAvailableTitle => 'Nicht verfügbar';
+
+  @override
+  String get infocenterNotCompleted => 'Nicht erledigt';
+
+  @override
+  String get infocenterNote => 'Notiz';
+
+  @override
+  String get infocenterNothingDueNext2Weeks =>
+      'In den nächsten zwei Wochen ist nichts fällig.';
+
+  @override
+  String get infocenterNothingDueThisWeek => 'Diese Woche ist nichts fällig.';
+
+  @override
+  String get infocenterOfficeHoursLoadFailed =>
+      'Sprechstunden konnten nicht geladen werden';
+
+  @override
+  String get infocenterOldestFirst => 'Älteste zuerst';
+
+  @override
+  String get infocenterOnlyMyClass => 'Nur meine Klasse';
+
+  @override
+  String get infocenterOnlyUnexcused => 'Nur nicht entschuldigte';
+
+  @override
+  String get infocenterOverdue => 'Überfällig';
+
+  @override
+  String infocenterPartialDay(int affected, int lessons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: 'Teilweise · $affected von $lessons Stunden',
+      one: 'Teilweise · $affected von 1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get infocenterPastExamsLoadFailed =>
+      'Vergangene Prüfungen konnten nicht geladen werden';
+
+  @override
+  String get infocenterPatternDay => 'EEE, d. MMM';
+
+  @override
+  String get infocenterPatternDayMonth => 'd. MMM';
+
+  @override
+  String get infocenterPatternDayMonthYear => 'd. MMM yyyy';
+
+  @override
+  String get infocenterPatternDayStamp => 'EEE, d. MMM yyyy, HH:mm';
+
+  @override
+  String get infocenterPatternDayYear => 'EEE, d. MMM yyyy';
+
+  @override
+  String get infocenterPatternStamp => 'd. MMM yyyy, HH:mm';
+
+  @override
+  String infocenterPercent(String value) {
+    return '$value %';
+  }
+
+  @override
+  String get infocenterPreviousDay => 'Vorheriger Tag';
+
+  @override
+  String infocenterRangeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get infocenterRangeSchoolYear => 'Schuljahr';
+
+  @override
+  String infocenterRangeUpToToday(String range) {
+    return '$range, bis heute';
+  }
+
+  @override
+  String get infocenterReason => 'Grund';
+
+  @override
+  String get infocenterRecordLoadFailed =>
+      'Wer diese Abwesenheit eingetragen hat, konnte nicht geladen werden.';
+
+  @override
+  String get infocenterRegistered => 'Angemeldet';
+
+  @override
+  String get infocenterRegistrationPossible => 'Anmeldung möglich';
+
+  @override
+  String get infocenterReportAbsence => 'Abwesenheit melden';
+
+  @override
+  String get infocenterReportBlocked =>
+      'Die Schule erlaubt für dieses Konto keine Abwesenheitsmeldungen. Bitte direkt an die Schule wenden.';
+
+  @override
+  String get infocenterReportChild => 'Kind';
+
+  @override
+  String get infocenterReportChooseChild => 'Ein Kind auswählen.';
+
+  @override
+  String get infocenterReportChooseReason => 'Einen Grund auswählen.';
+
+  @override
+  String get infocenterReportEndBeforeStart =>
+      'Das Ende muss nach dem Beginn liegen.';
+
+  @override
+  String get infocenterReportErrorNoRight =>
+      'Die Schule erlaubt für dieses Konto keine Abwesenheitsmeldungen.';
+
+  @override
+  String get infocenterReportErrorOffline =>
+      'Keine Verbindung. Bitte erneut versuchen, sobald eine Verbindung besteht.';
+
+  @override
+  String get infocenterReportErrorTimeout =>
+      'Der Server hat nicht geantwortet. Bitte erneut versuchen.';
+
+  @override
+  String get infocenterReportFooter =>
+      'Die Schule sieht die Abwesenheit sofort; ob sie entschuldigt ist, entscheidet die Schule.';
+
+  @override
+  String get infocenterReportFrom => 'Von';
+
+  @override
+  String get infocenterReportNoReasons =>
+      'Die Schule bietet keine Abwesenheitsgründe an; die Abwesenheit wird ohne Grund gesendet.';
+
+  @override
+  String get infocenterReportNoteHint => 'z. B. krank mit Fieber';
+
+  @override
+  String get infocenterReportNoteLabel => 'Notiz (optional)';
+
+  @override
+  String infocenterReportNoteTooLong(int max) {
+    return 'Die Notiz ist zu lang (max. $max Zeichen).';
+  }
+
+  @override
+  String infocenterReportReasonsFailed(String error) {
+    return 'Die Abwesenheitsgründe konnten nicht geladen werden: $error';
+  }
+
+  @override
+  String infocenterReportReasonsNotice(String notice) {
+    return 'Es werden die Gründe aus den Schuldaten angezeigt ($notice).';
+  }
+
+  @override
+  String get infocenterReportSend => 'Senden';
+
+  @override
+  String get infocenterReportTooLong =>
+      'Eine Abwesenheit kann höchstens ein Jahr dauern.';
+
+  @override
+  String get infocenterReportUntil => 'Bis';
+
+  @override
+  String get infocenterReportWholeDay => 'Ganzer Schultag';
+
+  @override
+  String get infocenterRetry => 'Erneut versuchen';
+
+  @override
+  String get infocenterSearchTeachersRooms => 'Lehrkräfte oder Räume suchen';
+
+  @override
+  String infocenterShowingSavedData(String error) {
+    return '$error Gespeicherte Daten werden angezeigt.';
+  }
+
+  @override
+  String get infocenterStatus => 'Status';
+
+  @override
+  String infocenterSubjectMissed(int missed, int lessons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: '$missed von $lessons Stunden versäumt',
+      one: '$missed von 1 Stunde versäumt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String infocenterSubjectNoAbsences(int lessons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: 'Keine Abwesenheiten · $lessons Stunden',
+      one: 'Keine Abwesenheiten · 1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String infocenterSubjectUnexcused(int count) {
+    return '$count nicht entschuldigt';
+  }
+
+  @override
+  String get infocenterSummaryAbsences => 'Abwesenheiten';
+
+  @override
+  String get infocenterSummaryTotal => 'Gesamt';
+
+  @override
   String get infocenterTabAbsences => 'Abwesenheiten';
 
   @override
@@ -377,6 +1147,71 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get infocenterTabOfficeHours => 'Sprechstunden';
+
+  @override
+  String get infocenterTeacher => 'Lehrkraft';
+
+  @override
+  String get infocenterTimeRange => 'Zeitraum';
+
+  @override
+  String get infocenterTimetableLoadFailed =>
+      'Der Stundenplan konnte nicht geladen werden';
+
+  @override
+  String get infocenterTimetableNeeded =>
+      'Die Stunden werden zur Berechnung der Anwesenheit benötigt.';
+
+  @override
+  String get infocenterToday => 'Heute';
+
+  @override
+  String get infocenterTomorrow => 'Morgen';
+
+  @override
+  String get infocenterUnexcused => 'Nicht entschuldigt';
+
+  @override
+  String get infocenterUnknownSender => 'Unbekannter Absender';
+
+  @override
+  String get infocenterUpcoming => 'Bevorstehend';
+
+  @override
+  String infocenterUserParent(String user) {
+    return 'Elternteil ($user)';
+  }
+
+  @override
+  String infocenterUserTeacher(String user) {
+    return 'Lehrkraft ($user)';
+  }
+
+  @override
+  String get infocenterUserYou => 'Du';
+
+  @override
+  String infocenterWasDueOn(String date) {
+    return 'War fällig am $date';
+  }
+
+  @override
+  String get infocenterWasDueYesterday => 'War gestern fällig';
+
+  @override
+  String get infocenterWhen => 'Wann';
+
+  @override
+  String get infocenterWholeDay => 'Ganzer Tag';
+
+  @override
+  String get infocenterYes => 'Ja';
+
+  @override
+  String get infocenterYesterday => 'Gestern';
+
+  @override
+  String get infocenterYourHomework => 'Eigene Hausaufgabe';
 
   @override
   String get loginAccountNotSaved =>
@@ -845,6 +1680,285 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settingsBoldSubject => 'Fach fett';
+
+  @override
+  String get settingsCenterText => 'Text zentrieren';
+
+  @override
+  String get settingsCenterTextHint =>
+      'Text der Stunde horizontal und vertikal zentrieren';
+
+  @override
+  String get settingsDetailSize => 'Schriftgröße Lehrkraft & Raum';
+
+  @override
+  String get settingsKindCancelled => 'Entfall';
+
+  @override
+  String get settingsKindExam => 'Prüfung';
+
+  @override
+  String settingsKindLessons(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'regular': 'Reguläre Stunden',
+      'irregular': 'Stunden mit Vertretung',
+      'cancelled': 'Entfallene Stunden',
+      'exam': 'Prüfungsstunden',
+      'other': 'Alle Stunden',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKindRegular => 'Regulär';
+
+  @override
+  String settingsKindResetColor(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'regular': 'Farbe für reguläre Stunden zurücksetzen',
+      'irregular': 'Farbe für Vertretungen zurücksetzen',
+      'cancelled': 'Farbe für Entfall zurücksetzen',
+      'exam': 'Farbe für Prüfungen zurücksetzen',
+      'other': 'Farbe zurücksetzen',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKindSchoolColor => 'Schulfarbe';
+
+  @override
+  String get settingsKindSubstitution => 'Vertretung';
+
+  @override
+  String get settingsModeBorder => 'Rahmen';
+
+  @override
+  String get settingsModeBorderTooltip => 'Nur den Rahmen einfärben';
+
+  @override
+  String get settingsModeFill => 'Füllung';
+
+  @override
+  String get settingsModeFillTooltip => 'Ganze Stunde einfärben';
+
+  @override
+  String get settingsNotifDailySummary => 'Tägliche Zusammenfassung';
+
+  @override
+  String settingsNotifDailySummaryHint(String time) {
+    return 'Heutige Änderungen und Prüfungen (auch eigene) um $time. Später gefundene Änderungen werden sofort gemeldet.';
+  }
+
+  @override
+  String get settingsNotifDaysAhead => 'Tage im Voraus';
+
+  @override
+  String settingsNotifDaysAheadValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Heute und die nächsten $count Schultage',
+      one: 'Heute und der nächste Schultag',
+      zero: 'Nur heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsNotifEnabled => 'Über Änderungen benachrichtigen';
+
+  @override
+  String get settingsNotifEnabledHint =>
+      'Änderungen, neue Nachrichten, tägliche Zusammenfassung und Erinnerungen';
+
+  @override
+  String get settingsNotifEveryDay => 'Täglich';
+
+  @override
+  String get settingsNotifExactTime => 'Genaue Uhrzeit erlauben';
+
+  @override
+  String get settingsNotifExactTimeHint =>
+      'Ohne „Wecker und Erinnerungen“ zeigt Android die täglichen Benachrichtigungen einige Minuten zu spät an.';
+
+  @override
+  String settingsNotifForAccount(String account) {
+    return 'Für $account';
+  }
+
+  @override
+  String get settingsNotifHomework => 'Hausaufgaben';
+
+  @override
+  String get settingsNotifHowAndroid =>
+      'Die App sucht beim Öffnen nach Änderungen, alle 15 Minuten, solange sie geöffnet ist, und im Hintergrund an Schultagen alle 15 Minuten von einer Stunde vor der täglichen Uhrzeit bis 18:00, sonst etwa alle 45 Minuten (Android bestimmt den genauen Zeitpunkt, z. B. später im Energiesparmodus).';
+
+  @override
+  String get settingsNotifHowForeground =>
+      'Die App sucht beim Öffnen und alle 15 Minuten, solange sie geöffnet ist, nach Änderungen. Die täglichen Benachrichtigungen kommen auch bei geschlossener App zur eingestellten Uhrzeit, mit dem Stand der letzten Abfrage; Änderungen werden nur bei geöffneter App gefunden.';
+
+  @override
+  String get settingsNotifHowIos =>
+      'Die App sucht beim Öffnen nach Änderungen, alle 15 Minuten, solange sie geöffnet ist, und im Hintergrund, wenn iOS es zulässt: höchstens alle 15 Minuten, meist seltener (iOS entscheidet, je nachdem, wie oft du die App nutzt). Die Suche im Hintergrund braucht die „Hintergrundaktualisierung“, läuft nicht mehr, nachdem die App weggewischt wurde, und funktioniert nur, solange das iPhone entsperrt ist.';
+
+  @override
+  String get settingsNotifHowWeb =>
+      'Im Browser werden Änderungen in der App angezeigt, solange sie geöffnet ist (keine Benachrichtigungen, solange die Seite geschlossen ist).';
+
+  @override
+  String get settingsNotifMessages => 'Neue Nachrichten';
+
+  @override
+  String get settingsNotifMessagesHint =>
+      'Ungelesene Nachrichten im Posteingang';
+
+  @override
+  String get settingsNotifNoAccount => 'Kein Konto ausgewählt';
+
+  @override
+  String get settingsNotifNotAllowed =>
+      'Benachrichtigungen sind für diese App nicht erlaubt. In den Systemeinstellungen erlauben, dann hier einschalten.';
+
+  @override
+  String get settingsNotifOff => 'Aus';
+
+  @override
+  String get settingsNotifPrivacy =>
+      'Alles bleibt auf diesem Gerät: Die App fragt WebUntis selbst mit deinen Anmeldedaten ab, nichts läuft über einen anderen Server. Jede Änderung wird einmal gemeldet; die erste Abfrage merkt sich nur, was schon da ist. Mit eingeschaltetem Sync kommen diese Optionen (nicht der Schalter oben) auf deine anderen Geräte.';
+
+  @override
+  String settingsNotifReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage vorher',
+      one: '1 Tag vorher',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsNotifSummaryWebNote =>
+      'Im Browser erscheint die Zusammenfassung, wenn die App zu oder nach dieser Uhrzeit geöffnet ist.';
+
+  @override
+  String get settingsNotifTests => 'Prüfungen';
+
+  @override
+  String get settingsNotifTime => 'Uhrzeit';
+
+  @override
+  String get settingsNotifTimeHint =>
+      'Für die Zusammenfassung und die Erinnerungen';
+
+  @override
+  String get settingsNotifTimePickerTitle => 'Tägliche Benachrichtigungen um';
+
+  @override
+  String get settingsNotifTimetable => 'Stundenplanänderungen';
+
+  @override
+  String get settingsNotifTimetableHint => 'Im eigenen Stundenplan';
+
+  @override
+  String get settingsNotifications => 'Benachrichtigungen';
+
+  @override
+  String get settingsNotificationsOffHint =>
+      'Vertretungen, Entfälle, neue Nachrichten';
+
+  @override
+  String get settingsNotificationsOn => 'An';
+
+  @override
+  String get settingsPickerHexError => '#RGB, #RRGGBB oder #AARRGGBB verwenden';
+
+  @override
+  String get settingsPickerHexLabel => 'Hex-Code';
+
+  @override
+  String get settingsPickerHue => 'Farbton';
+
+  @override
+  String get settingsPickerResetToDefault => 'Auf Standard zurücksetzen';
+
+  @override
+  String settingsPickerSwatch(String hex) {
+    return 'Farbe $hex';
+  }
+
+  @override
+  String get settingsPreview => 'Vorschau';
+
+  @override
+  String get settingsResetAll => 'Alle zurücksetzen';
+
+  @override
+  String get settingsResetDone => 'Einstellungen zurückgesetzt';
+
+  @override
+  String get settingsSchoolColors => 'Schulfarben';
+
+  @override
+  String get settingsSchoolColorsHint =>
+      'Von der Schule festgelegte Fachfarben für reguläre Stunden und Vertretungen verwenden';
+
+  @override
+  String get settingsSectionLessonColors => 'Stundenfarben';
+
+  @override
+  String get settingsSectionLessons => 'Stunden';
+
+  @override
+  String get settingsSectionText => 'Text';
+
+  @override
+  String get settingsShowCancelled => 'Entfallene Stunden anzeigen';
+
+  @override
+  String get settingsSubjectColorDefault => 'Standard';
+
+  @override
+  String get settingsSubjectColors => 'Fachfarben';
+
+  @override
+  String settingsSubjectColorsCount(int count) {
+    return '$count eigene';
+  }
+
+  @override
+  String get settingsSubjectColorsEmpty =>
+      'Noch keine Fächer bekannt. Zuerst einen Stundenplan öffnen.';
+
+  @override
+  String get settingsSubjectColorsHint => 'Eigene Farben für einzelne Fächer';
+
+  @override
+  String get settingsSubjectColorsResetDone => 'Fachfarben zurückgesetzt';
+
+  @override
+  String get settingsSubjectColorsSearch => 'Fächer suchen';
+
+  @override
+  String settingsSubjectResetColor(String subject) {
+    return 'Farbe von $subject zurücksetzen';
+  }
+
+  @override
+  String get settingsSubjectSize => 'Schriftgröße Fach';
+
+  @override
+  String get settingsThemeDefault => 'Standardfarbe';
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsUndo => 'Rückgängig';
+
+  @override
   String get shellAccessibility => 'Barrierefreiheit';
 
   @override
@@ -1065,4 +2179,649 @@ class AppLocalizationsDe extends AppLocalizations {
   String shellWhatsNewVersion(String version) {
     return 'Version $version';
   }
+
+  @override
+  String get syncAccountHint =>
+      'Darüber wirst du erkannt, wenn du die Löschung deiner Daten verlangst.';
+
+  @override
+  String syncAccountId(String id) {
+    return 'Sync-Konto: $id';
+  }
+
+  @override
+  String get syncAccountLabel => 'Sync-Konto';
+
+  @override
+  String get syncAgree => 'Ich stimme zu';
+
+  @override
+  String get syncAlreadySyncsBody =>
+      'Sync ist für dieses Konto bereits eingerichtet (ohne Passphrase), z. B. auf einem anderen Gerät. Auch hier einschalten? Deine Notizen auf diesem Gerät und die synchronisierten werden zusammengeführt.';
+
+  @override
+  String get syncAlreadySyncsTitle => 'Dieses Konto synchronisiert bereits';
+
+  @override
+  String get syncAnonymousBody =>
+      'Anmeldungen für öffentliche Stundenpläne können nicht synchronisieren: Sync braucht eine persönliche WebUntis-Anmeldung. Deine Notizen für dieses Konto werden nur auf diesem Gerät gespeichert.';
+
+  @override
+  String get syncAnonymousTitle => 'Sync ist nicht verfügbar';
+
+  @override
+  String syncAtLeastChars(int min) {
+    return 'Mindestens $min Zeichen';
+  }
+
+  @override
+  String get syncChangePassphrase => 'Passphrase ändern';
+
+  @override
+  String get syncChangePassphraseConfirm => 'Ändern';
+
+  @override
+  String get syncChangePassphraseIntro =>
+      'Deine anderen Geräte bleiben entsperrt. Auf neuen Geräten die neue Passphrase verwenden.';
+
+  @override
+  String get syncChecking => 'Vorhandener Sync wird gesucht';
+
+  @override
+  String get syncCopied => 'Kopiert';
+
+  @override
+  String get syncCopyRecovery => 'Wiederherstellungscode kopieren';
+
+  @override
+  String get syncCreateRecoveryCode => 'Wiederherstellungscode erstellen';
+
+  @override
+  String get syncCreatingRecovery => 'Wiederherstellungscode wird erstellt';
+
+  @override
+  String get syncDisclaimerAge =>
+      'Wenn du unter 14 bist, frag einen Elternteil oder eine erziehungsberechtigte Person, bevor du Sync einschaltest.';
+
+  @override
+  String get syncDisclaimerDelete =>
+      'Beim Ausschalten von Sync werden sie auf dem Server gelöscht. Die Notizen auf deinen Geräten bleiben erhalten.';
+
+  @override
+  String get syncDisclaimerStored =>
+      'Deine eigenen Prüfungen, Hausaufgaben und Stundendetails sowie deine Einstellungen (Stunden- und Fachfarben, Text, Barrierefreiheit, Seitenmenü) werden dann auf dem BetterBetterUntis-Server (gehostet bei Cloudflare) gespeichert, unter deiner WebUntis-Schule und Benutzer-ID. So finden deine anderen Geräte sie. Konten, Passwörter und der Kalender-Sync werden nicht synchronisiert.';
+
+  @override
+  String get syncDisclaimerTitle => 'Sync einschalten?';
+
+  @override
+  String get syncDoesntMatch => 'Stimmt nicht überein';
+
+  @override
+  String get syncE2eIsOff => 'Ende-zu-Ende-Verschlüsselung ist aus';
+
+  @override
+  String get syncE2eIsOn => 'Ende-zu-Ende-Verschlüsselung ist an';
+
+  @override
+  String get syncE2eOffBody =>
+      'Deine Notizen auf dem Server werden durch eine unverschlüsselte Kopie ersetzt, die der Server lesen kann. Deine anderen Geräte bleiben angemeldet und wechseln von selbst zur unverschlüsselten Synchronisierung (auch Geräte, die noch gesperrt sind).';
+
+  @override
+  String get syncE2eOffInfo =>
+      'Der Server kann deine synchronisierten Notizen lesen. Mit Verschlüsselung speichert er nur eine Kopie, die er nicht lesen kann.';
+
+  @override
+  String get syncE2eOffTitle => 'Verschlüsselung ausschalten?';
+
+  @override
+  String get syncE2eOnConfirm => 'Einschalten';
+
+  @override
+  String get syncE2eOnInfo =>
+      'Der Server speichert nur verschlüsselte Notizen, die er nicht lesen kann.';
+
+  @override
+  String get syncE2eOnIntro =>
+      'Deine Notizen auf dem Server werden durch eine verschlüsselte Kopie ersetzt. Deine anderen Geräte brauchen danach einmal diese Passphrase.';
+
+  @override
+  String get syncE2eTurnOff => 'Verschlüsselung ausschalten';
+
+  @override
+  String get syncE2eTurnOn => 'Verschlüsselung einschalten';
+
+  @override
+  String get syncEncryptE2eSubtitle =>
+      'Der Server speichert nur verschlüsselte Notizen, die er nicht lesen kann. Die Passphrase wird auf jedem Gerät einmal eingegeben.';
+
+  @override
+  String get syncEncryptE2eTitle => 'Mit Passphrase verschlüsseln (empfohlen)';
+
+  @override
+  String get syncEncryptGoodToKnow =>
+      'Gut zu wissen: Wenn du die Passphrase vergisst und keinen Wiederherstellungscode hast, kann niemand die synchronisierte Kopie zurückholen. Nur diese Kopie geht verloren; die Notizen auf deinen Geräten bleiben erhalten und können mit einer neuen Passphrase wieder synchronisiert werden.\n\nIn der Web-Version wird die App selbst vom Server geladen, daher schützt die Verschlüsselung dort weniger als in den Handy-Apps. Die gespeicherten Daten schützt sie trotzdem.';
+
+  @override
+  String get syncEncryptPlainSubtitle =>
+      'Einfacher, aber der Server (und wer Zugriff darauf hat) kann deine Notizen lesen.';
+
+  @override
+  String get syncEncryptPlainTitle => 'Keine Verschlüsselung';
+
+  @override
+  String get syncEncryptTitle => 'Notizen verschlüsseln?';
+
+  @override
+  String get syncEnterPassphrase => 'Passphrase eingeben';
+
+  @override
+  String get syncEnterYourPassphrase => 'Passphrase eingeben';
+
+  @override
+  String get syncEnterYourRecoveryCode => 'Wiederherstellungscode eingeben';
+
+  @override
+  String get syncForgetBody =>
+      'Dieses Gerät vergisst seine Sync-Sitzung und seinen Verschlüsselungsschlüssel. Deine Notizen auf diesem Gerät bleiben erhalten, und auf dem Server wird nichts gelöscht (zum Löschen dort Sync wieder ein- und dann ausschalten).';
+
+  @override
+  String get syncForgetButton => 'Sync auf diesem Gerät vergessen';
+
+  @override
+  String get syncForgetConfirm => 'Vergessen';
+
+  @override
+  String get syncForgetTitle => 'Sync auf diesem Gerät vergessen?';
+
+  @override
+  String get syncForgetting => 'Sync wird vergessen';
+
+  @override
+  String get syncGetApps => 'Android-/iOS-App holen';
+
+  @override
+  String get syncHidePassphrase => 'Passphrase verbergen';
+
+  @override
+  String get syncIntro =>
+      'Eigene Prüfungen, Hausaufgaben, Stundendetails und Einstellungen (Farben, Text, Barrierefreiheit, Seitenmenü) auf allen deinen Geräten gleich halten (auch in der Web-Version).';
+
+  @override
+  String get syncIsOff => 'Sync ist aus';
+
+  @override
+  String get syncIsOn => 'Sync ist an';
+
+  @override
+  String get syncKeyRetentionHelp =>
+      'Kürzer ist sicherer, wenn andere diesen Browser nutzen oder Browser-Erweiterungen installiert sind; länger heißt, die Passphrase seltener einzugeben.';
+
+  @override
+  String get syncKeyRetentionLabel => 'Schlüssel in diesem Browser merken';
+
+  @override
+  String syncLastSync(String time) {
+    return 'Zuletzt synchronisiert: $time';
+  }
+
+  @override
+  String get syncLockedBody =>
+      'Deine synchronisierten Notizen sind Ende-zu-Ende-verschlüsselt. Zum Synchronisieren auf diesem Gerät die Sync-Passphrase oder den Wiederherstellungscode eingeben.';
+
+  @override
+  String get syncLockedHelp =>
+      'Passphrase vergessen und Wiederherstellungscode verloren? Sync ausschalten (das löscht die synchronisierte Kopie auf dem Server) und mit einer neuen Passphrase wieder einschalten. Die Notizen auf deinen Geräten bleiben erhalten.';
+
+  @override
+  String get syncLockedTitle => 'Sync ist auf diesem Gerät gesperrt';
+
+  @override
+  String get syncLogInFirst =>
+      'Zum Synchronisieren der Notizen zuerst anmelden.';
+
+  @override
+  String get syncMsgAccountGone => 'Dieses Konto gibt es nicht mehr.';
+
+  @override
+  String get syncMsgAlreadyOff =>
+      'Sync war auf einem anderen Gerät bereits ausgeschaltet oder zurückgesetzt worden, daher wurde auf dem Server nichts gelöscht. Sync ist jetzt auf diesem Gerät aus; deine Notizen hier wurden behalten.';
+
+  @override
+  String get syncMsgAnonymous =>
+      'Anmeldungen für öffentliche Stundenpläne können nicht synchronisieren: Sync braucht eine persönliche WebUntis-Anmeldung.';
+
+  @override
+  String get syncMsgClockSkew =>
+      'Die Uhr deines Geräts geht vor. Die richtige Uhrzeit einstellen und erneut synchronisieren.';
+
+  @override
+  String get syncMsgCorrupt =>
+      'Die Verschlüsselungseinstellungen auf dem Sync-Server sind beschädigt. Zum Neubeginn Sync zurücksetzen.';
+
+  @override
+  String get syncMsgDailyLimit =>
+      'Tägliches Sync-Limit erreicht, geht morgen weiter.';
+
+  @override
+  String get syncMsgE2eAlreadyOn =>
+      'Die Ende-zu-Ende-Verschlüsselung ist bereits an.';
+
+  @override
+  String get syncMsgE2eExists =>
+      'Die Ende-zu-Ende-Verschlüsselung wurde bereits auf einem anderen Gerät eingerichtet.';
+
+  @override
+  String get syncMsgE2eNotOn =>
+      'Die Ende-zu-Ende-Verschlüsselung ist nicht an.';
+
+  @override
+  String get syncMsgE2eNotSetUp =>
+      'Die Ende-zu-Ende-Verschlüsselung ist für dieses Konto nicht eingerichtet.';
+
+  @override
+  String get syncMsgE2eNotUnlocked =>
+      'Die Ende-zu-Ende-Verschlüsselung ist auf diesem Gerät nicht an (oder nicht entsperrt).';
+
+  @override
+  String get syncMsgE2ePending =>
+      'Die Verschlüsselung wird eingeschaltet; das wird beim nächsten Sync abgeschlossen. Bis dahin wird nichts unverschlüsselt hochgeladen.';
+
+  @override
+  String get syncMsgE2eRequired =>
+      'Die Ende-zu-Ende-Verschlüsselung wurde auf einem anderen Gerät eingeschaltet.';
+
+  @override
+  String get syncMsgE2eTurnedOffElsewhere =>
+      'Die Ende-zu-Ende-Verschlüsselung wurde auf einem anderen Gerät ausgeschaltet.';
+
+  @override
+  String get syncMsgE2eUnfinished =>
+      'Das Einschalten der Verschlüsselung wurde nicht abgeschlossen. Seitdem wurde nichts unverschlüsselt hochgeladen. Zum Abschließen die Verschlüsselung erneut einschalten.';
+
+  @override
+  String syncMsgFailed(String error) {
+    return 'Synchronisierung fehlgeschlagen: $error';
+  }
+
+  @override
+  String get syncMsgHostNotAllowed =>
+      'Sync ist für diesen WebUntis-Server nicht verfügbar.';
+
+  @override
+  String get syncMsgKeyChanged =>
+      'Der Schlüssel wurde auf einem anderen Gerät geändert. Erneut entsperren.';
+
+  @override
+  String get syncMsgLoginUnconfirmed =>
+      'Der Sync-Server konnte deine WebUntis-Anmeldung nicht bestätigen. Später erneut versuchen.';
+
+  @override
+  String get syncMsgLostPassphrase =>
+      'Die Verbindung brach beim Ändern der Passphrase ab, daher ist unklar, ob sie geändert wurde: Jetzt funktioniert entweder die alte oder die neue. Sobald wieder eine Verbindung besteht, erneut ändern.';
+
+  @override
+  String get syncMsgLostRecovery =>
+      'Die Verbindung brach beim Erstellen des Wiederherstellungscodes ab. Dein alter Wiederherstellungscode funktioniert vielleicht nicht mehr: Sobald wieder eine Verbindung besteht, einen neuen erstellen.';
+
+  @override
+  String get syncMsgModeChanging => 'Der Sync-Modus ändert sich ständig.';
+
+  @override
+  String get syncMsgNoToken =>
+      'Der Sync-Server hat kein Sitzungstoken gesendet.';
+
+  @override
+  String get syncMsgNotAvailable =>
+      'Sync ist in dieser Version nicht verfügbar.';
+
+  @override
+  String get syncMsgNotOn => 'Sync ist für dieses Konto nicht eingeschaltet.';
+
+  @override
+  String get syncMsgNotSaved =>
+      'Die synchronisierten Notizen konnten auf diesem Gerät nicht gespeichert werden (Speicher voll?). Sync versucht es später erneut.';
+
+  @override
+  String syncMsgNotTurnedOff(String now, String stored) {
+    return 'Sync wurde nicht ausgeschaltet: Dieses Konto meldet sich jetzt als anderer WebUntis-Benutzer an ($now) als der, mit dem Sync eingerichtet wurde ($stored). Auf dem Server wurde nichts gelöscht.';
+  }
+
+  @override
+  String syncMsgOtherAccount(String account) {
+    return 'Der Sync-Server hat für ein anderes Konto geantwortet ($account). Sync wurde gestoppt; deine Notizen auf diesem Gerät wurden behalten.';
+  }
+
+  @override
+  String get syncMsgOtherAccountWeb =>
+      'Dieser Browser ist jetzt mit einem anderen Konto bei Sync angemeldet (anderer Tab oder anderes Fenster). Sync wurde für dieses Konto gestoppt; deine Notizen hier wurden behalten.';
+
+  @override
+  String syncMsgOtherUser(String user) {
+    return 'Dieses Konto meldet sich bei Sync jetzt als anderer WebUntis-Benutzer an ($user). Sync wurde gestoppt; deine Notizen auf diesem Gerät wurden behalten.';
+  }
+
+  @override
+  String syncMsgPassphraseMin(String min) {
+    return 'Die Passphrase muss mindestens $min Zeichen haben.';
+  }
+
+  @override
+  String get syncMsgPending =>
+      'Das Einschalten der Verschlüsselung konnte nicht bestätigt werden (keine Antwort vom Sync-Server). Es wird beim nächsten Sync automatisch abgeschlossen; bis dahin wird nichts unverschlüsselt hochgeladen. Danach einen neuen Wiederherstellungscode erstellen.';
+
+  @override
+  String get syncMsgRateLimited =>
+      'Zu viele Sync-Anfragen. In einer Minute erneut versuchen.';
+
+  @override
+  String get syncMsgRecoveryMayNotWork =>
+      'Dein Wiederherstellungscode funktioniert vielleicht nicht: Einen neuen Wiederherstellungscode erstellen.';
+
+  @override
+  String get syncMsgRecoveryUnseen =>
+      'Dein Wiederherstellungscode wurde vielleicht nicht gespeichert. Falls er fehlt, einen neuen Wiederherstellungscode erstellen.';
+
+  @override
+  String get syncMsgRejected => 'Der Sync-Server hat die Anfrage abgelehnt.';
+
+  @override
+  String syncMsgReloginFailed(String error) {
+    return 'Von Sync abgemeldet (die Sitzung ist abgelaufen oder Sync wurde auf einem anderen Gerät ausgeschaltet), und die erneute Anmeldung ist fehlgeschlagen: $error';
+  }
+
+  @override
+  String syncMsgReloginLater(String error) {
+    return 'Die Sync-Sitzung ist abgelaufen und die erneute Anmeldung ist fehlgeschlagen: $error Sync versucht es später erneut.';
+  }
+
+  @override
+  String get syncMsgReset =>
+      'Sync wurde auf einem anderen Gerät ausgeschaltet oder zurückgesetzt. Deine Notizen auf diesem Gerät wurden behalten; zum Fortfahren Sync wieder einschalten.';
+
+  @override
+  String get syncMsgSchoolUnconfirmed =>
+      'Der Sync-Server konnte diese Schule bei WebUntis nicht bestätigen.';
+
+  @override
+  String syncMsgServerError(String status) {
+    return 'Der Sync-Server hatte ein Problem (HTTP $status). Später erneut versuchen.';
+  }
+
+  @override
+  String get syncMsgSignedOut =>
+      'Von Sync abgemeldet (die Sitzung ist abgelaufen oder Sync wurde auf einem anderen Gerät ausgeschaltet).';
+
+  @override
+  String get syncMsgSignedOutDevice => 'Auf diesem Gerät von Sync abgemeldet.';
+
+  @override
+  String syncMsgSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Notizen oder Einstellungen konnten nicht synchronisiert werden (zu lang oder mit diesem Schlüssel nicht lesbar).',
+      one: '1 Notiz oder Einstellung konnte nicht synchronisiert werden (zu lang oder mit diesem Schlüssel nicht lesbar).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncMsgStopped => 'Sync gestoppt.';
+
+  @override
+  String get syncMsgStorageQuota =>
+      'Deine synchronisierten Notizen belegen zu viel Platz auf dem Server (höchstens 5 MB pro Konto). Einige lange Stundendetails löschen.';
+
+  @override
+  String get syncMsgTooLarge => 'Die Sync-Anfrage war zu groß.';
+
+  @override
+  String get syncMsgTooManyNotes =>
+      'Zu viele Notizen zum Synchronisieren (höchstens 5000 pro Konto).';
+
+  @override
+  String get syncMsgUnavailable =>
+      'Sync ist in dieser Version nicht verfügbar.';
+
+  @override
+  String get syncMsgUnexpected =>
+      'Der Sync-Server hat eine unerwartete Antwort gesendet.';
+
+  @override
+  String get syncMsgUnlockFirst => 'Zuerst Sync auf diesem Gerät entsperren.';
+
+  @override
+  String get syncMsgUnlockFirstPassphrase =>
+      'Zuerst Sync auf diesem Gerät entsperren (Passphrase eingeben).';
+
+  @override
+  String get syncMsgUnreachable =>
+      'Der Sync-Server ist nicht erreichbar. Verbindung prüfen.';
+
+  @override
+  String get syncMsgUnsupported =>
+      'Die Verschlüsselungseinstellungen auf dem Sync-Server werden von dieser App-Version nicht unterstützt.';
+
+  @override
+  String get syncMsgUnsupportedUpdate =>
+      'Die Verschlüsselungseinstellungen auf dem Sync-Server werden von dieser App-Version nicht unterstützt. App aktualisieren.';
+
+  @override
+  String syncMsgUntisLogin(String error) {
+    return 'Anmeldung bei WebUntis für Sync fehlgeschlagen: $error';
+  }
+
+  @override
+  String get syncMsgUntisUnreachable =>
+      'Der Sync-Server konnte WebUntis nicht erreichen. Später erneut versuchen.';
+
+  @override
+  String syncMsgWebSingleAccount(String url) {
+    return 'Die Web-Version von BetterBetterUntis unterstützt nur ein synchronisiertes Konto. Für weitere Konten die Android- oder iOS-App verwenden ($url).';
+  }
+
+  @override
+  String get syncMsgWrongSecret =>
+      'Falsche Passphrase oder falscher Wiederherstellungscode.';
+
+  @override
+  String get syncNewRecoveryBody =>
+      'Dein alter Wiederherstellungscode funktioniert dann nicht mehr.';
+
+  @override
+  String get syncNewRecoveryCode => 'Neuer Wiederherstellungscode';
+
+  @override
+  String get syncNewRecoveryConfirm => 'Erstellen';
+
+  @override
+  String get syncNewRecoveryTitle => 'Neuen Wiederherstellungscode erstellen?';
+
+  @override
+  String get syncNotYet => 'Noch nicht synchronisiert';
+
+  @override
+  String get syncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get syncOffBody =>
+      'Deine Notizen werden nur auf diesem Gerät gespeichert. Mit Sync werden sie und deine Einstellungen (Farben, Text, Barrierefreiheit, Seitenmenü) auch auf dem BetterBetterUntis-Server gespeichert, auf Wunsch Ende-zu-Ende-verschlüsselt.';
+
+  @override
+  String get syncPassphrase => 'Passphrase';
+
+  @override
+  String get syncPleaseWait => 'Bitte warten';
+
+  @override
+  String get syncPleaseWaitEllipsis => 'Bitte warten …';
+
+  @override
+  String get syncPrivacyNotice => 'Datenschutzhinweise';
+
+  @override
+  String get syncRecoveryCode => 'Wiederherstellungscode';
+
+  @override
+  String get syncRecoveryIntro =>
+      'Wenn du deine Passphrase vergisst, entsperrt dieser Code Sync. Schreib ihn auf oder speichere ihn in einem Passwortmanager.';
+
+  @override
+  String get syncRecoveryOnce =>
+      'Er wird nicht noch einmal angezeigt. Später kannst du in den Sync-Einstellungen einen neuen erstellen (der alte funktioniert dann nicht mehr).';
+
+  @override
+  String get syncRecoverySaved =>
+      'Ich habe den Wiederherstellungscode gespeichert';
+
+  @override
+  String get syncRecoveryTitle => 'Dein Wiederherstellungscode';
+
+  @override
+  String get syncRepeatPassphrase => 'Passphrase wiederholen';
+
+  @override
+  String get syncRetentionDay => '1 Tag';
+
+  @override
+  String get syncRetentionMonth => '30 Tage';
+
+  @override
+  String get syncRetentionTab => 'Nur solange dieser Tab offen ist';
+
+  @override
+  String get syncRetentionUntilSignOut =>
+      'Bis ich Sync ausschalte oder mich auf diesem Gerät abmelde';
+
+  @override
+  String get syncRetentionWeek => '7 Tage';
+
+  @override
+  String get syncSetPassphraseIntro =>
+      'Diese Passphrase brauchst du auf jedem Gerät, das synchronisiert. Niemand, auch nicht der Entwickler, kann sie für dich wiederherstellen.';
+
+  @override
+  String get syncSetPassphraseTitle => 'Sync-Passphrase festlegen';
+
+  @override
+  String get syncShowPassphrase => 'Passphrase anzeigen';
+
+  @override
+  String syncSomethingWentWrong(String error) {
+    return 'Etwas ist schiefgelaufen: $error';
+  }
+
+  @override
+  String get syncStoppedBody =>
+      'Dieses Gerät synchronisiert nicht mehr: Die Sitzung ist abgelaufen (und die erneute Anmeldung hat nicht funktioniert), oder Sync wurde auf einem anderen Gerät ausgeschaltet oder zurückgesetzt. Deine Notizen auf diesem Gerät wurden behalten.';
+
+  @override
+  String get syncStoppedTitle => 'Sync gestoppt';
+
+  @override
+  String get syncStrengthOk => 'OK';
+
+  @override
+  String get syncStrengthStrong => 'Stark';
+
+  @override
+  String syncStrengthTooShort(int min) {
+    return 'Zu kurz (mindestens $min Zeichen)';
+  }
+
+  @override
+  String get syncStrengthWeak =>
+      'Schwach: Länger oder mit mehr Zeichenarten ist besser';
+
+  @override
+  String get syncSyncing => 'Wird synchronisiert …';
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncTurnOff => 'Sync ausschalten';
+
+  @override
+  String get syncTurnOffBody =>
+      'Alles, was auf dem BetterBetterUntis-Server über dich gespeichert ist, wird gelöscht: deine synchronisierten Notizen, die Verschlüsselungsdaten und die Sitzungen all deiner Geräte. Andere Geräte synchronisieren nicht mehr.\n\nDie Notizen auf diesem Gerät (und auf deinen anderen Geräten) bleiben erhalten.';
+
+  @override
+  String get syncTurnOffConfirm => 'Ausschalten und löschen';
+
+  @override
+  String get syncTurnOffHint =>
+      'Beim Ausschalten von Sync werden deine Daten auf dem Server gelöscht. Die Notizen auf deinen Geräten bleiben erhalten.';
+
+  @override
+  String get syncTurnOffTitle => 'Sync ausschalten?';
+
+  @override
+  String get syncTurnOn => 'Sync einschalten';
+
+  @override
+  String get syncTurnOnAgain => 'Wieder einschalten';
+
+  @override
+  String get syncTurnedOff =>
+      'Sync ist aus. Die Daten auf dem Server wurden gelöscht.';
+
+  @override
+  String get syncTurningOff => 'Sync wird ausgeschaltet';
+
+  @override
+  String get syncTurningOffE2e => 'Verschlüsselung wird ausgeschaltet';
+
+  @override
+  String get syncTurningOn => 'Sync wird eingeschaltet';
+
+  @override
+  String get syncTurningOnE2e => 'Verschlüsselung wird eingeschaltet …';
+
+  @override
+  String get syncUnavailableBody =>
+      'Diese Version der App wurde ohne Sync-Server gebaut. Deine Notizen werden nur auf diesem Gerät gespeichert.';
+
+  @override
+  String get syncUnavailableTitle =>
+      'Sync ist in dieser Version nicht verfügbar';
+
+  @override
+  String get syncUnlock => 'Entsperren';
+
+  @override
+  String get syncUnlockAlreadyEncrypted =>
+      'Sync ist für dieses Konto bereits Ende-zu-Ende-verschlüsselt (auf einem anderen Gerät eingerichtet). Zur Nutzung hier die Sync-Passphrase eingeben.';
+
+  @override
+  String get syncUnlockIntro =>
+      'Deine synchronisierten Notizen sind Ende-zu-Ende-verschlüsselt. Zur Nutzung auf diesem Gerät die Sync-Passphrase eingeben.';
+
+  @override
+  String get syncUnlockRecoveryIntro =>
+      'Den Wiederherstellungscode eingeben, den du beim Einschalten der Verschlüsselung gespeichert hast.';
+
+  @override
+  String get syncUnlockTitle => 'Sync entsperren';
+
+  @override
+  String get syncUsePassphrase => 'Stattdessen Passphrase verwenden';
+
+  @override
+  String get syncUseRecoveryCode =>
+      'Stattdessen Wiederherstellungscode verwenden';
+
+  @override
+  String get syncWebSingleAccountBody =>
+      'Die Web-Version von BetterBetterUntis unterstützt nur ein synchronisiertes Konto. Für weitere Konten die Android- oder iOS-App verwenden.';
+
+  @override
+  String get syncWithRecoverySubtitle =>
+      'Entsperrt Sync, falls du die Passphrase vergisst.';
+
+  @override
+  String get syncWithRecoveryTitle =>
+      'Wiederherstellungscode erstellen (empfohlen)';
 }

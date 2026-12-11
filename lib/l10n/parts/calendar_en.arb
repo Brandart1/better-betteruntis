@@ -1,0 +1,199 @@
+{
+  "calendarTitle": "Calendar sync",
+  "@calendarTitle": {
+    "description": "Title of the calendar sync screens (timetables kept in the phone's calendar)."
+  },
+  "calendarAddToCalendar": "Add to calendar",
+  "@calendarAddToCalendar": {
+    "description": "Title and button of the screen that sets up a new calendar sync."
+  },
+  "calendarRefresh": "Refresh calendars",
+  "calendarNewHintAndroid": "A new calendar only exists on this phone (account \"{account}\"). In Google Calendar, open the menu and turn it on under \"{account}\" if it is not shown.",
+  "@calendarNewHintAndroid": {
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "BetterBetterUntis"
+      }
+    }
+  },
+  "calendarNewHintOther": "New calendars are created in iCloud, or on this device without iCloud.",
+  "calendarStateRegular": "Regular lessons",
+  "calendarStateSubstitution": "Substitutions",
+  "calendarStateExam": "Exams",
+  "calendarStateCancelled": "Cancelled lessons",
+  "calendarChooseOne": "Choose a calendar for at least one kind.",
+  "calendarSavedGoogleHint": "{counts}. If the new calendars are missing in Google Calendar, turn on \"{account}\" in its menu.",
+  "@calendarSavedGoogleHint": {
+    "placeholders": {
+      "counts": {
+        "type": "String",
+        "example": "12 added"
+      },
+      "account": {
+        "type": "String",
+        "example": "BetterBetterUntis"
+      }
+    }
+  },
+  "calendarStopTitle": "Stop calendar sync?",
+  "calendarStopBody": "Calendars created for this timetable are deleted. Lessons added to your own calendars are removed.",
+  "calendarStopSync": "Stop sync",
+  "calendarIntro": "Lessons of {name} are added to your calendar. Changes like substitutions and cancellations are updated whenever you open the app.",
+  "@calendarIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a"
+      }
+    }
+  },
+  "calendarWeeksAhead": "Weeks ahead",
+  "calendarKeepUpToDate": "Keep up to date",
+  "calendarKeepUpToDateHint": "Update the calendar when the app is opened",
+  "calendarLastSynced": "Last synced {date}",
+  "@calendarLastSynced": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "11/9/2026 14:05"
+      }
+    }
+  },
+  "calendarSaveAndSync": "Save and sync",
+  "calendarChoiceNew": "New calendar \"{name}\"",
+  "@calendarChoiceNew": {
+    "description": "Dropdown item: create a new calendar with this name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a – Exams"
+      }
+    }
+  },
+  "calendarChoiceHidden": "· turned off in calendar app",
+  "@calendarChoiceHidden": {
+    "description": "Appended to a calendar's name in the dropdown when the calendar app hides it."
+  },
+  "calendarChoiceSkip": "Don't add",
+  "calendarGoogleTitle": "Sync with your Google account",
+  "calendarGooglePhoneOnly": "\"New calendar\" only creates a calendar on this phone. It is not synced to your Google account or other devices. Delete such calendars under Menu → Calendar sync → bin icon.",
+  "calendarGoogleCreateOnWeb": "For synced calendars, create them in Google Calendar on the web (this is not possible in the Google Calendar app), then come back and choose them below.",
+  "calendarGoogleWait": "New calendars can take a long time to reach the phone. If one is missing, wait about 15 minutes and tap ↻ (Refresh) at the top. It should show up then.",
+  "calendarGoogleSyncOn": "Make sure sync is on: Google Calendar app → Settings → tap the calendar → Sync.",
+  "calendarGoogleColours": "Set the colours of Google calendars in Google Calendar. The app can only colour calendars it created itself.",
+  "calendarGoogleCreateButton": "Create calendar on the web",
+  "calendarNoLocal": "There are no calendars on this phone.",
+  "calendarDeletedCount": "{count, plural, =1{Deleted 1 calendar.} other{Deleted {count} calendars.}}",
+  "@calendarDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarStoppedCount": "{count, plural, =1{Stopped 1 sync without a calendar.} other{Stopped {count} syncs without a calendar.}}",
+  "@calendarStoppedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDeleteLocal": "Delete calendars on this phone",
+  "calendarEmpty": "No timetable is synced to your calendar yet.\n\nOpen a timetable, tap Export, choose \"Calendar (.ics)\" and then \"Add to calendar\".",
+  "calendarWeeks": "{count} weeks",
+  "@calendarWeeks": {
+    "description": "Subtitle of a sync: how many weeks are synced (2, 4, 8 or 12).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarManual": "manual",
+  "@calendarManual": {
+    "description": "Subtitle of a sync that only runs when the user taps Sync now."
+  },
+  "calendarSyncedAt": "synced {date}",
+  "@calendarSyncedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "11/9/2026 14:05"
+      }
+    }
+  },
+  "calendarSyncNow": "Sync now",
+  "calendarDeleteLocalTitle": "Delete calendars on this phone?",
+  "calendarDeleteLocalBody": "These calendars only exist on this phone. They are deleted with all their events. Syncs using them stop adding to them.",
+  "calendarDeleteCount": "Delete ({count})",
+  "@calendarDeleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarDefaultName": "{state, select, regular{{name} – Timetable} substitution{{name} – Substitutions} exam{{name} – Exams} cancelled{{name} – Cancelled} other{{name} – Timetable}}",
+  "@calendarDefaultName": {
+    "description": "Name of a calendar the app creates in the phone's calendar, per lesson state.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarUpToDate": "Calendar is up to date",
+  "calendarCountAdded": "{count} added",
+  "@calendarCountAdded": {
+    "description": "Result of a sync: events added; joined with the others by \", \".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarCountUpdated": "{count} updated",
+  "@calendarCountUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarCountRemoved": "{count} removed",
+  "@calendarCountRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarErrorNoConnection": "No connection.",
+  "calendarErrorOther": "Calendar error: {error}",
+  "@calendarErrorOther": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarErrorAppOnly": "Calendars are only available in the app.",
+  "calendarErrorNoAccess": "No calendar access. Allow it in the system settings.",
+  "calendarErrorCreateFailed": "Could not create the calendar \"{name}\".",
+  "@calendarErrorCreateFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "10a – Exams"
+      }
+    }
+  },
+  "calendarErrorAccountRemoved": "The account was removed.",
+  "calendarErrorLoadFailed": "Could not load the timetable."
+}

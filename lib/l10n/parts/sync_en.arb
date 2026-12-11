@@ -1,0 +1,324 @@
+{
+  "syncTitle": "Sync",
+  "@syncTitle": {
+    "description": "Title of the sync screen (sync notes and settings between the user's devices)."
+  },
+  "syncLogInFirst": "Log in first to sync your notes.",
+  "syncIntro": "Keep your custom exams, homework, lesson details and settings (colours, text, accessibility, side menu) the same on all your devices (also the web version).",
+  "syncTurnOffTitle": "Turn off sync?",
+  "syncTurnOffBody": "Everything stored about you on the BetterBetterUntis server is deleted: your synced notes, the encryption data and the sessions of all your devices. Other devices stop syncing.\n\nThe notes on this device (and on your other devices) stay.",
+  "syncTurnOffConfirm": "Turn off and delete",
+  "syncTurningOff": "Turning off sync",
+  "@syncTurningOff": {
+    "description": "Title of the progress dialog while sync is turned off."
+  },
+  "syncTurnedOff": "Sync is off. The data on the server was deleted.",
+  "syncE2eTurnOn": "Turn on encryption",
+  "@syncE2eTurnOn": {
+    "description": "Button and dialog title: turn on end-to-end encryption of the synced notes."
+  },
+  "syncE2eOnIntro": "Your notes on the server are replaced by an encrypted copy. Your other devices then need this passphrase once.",
+  "syncE2eOnConfirm": "Turn on",
+  "syncChangePassphrase": "Change passphrase",
+  "syncChangePassphraseIntro": "Your other devices stay unlocked. Use the new passphrase on new devices.",
+  "syncChangePassphraseConfirm": "Change",
+  "@syncChangePassphraseConfirm": {
+    "description": "Button (verb) confirming the new passphrase."
+  },
+  "syncNewRecoveryTitle": "Create a new recovery code?",
+  "syncNewRecoveryBody": "Your old recovery code stops working.",
+  "syncNewRecoveryConfirm": "Create",
+  "syncCreatingRecovery": "Creating a recovery code",
+  "syncForgetTitle": "Forget sync on this device?",
+  "syncForgetBody": "This device forgets its sync session and encryption key. Your notes on this device stay, and nothing on the server is deleted (turn sync on again and then off to delete it there).",
+  "syncForgetConfirm": "Forget",
+  "syncForgetting": "Forgetting sync",
+  "syncE2eOffTitle": "Turn off encryption?",
+  "syncE2eOffBody": "Your notes on the server are replaced by an unencrypted copy that the server can read. Your other devices stay signed in and switch to unencrypted sync by themselves (also devices that are still locked).",
+  "syncE2eTurnOff": "Turn off encryption",
+  "syncTurningOffE2e": "Turning off encryption",
+  "syncTurnOff": "Turn off sync",
+  "syncUnavailableTitle": "Sync isn't available in this build",
+  "syncUnavailableBody": "This version of the app was built without a sync server. Your notes are only stored on this device.",
+  "syncAnonymousTitle": "Sync isn't available",
+  "syncAnonymousBody": "Public timetable logins can't sync: sync needs a personal WebUntis login. Your notes for this account are only stored on this device.",
+  "syncIsOff": "Sync is off",
+  "syncWebSingleAccountBody": "The web version of BetterBetterUntis only supports one synced account. To sync more accounts, use the Android or iOS app.",
+  "syncGetApps": "Get the Android / iOS app",
+  "syncOffBody": "Your notes are only stored on this device. With sync, they and your settings (colours, text, accessibility, side menu) are also stored on the BetterBetterUntis server, optionally end-to-end encrypted.",
+  "syncTurnOn": "Turn on sync",
+  "syncIsOn": "Sync is on",
+  "syncAccountLabel": "Sync account",
+  "@syncAccountLabel": {
+    "description": "Label above the sync identity (school · user id · server)."
+  },
+  "syncAccountHint": "This identifies you if you ask for your data to be deleted.",
+  "syncSyncing": "Syncing…",
+  "syncNotYet": "Not synced yet",
+  "syncLastSync": "Last sync: {time}",
+  "@syncLastSync": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12/11/2026 14:05"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "syncE2eIsOn": "End-to-end encryption is on",
+  "syncE2eIsOff": "End-to-end encryption is off",
+  "syncE2eOnInfo": "The server only stores encrypted notes that it can't read.",
+  "syncE2eOffInfo": "The server can read your synced notes. With encryption, it only stores a copy it can't read.",
+  "syncNewRecoveryCode": "New recovery code",
+  "syncCreateRecoveryCode": "Create recovery code",
+  "syncTurningOnE2e": "Turning on encryption…",
+  "syncTurnOffHint": "Turning sync off deletes your data on the server. The notes on your devices stay.",
+  "syncLockedTitle": "Sync is locked on this device",
+  "syncLockedBody": "Your synced notes are end-to-end encrypted. Enter your sync passphrase or recovery code to sync on this device.",
+  "syncAccountId": "Sync account: {id}",
+  "@syncAccountId": {
+    "placeholders": {
+      "id": {
+        "type": "String",
+        "example": "demo-school · 1234 · demo.webuntis.com"
+      }
+    }
+  },
+  "syncEnterPassphrase": "Enter passphrase",
+  "@syncEnterPassphrase": {
+    "description": "Button on the locked sync card: opens the unlock dialog."
+  },
+  "syncLockedHelp": "Forgot the passphrase and lost the recovery code? Turn sync off (this deletes the synced copy on the server) and turn it on again with a new passphrase. The notes on your devices stay.",
+  "syncStoppedTitle": "Sync stopped",
+  "syncStoppedBody": "This device no longer syncs: the session ended (and signing in again did not work), or sync was turned off or reset on another device. Your notes on this device were kept.",
+  "syncTurnOnAgain": "Turn on again",
+  "syncForgetButton": "Forget sync on this device",
+  "syncSomethingWentWrong": "Something went wrong: {error}",
+  "@syncSomethingWentWrong": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChecking": "Checking for an existing sync",
+  "syncSetPassphraseTitle": "Set a sync passphrase",
+  "syncSetPassphraseIntro": "You need this passphrase on every device that syncs. Nobody, not even the developer, can recover it for you.",
+  "syncTurningOn": "Turning on sync",
+  "syncAlreadySyncsTitle": "This account already syncs",
+  "syncAlreadySyncsBody": "Sync is already set up for this account (without a passphrase), e.g. on another device. Turn it on here too? Your notes on this device and the synced ones are merged.",
+  "syncPleaseWait": "Please wait",
+  "@syncPleaseWait": {
+    "description": "Screen reader label of a progress indicator."
+  },
+  "syncPleaseWaitEllipsis": "Please wait…",
+  "syncDisclaimerTitle": "Turn on sync?",
+  "syncDisclaimerStored": "Your custom exams, homework and lesson details, and your settings (lesson and subject colours, text, accessibility, side menu), are then stored on the BetterBetterUntis server (hosted by Cloudflare), under your WebUntis school and user id. That is how your other devices find them. Accounts, passwords and calendar sync are not synced.",
+  "@syncDisclaimerStored": {
+    "description": "Opt-in notice (legal-ish): what is stored where. Translate faithfully."
+  },
+  "syncDisclaimerDelete": "Turning sync off deletes them on the server. The notes on your devices stay.",
+  "syncDisclaimerAge": "If you are under 14, ask a parent or guardian before turning sync on.",
+  "syncPrivacyNotice": "Privacy notice",
+  "syncAgree": "I agree",
+  "syncEncryptTitle": "Encrypt your notes?",
+  "syncEncryptE2eTitle": "Encrypt with a passphrase (recommended)",
+  "syncEncryptE2eSubtitle": "The server only stores encrypted notes that it can't read. You enter the passphrase once on each device.",
+  "syncEncryptPlainTitle": "No encryption",
+  "syncEncryptPlainSubtitle": "Simpler, but the server (and anyone with access to it) can read your notes.",
+  "syncEncryptGoodToKnow": "Good to know: if you forget the passphrase and have no recovery code, nobody can get the synced copy back. Only that copy is lost; the notes on your devices stay and can be synced again with a new passphrase.\n\nIn the web version the app itself is loaded from the server, so encryption there protects less than in the phone apps. It still protects the stored data.",
+  "syncStrengthTooShort": "Too short (at least {min} characters)",
+  "@syncStrengthTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStrengthWeak": "Weak: longer or with more kinds of characters is better",
+  "syncStrengthOk": "OK",
+  "@syncStrengthOk": {
+    "description": "Passphrase strength: acceptable."
+  },
+  "syncStrengthStrong": "Strong",
+  "syncAtLeastChars": "At least {min} characters",
+  "@syncAtLeastChars": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "syncDoesntMatch": "Doesn't match",
+  "syncShowPassphrase": "Show passphrase",
+  "syncHidePassphrase": "Hide passphrase",
+  "syncPassphrase": "Passphrase",
+  "syncRepeatPassphrase": "Repeat passphrase",
+  "syncWithRecoveryTitle": "Create a recovery code (recommended)",
+  "syncWithRecoverySubtitle": "Unlocks sync if you forget the passphrase.",
+  "syncEnterYourRecoveryCode": "Enter your recovery code",
+  "syncEnterYourPassphrase": "Enter your passphrase",
+  "syncUnlockTitle": "Unlock sync",
+  "syncUnlockAlreadyEncrypted": "Sync for this account is already end-to-end encrypted (set up on another device). Enter the sync passphrase to use it here.",
+  "syncUnlockRecoveryIntro": "Enter the recovery code you saved when you turned on encryption.",
+  "syncUnlockIntro": "Your synced notes are end-to-end encrypted. Enter your sync passphrase to use them on this device.",
+  "syncRecoveryCode": "Recovery code",
+  "syncUsePassphrase": "Use the passphrase instead",
+  "syncUseRecoveryCode": "Use a recovery code instead",
+  "syncUnlock": "Unlock",
+  "syncRecoveryTitle": "Your recovery code",
+  "syncRecoveryIntro": "If you forget your passphrase, this code unlocks sync. Write it down or save it in a password manager.",
+  "syncCopied": "Copied",
+  "syncCopyRecovery": "Copy recovery code",
+  "syncRecoveryOnce": "It won't be shown again. You can create a new one later in the sync settings (the old one then stops working).",
+  "syncRecoverySaved": "I saved the recovery code",
+  "syncKeyRetentionLabel": "Remember key in this browser",
+  "syncKeyRetentionHelp": "Shorter is safer if others use this browser or you have browser extensions; longer means entering the passphrase less often.",
+  "syncRetentionTab": "Only while this tab is open",
+  "syncRetentionDay": "1 day",
+  "syncRetentionWeek": "7 days",
+  "syncRetentionMonth": "30 days",
+  "syncRetentionUntilSignOut": "Until I turn off sync or sign out on this device",
+  "syncMsgUnavailable": "Sync isn't available in this build.",
+  "@syncMsgUnavailable": {
+    "description": "syncMsg*: messages of the sync engine/client (lib/sync), translated where shown. English must equal the engine's text exactly."
+  },
+  "syncMsgNotAvailable": "Sync is not available in this build.",
+  "syncMsgReset": "Sync was turned off or reset on another device. Your notes on this device were kept; turn sync on again to continue.",
+  "syncMsgNotSaved": "The synced notes could not be saved on this device (storage full?). Sync tries again later.",
+  "syncMsgSignedOutDevice": "Signed out of sync on this device.",
+  "syncMsgNoToken": "The sync server sent no session token.",
+  "syncMsgFailed": "Sync failed: {error}",
+  "@syncMsgFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgSkipped": "{count, plural, =1{1 note or setting could not be synced (too long or not readable with this key).} other{{count} notes or settings could not be synced (too long or not readable with this key).}}",
+  "@syncMsgSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncMsgE2ePending": "Encryption is being turned on; this finishes at the next sync. Until then nothing is uploaded unencrypted.",
+  "syncMsgE2eUnfinished": "Turning on encryption did not finish. Nothing was uploaded unencrypted since. Turn on encryption again to finish it.",
+  "syncMsgRecoveryUnseen": "Your recovery code may not have been saved. If you don't have it, create a new recovery code.",
+  "syncMsgStopped": "Sync stopped.",
+  "syncMsgOtherAccountWeb": "This browser is now signed in to sync with another account (another tab or window). Sync stopped for this account; your notes here were kept.",
+  "syncMsgOtherAccount": "The sync server answered for another account ({account}). Sync stopped; your notes on this device were kept.",
+  "@syncMsgOtherAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgReloginLater": "The sync session expired and signing in again failed: {error} Sync tries again later.",
+  "@syncMsgReloginLater": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgReloginFailed": "Signed out of sync (the session expired or sync was turned off on another device), and signing in again failed: {error}",
+  "@syncMsgReloginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgOtherUser": "This account now signs in to sync as a different WebUntis user ({user}). Sync stopped; your notes on this device were kept.",
+  "@syncMsgOtherUser": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgModeChanging": "The sync mode keeps changing.",
+  "syncMsgAccountGone": "This account no longer exists.",
+  "syncMsgUntisLogin": "Could not log in to WebUntis for sync: {error}",
+  "@syncMsgUntisLogin": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgWebSingleAccount": "The web version of BetterBetterUntis only supports one synced account. To sync more accounts, use the Android or iOS app ({url}).",
+  "@syncMsgWebSingleAccount": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgAnonymous": "Public timetable logins can't sync: sync needs a personal WebUntis login.",
+  "syncMsgWrongSecret": "Wrong passphrase or recovery code.",
+  "syncMsgUnsupportedUpdate": "The encryption settings on the sync server are not supported by this app version. Update the app.",
+  "syncMsgUnsupported": "The encryption settings on the sync server are not supported by this app version.",
+  "syncMsgCorrupt": "The encryption settings on the sync server are damaged. Reset sync to start over.",
+  "syncMsgPassphraseMin": "The passphrase must have at least {min} characters.",
+  "@syncMsgPassphraseMin": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgPending": "Turning on encryption could not be confirmed (no answer from the sync server). It is finished automatically at the next sync; until then nothing is uploaded unencrypted. Create a new recovery code afterwards.",
+  "syncMsgNotOn": "Sync is not on for this account.",
+  "syncMsgNotTurnedOff": "Sync was not turned off: this account now signs in as another WebUntis user ({now}) than the one sync was set up with ({stored}). Nothing was deleted on the server.",
+  "@syncMsgNotTurnedOff": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "stored": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgAlreadyOff": "Sync had already been turned off or reset on another device, so nothing was deleted on the server. Sync is now off on this device; your notes here were kept.",
+  "syncMsgE2eAlreadyOn": "End-to-end encryption is already on.",
+  "syncMsgUnlockFirstPassphrase": "Unlock sync on this device first (enter the passphrase).",
+  "syncMsgE2eNotOn": "End-to-end encryption is not on.",
+  "syncMsgUnlockFirst": "Unlock sync on this device first.",
+  "syncMsgE2eNotUnlocked": "End-to-end encryption is not on (or not unlocked) on this device.",
+  "syncMsgE2eTurnedOffElsewhere": "End-to-end encryption was turned off on another device.",
+  "syncMsgKeyChanged": "The encryption key changed on another device. Unlock again.",
+  "syncMsgLostPassphrase": "The connection was lost while changing the passphrase, so it is not known whether it changed: the old or the new one works now. Change it again when you are online.",
+  "syncMsgLostRecovery": "The connection was lost while creating the recovery code. Your old recovery code may have stopped working: create a new recovery code when you are online again.",
+  "syncMsgRecoveryMayNotWork": "Your recovery code may not work: create a new recovery code.",
+  "syncMsgUnreachable": "The sync server could not be reached. Check your connection.",
+  "syncMsgSchoolUnconfirmed": "The sync server could not confirm this school with WebUntis.",
+  "syncMsgLoginUnconfirmed": "The sync server could not confirm your WebUntis login. Try again later.",
+  "syncMsgSignedOut": "Signed out of sync (the session expired or sync was turned off on another device).",
+  "syncMsgHostNotAllowed": "Sync is not available for this WebUntis server.",
+  "syncMsgDailyLimit": "Daily sync limit reached, continues tomorrow.",
+  "syncMsgRateLimited": "Too many sync requests. Try again in a minute.",
+  "syncMsgClockSkew": "Your device's clock is ahead. Set the correct time and sync again.",
+  "syncMsgTooManyNotes": "Too many notes to sync (at most 5 000 per account).",
+  "syncMsgStorageQuota": "Your synced notes take up too much space on the server (at most 5 MB per account). Delete some long lesson details.",
+  "syncMsgTooLarge": "The sync request was too large.",
+  "syncMsgE2eRequired": "End-to-end encryption was turned on on another device.",
+  "syncMsgE2eNotSetUp": "End-to-end encryption is not set up for this account.",
+  "syncMsgE2eExists": "End-to-end encryption was already set up on another device.",
+  "syncMsgUntisUnreachable": "The sync server could not reach WebUntis. Try again later.",
+  "syncMsgRejected": "The sync server rejected the request.",
+  "syncMsgServerError": "The sync server had a problem (HTTP {status}). Try again later.",
+  "@syncMsgServerError": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "syncMsgUnexpected": "The sync server sent an unexpected answer."
+}

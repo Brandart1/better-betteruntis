@@ -12,16 +12,17 @@ import 'package:intl/intl.dart';
 import '../core/models.dart';
 import '../export/export_model.dart';
 import '../export/ics_export.dart';
+import '../l10n/l10n.dart';
 import 'device_calendar.dart';
 
-/// Default names of new calendars, e.g. "10a – Substitutions".
-String defaultCalendarName(String elementName, LessonStatus s) =>
-    '$elementName – ${switch (s) {
-      LessonStatus.regular => 'Timetable',
-      LessonStatus.substitution => 'Substitutions',
-      LessonStatus.exam => 'Exams',
-      LessonStatus.cancelled => 'Cancelled',
-    }}';
+/// Default names of new calendars, e.g. "10a – Substitutions". They are
+/// written into the phone's calendar, so in the system language unless [l]
+/// is given.
+String defaultCalendarName(
+  String elementName,
+  LessonStatus s, [
+  AppLocalizations? l,
+]) => (l ?? systemL10n()).calendarDefaultName(elementName, s.name);
 
 /// What the user picked for one lesson state.
 sealed class CalendarChoice {
@@ -260,15 +261,18 @@ class SyncCounts {
 
   bool get changed => created + updated + deleted > 0;
 
-  @override
-  String toString() {
-    if (!changed) return 'Calendar is up to date';
+  /// "3 added, 1 removed" or "Calendar is up to date", in [l]'s language.
+  String describe(AppLocalizations l) {
+    if (!changed) return l.calendarUpToDate;
     return [
-      if (created > 0) '$created added',
-      if (updated > 0) '$updated updated',
-      if (deleted > 0) '$deleted removed',
+      if (created > 0) l.calendarCountAdded(created),
+      if (updated > 0) l.calendarCountUpdated(updated),
+      if (deleted > 0) l.calendarCountRemoved(deleted),
     ].join(', ');
   }
+
+  @override
+  String toString() => describe(englishL10n);
 }
 
 /// Result of [syncCalendar]. [events] always matches what is in the

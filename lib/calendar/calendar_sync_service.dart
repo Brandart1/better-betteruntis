@@ -13,6 +13,7 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import '../core/settings.dart';
 import '../export/export_model.dart';
+import '../l10n/l10n.dart';
 import '../ui/export/export_service.dart' show loadWeek;
 import 'calendar_sync.dart';
 import 'device_calendar.dart';
@@ -38,13 +39,27 @@ const kAutoSyncInterval = Duration(minutes: 30);
 DateTime _monday(DateTime d) =>
     DateTime(d.year, d.month, d.day - (d.weekday - 1));
 
-String calendarErrorText(Object e) => switch (e) {
-  CalendarAccessException() => e.message,
-  UntisException(isNetwork: true) ||
-  UntisException(isTimeout: true) => 'No connection.',
-  UntisException() => e.message,
-  _ => 'Calendar error: $e',
-};
+/// [e] as text for the user, in [l]'s language (the system's without it).
+/// Server messages stay as they are.
+String calendarErrorText(Object e, [AppLocalizations? l]) {
+  final t = l ?? systemL10n();
+  return switch (e) {
+    CalendarAccessException(:final reason?) => switch (reason) {
+      CalendarAccessReason.appOnly => t.calendarErrorAppOnly,
+      CalendarAccessReason.noAccess => t.calendarErrorNoAccess,
+      CalendarAccessReason.createFailed => t.calendarErrorCreateFailed(
+        e.name ?? '',
+      ),
+      CalendarAccessReason.accountRemoved => t.calendarErrorAccountRemoved,
+      CalendarAccessReason.loadFailed => t.calendarErrorLoadFailed,
+    },
+    CalendarAccessException() => e.message,
+    UntisException(isNetwork: true) ||
+    UntisException(isTimeout: true) => t.calendarErrorNoConnection,
+    UntisException() => e.message,
+    _ => t.calendarErrorOther('$e'),
+  };
+}
 
 final calendarSyncsProvider =
     NotifierProvider<CalendarSyncsNotifier, List<CalendarSync>>(
@@ -281,7 +296,10 @@ class CalendarSyncsNotifier extends Notifier<List<CalendarSync>> {
           .where((a) => a.id == sync!.accountId)
           .firstOrNull;
       if (account == null) {
-        throw const CalendarAccessException('The account was removed.');
+        throw const CalendarAccessException(
+          'The account was removed.',
+          reason: CalendarAccessReason.accountRemoved,
+        );
       }
       final repo = ref.read(timetableRepositoryProvider);
       final names = await repo
@@ -318,7 +336,10 @@ class CalendarSyncsNotifier extends Notifier<List<CalendarSync>> {
       }
       if (loaded.isEmpty) {
         throw lastError ??
-            const CalendarAccessException('Could not load the timetable.');
+            const CalendarAccessException(
+              'Could not load the timetable.',
+              reason: CalendarAccessReason.loadFailed,
+            );
       }
 
       final lessons = buildExportLessons(

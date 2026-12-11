@@ -7,18 +7,22 @@ import '../../core/interfaces.dart';
 import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'custom_items.dart';
 import 'info_common.dart';
 import 'info_providers.dart';
 
 enum HomeworkRange {
-  thisWeek('This week'),
-  next2Weeks('Next 2 weeks'),
-  past4Weeks('Past 4 weeks');
+  thisWeek,
+  next2Weeks,
+  past4Weeks;
 
-  const HomeworkRange(this.label);
-  final String label;
+  String labelOf(AppLocalizations l) => switch (this) {
+    thisWeek => l.infocenterHomeworkThisWeek,
+    next2Weeks => l.infocenterHomeworkNext2Weeks,
+    past4Weeks => l.infocenterHomeworkPast4Weeks,
+  };
 
   /// Inclusive date range relative to [now].
   (DateTime, DateTime) dates(DateTime now) {
@@ -57,24 +61,26 @@ class HomeworkTab extends ConsumerWidget {
       end,
     );
 
+    final l = context.l10n;
+
     return CachedListView<List<HomeworkItem>>(
       value: value,
       onRefresh: () => forceRefresh(ref, #homework, p, q),
-      errorTitle: 'Could not load homework',
+      errorTitle: l.infocenterHomeworkLoadFailed,
       header: _RangeChips(
         selected: range,
         onSelected: (r) => ref.read(homeworkRangeProvider.notifier).set(r),
       ),
-      isEmpty: (l) => l.isEmpty && custom.isEmpty,
+      isEmpty: (items) => items.isEmpty && custom.isEmpty,
       empty: InfoEmptyState(
         icon: Icons.task_alt,
         title: range == HomeworkRange.past4Weeks
-            ? 'No homework'
-            : 'No homework 🎉',
+            ? l.infocenterNoHomework
+            : l.infocenterNoHomeworkCheer,
         message: switch (range) {
-          HomeworkRange.thisWeek => 'Nothing is due this week.',
-          HomeworkRange.next2Weeks => 'Nothing is due in the next two weeks.',
-          HomeworkRange.past4Weeks => 'No homework in the past four weeks.',
+          HomeworkRange.thisWeek => l.infocenterNothingDueThisWeek,
+          HomeworkRange.next2Weeks => l.infocenterNothingDueNext2Weeks,
+          HomeworkRange.past4Weeks => l.infocenterNoHomeworkPast4Weeks,
         },
       ),
       builder: (context, school) {
@@ -116,12 +122,13 @@ class HomeworkTab extends ConsumerWidget {
 
 /// "Due today", "Due tomorrow", "Was due yesterday", "Due Fri, 14 Nov".
 String homeworkDueLabel(BuildContext context, DateTime day, DateTime now) {
+  final l = context.l10n;
   final d = daysUntil(day, now);
-  if (d == 0) return 'Due today';
-  if (d == 1) return 'Due tomorrow';
-  if (d == -1) return 'Was due yesterday';
+  if (d == 0) return l.infocenterDueToday;
+  if (d == 1) return l.infocenterDueTomorrow;
+  if (d == -1) return l.infocenterWasDueYesterday;
   final label = formatDay(context, day, now);
-  return d < 0 ? 'Was due $label' : 'Due $label';
+  return d < 0 ? l.infocenterWasDueOn(label) : l.infocenterDueOn(label);
 }
 
 /// The user's own homework is never overdue: it has no completion state.
@@ -148,7 +155,7 @@ class _RangeChips extends StatelessWidget {
             children: [
               for (final r in HomeworkRange.values)
                 ChoiceChip(
-                  label: Text(r.label),
+                  label: Text(r.labelOf(context.l10n)),
                   showCheckmark: false,
                   selected: r == selected,
                   onSelected: (_) => onSelected(r),
@@ -194,6 +201,7 @@ class HomeworkCard extends StatelessWidget {
     final fg = overdue ? cs.onErrorContainer : null;
     // Under the title's icon; large text: the whole width.
     final indent = MediaQuery.textScalerOf(context).scale(10) > 13 ? 0.0 : 28.0;
+    final l = context.l10n;
 
     return Card.outlined(
       key: ValueKey(
@@ -224,7 +232,7 @@ class HomeworkCard extends StatelessWidget {
                       Icons.menu_book_outlined,
                       size: 20,
                       color: cs.outline,
-                      semanticLabel: 'Your homework',
+                      semanticLabel: l.infocenterYourHomework,
                     )
                   else
                     Icon(
@@ -234,13 +242,13 @@ class HomeworkCard extends StatelessWidget {
                       size: 20,
                       color: h.completed ? cs.primary : (fg ?? cs.outline),
                       semanticLabel: h.completed
-                          ? 'Completed'
-                          : 'Not completed',
+                          ? l.infocenterCompleted
+                          : l.infocenterNotCompleted,
                     ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      title ?? 'Homework',
+                      title ?? l.infocenterHomeworkItem,
                       style: theme.textTheme.titleSmall?.copyWith(color: fg),
                     ),
                   ),
@@ -248,13 +256,13 @@ class HomeworkCard extends StatelessWidget {
                     const CustomChip()
                   else if (overdue)
                     InfoChip(
-                      'Overdue',
+                      l.infocenterOverdue,
                       icon: Icons.warning_amber_rounded,
                       background: cs.error,
                       foreground: cs.onError,
                     )
                   else if (h.completed)
-                    const InfoChip('Done'),
+                    InfoChip(l.infocenterDone),
                 ],
               ),
               if (teachers.isNotEmpty)

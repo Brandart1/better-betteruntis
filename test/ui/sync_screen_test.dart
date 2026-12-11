@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import '../helpers/viewport.dart';
 
@@ -7,10 +9,14 @@ import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
+import 'package:better_betteruntis/l10n/l10n.dart';
 import 'package:better_betteruntis/sync/sync_controller.dart';
 import 'package:better_betteruntis/ui/shell/app_drawer.dart';
+import 'package:better_betteruntis/ui/sync/sync_dialogs.dart';
+import 'package:better_betteruntis/ui/sync/sync_messages.dart';
 import 'package:better_betteruntis/ui/sync/sync_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -233,6 +239,7 @@ void main() {
     Widget? home,
     Size size = const Size(900, 2400),
     List<Account>? accounts,
+    Locale? locale,
   }) async {
     setViewport(tester, size);
     final router = GoRouter(
@@ -261,7 +268,17 @@ void main() {
           ),
           syncControllerProvider.overrideWith(FakeSync.new),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: locale == null
+            ? MaterialApp.router(routerConfig: router)
+            : MaterialApp.router(
+                routerConfig: router,
+                locale: locale,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                supportedLocales: AppLocalizations.supportedLocales,
+              ),
       ),
     );
     await tester.pumpAndSettle();
@@ -788,7 +805,7 @@ void main() {
 
     Future<void> choose(WidgetTester tester, WebKeyRetention r) async {
       await tap(tester, key('sync-key-retention'));
-      await tester.tap(find.text(r.label).last);
+      await tester.tap(find.text(r.labelOf(englishL10n)).last);
       await tester.pumpAndSettle();
     }
 
@@ -812,7 +829,10 @@ void main() {
       await choose(tester, WebKeyRetention.tab);
       expect(sync.calls, ['setWebKeyRetention:tab']);
       expect(sync.stateOf('demo').webKeyRetention, WebKeyRetention.tab);
-      expect(find.text(WebKeyRetention.tab.label), findsOneWidget);
+      expect(
+        find.text(WebKeyRetention.tab.labelOf(englishL10n)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('web: not shown without encryption', (tester) async {
@@ -894,6 +914,156 @@ void main() {
       expect(tester.takeException(), isNull);
       await choose(tester, WebKeyRetention.untilSignOut);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('German (Locale("de"))', () {
+    const de = Locale('de');
+
+    testWidgets('off: screen and opt-in dialogs are German', (tester) async {
+      await pump(tester, locale: de);
+      expect(find.widgetWithText(AppBar, 'Sync'), findsOneWidget);
+      expect(find.text('Sync ist aus'), findsOneWidget);
+      expect(find.text('Sync einschalten'), findsOneWidget);
+      expect(find.text('Sync is off'), findsNothing);
+      await tap(tester, key('sync-turn-on'));
+      expect(find.text('Sync einschalten?'), findsOneWidget);
+      expect(find.textContaining('gehostet bei Cloudflare'), findsOneWidget);
+      expect(find.text('Datenschutzhinweise'), findsOneWidget);
+      expect(find.text('Abbrechen'), findsOneWidget);
+      await tap(tester, key('sync-agree'));
+      expect(find.text('Notizen verschlüsseln?'), findsOneWidget);
+      await tap(tester, key('sync-choose-e2e'));
+      expect(find.text('Sync-Passphrase festlegen'), findsOneWidget);
+      await tester.enterText(key('sync-passphrase'), 'short');
+      await tap(tester, key('sync-passphrase-submit'));
+      expect(find.text('Mindestens 8 Zeichen'), findsOneWidget);
+      expect(find.text('Stimmt nicht überein'), findsOneWidget);
+    });
+
+    testWidgets('on: status, engine error and e2e section are German', (
+      tester,
+    ) async {
+      FakeSync.webKeys = true;
+      FakeSync.initial = {
+        'demo': const SyncAccountState(
+          accountId: 'demo',
+          phase: SyncPhase.on,
+          identity: _identity,
+          e2e: true,
+          error: 'Too many sync requests. Try again in a minute.',
+        ),
+      };
+      await pump(tester, locale: de);
+      expect(find.text('Sync ist an'), findsOneWidget);
+      expect(find.text('Noch nicht synchronisiert'), findsOneWidget);
+      expect(
+        find.text('Zu viele Sync-Anfragen. In einer Minute erneut versuchen.'),
+        findsOneWidget,
+      );
+      expect(find.text('Ende-zu-Ende-Verschlüsselung ist an'), findsOneWidget);
+      expect(find.text('Schlüssel in diesem Browser merken'), findsOneWidget);
+      expect(find.text('30 Tage'), findsOneWidget);
+      expect(find.text('Sync ausschalten'), findsOneWidget);
+    });
+
+    testWidgets('locked: unlock dialog is German', (tester) async {
+      FakeSync.initial = {
+        'demo': const SyncAccountState(
+          accountId: 'demo',
+          phase: SyncPhase.locked,
+          identity: _identity,
+          e2e: true,
+        ),
+      };
+      await pump(tester, locale: de);
+      expect(find.text('Sync ist auf diesem Gerät gesperrt'), findsOneWidget);
+      await tap(tester, key('sync-unlock'));
+      expect(find.text('Sync entsperren'), findsOneWidget);
+      await tap(tester, key('sync-unlock-submit'));
+      expect(find.text('Passphrase eingeben'), findsWidgets);
+      await tap(tester, key('sync-unlock-toggle'));
+      expect(find.text('Stattdessen Passphrase verwenden'), findsOneWidget);
+    });
+  });
+
+  group('syncMessageText', () {
+    final german = lookupAppLocalizations(const Locale('de'));
+
+    test('English stays as it is', () {
+      const m = 'Sync failed: boom';
+      expect(syncMessageText(englishL10n, m), m);
+    });
+
+    test('translates fixed, parameterised and nested engine messages', () {
+      expect(
+        syncMessageText(german, kAnonymousSyncMessage),
+        german.syncMsgAnonymous,
+      );
+      expect(
+        syncMessageText(german, kWebSingleAccountMessage),
+        german.syncMsgWebSingleAccount(kLatestReleaseUrl),
+      );
+      expect(
+        syncMessageText(
+          german,
+          'The sync server had a problem (HTTP 503). Try again later.',
+        ),
+        'Der Sync-Server hatte ein Problem (HTTP 503). Später erneut '
+        'versuchen.',
+      );
+      expect(
+        syncMessageText(
+          german,
+          '2 notes or settings could not be synced '
+          '(too long or not readable with this key).',
+        ),
+        german.syncMsgSkipped(2),
+      );
+      // The reason inside is translated too; WebUntis text stays.
+      expect(
+        syncMessageText(
+          german,
+          'Signed out of sync (the session expired or sync was turned off on '
+          'another device), and signing in again failed: Could not log in '
+          'to WebUntis for sync: bad credentials',
+        ),
+        german.syncMsgReloginFailed(
+          german.syncMsgUntisLogin('bad credentials'),
+        ),
+      );
+      expect(
+        syncMessageText(german, 'Unknown server text'),
+        'Unknown '
+        'server text',
+      );
+    });
+
+    test('every English syncMsg* text is still in lib/sync (else it would '
+        'silently stay English)', () {
+      // Adjacent string literals joined, so wrapped messages are one string.
+      final source = [
+        for (final f in ['sync_engine', 'sync_client', 'sync_controller'])
+          File('lib/sync/$f.dart').readAsStringSync(),
+      ].join('\n').replaceAll(RegExp(r"""['"]\s*\n\s*['"]"""), '');
+      final unescaped = source.replaceAll(r"\'", "'");
+      final arb = jsonDecode(
+        File('lib/l10n/parts/sync_en.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      for (final MapEntry(:key, :value) in arb.entries) {
+        if (!key.startsWith('syncMsg') || key == 'syncMsgSkipped') continue;
+        for (final part in (value as String).split(RegExp(r'\{\w+\}'))) {
+          if (part.trim().length < 3) continue;
+          expect(unescaped, contains(part), reason: key);
+        }
+      }
+    });
+
+    test('error text of a non-sync exception', () {
+      expect(
+        syncErrorText(german, StateError('x')),
+        german.syncSomethingWentWrong('Bad state: x'),
+      );
     });
   });
 }

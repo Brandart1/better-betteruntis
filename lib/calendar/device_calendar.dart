@@ -72,10 +72,26 @@ class CalendarEventData {
   ].join('\u0001');
 }
 
+/// Known causes of a [CalendarAccessException], translated where shown
+/// (`calendarErrorText`).
+enum CalendarAccessReason {
+  appOnly,
+  noAccess,
+  createFailed,
+  accountRemoved,
+  loadFailed,
+}
+
 /// No calendar access (denied, or not available on this platform).
 class CalendarAccessException implements Exception {
-  const CalendarAccessException(this.message);
+  const CalendarAccessException(this.message, {this.reason, this.name});
+
+  /// English, for logs (and shown as is when [reason] is null).
   final String message;
+  final CalendarAccessReason? reason;
+
+  /// The calendar's name ([CalendarAccessReason.createFailed]).
+  final String? name;
   @override
   String toString() => message;
 }
@@ -151,6 +167,7 @@ class PluginDeviceCalendar implements DeviceCalendarApi {
     if (!supported) {
       throw const CalendarAccessException(
         'Calendars are only available in the app.',
+        reason: CalendarAccessReason.appOnly,
       );
     }
     var status = await _p.hasPermissions();
@@ -160,6 +177,7 @@ class PluginDeviceCalendar implements DeviceCalendarApi {
     if (status != dc.CalendarPermissionStatus.granted) {
       throw const CalendarAccessException(
         'No calendar access. Allow it in the system settings.',
+        reason: CalendarAccessReason.noAccess,
       );
     }
   }
@@ -203,7 +221,11 @@ class PluginDeviceCalendar implements DeviceCalendarApi {
     );
     final all = await _p.listCalendars();
     if (!all.any((c) => c.id == id)) {
-      throw CalendarAccessException('Could not create the calendar "$name".');
+      throw CalendarAccessException(
+        'Could not create the calendar "$name".',
+        reason: CalendarAccessReason.createFailed,
+        name: name,
+      );
     }
     return id;
   }

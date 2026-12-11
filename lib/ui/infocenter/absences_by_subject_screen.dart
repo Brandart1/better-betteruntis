@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/absence_stats.dart';
 import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'absence_lessons.dart';
 import 'absences_tab.dart';
 import 'info_common.dart';
@@ -33,20 +35,21 @@ class AbsencesBySubjectScreen extends ConsumerWidget {
       absenceLessonsProvider(AbsenceWeeks(account, mondaysBetween(start, now))),
     );
     final names = ref.watch(nameResolverProvider).value;
+    final l = context.l10n;
 
     Widget body;
     final items = absences.value?.data;
     final periods = lessons.value;
     if (absences.hasError && items == null) {
-      body = const InfoEmptyState(
+      body = InfoEmptyState(
         icon: Icons.cloud_off,
-        title: 'Could not load absences',
+        title: l.infocenterAbsencesLoadFailed,
       );
     } else if (lessons.hasValue && periods == null) {
-      body = const InfoEmptyState(
+      body = InfoEmptyState(
         icon: Icons.cloud_off,
-        title: 'Could not load the timetable',
-        message: 'The lessons are needed to work out the attendance.',
+        title: l.infocenterTimetableLoadFailed,
+        message: l.infocenterTimetableNeeded,
       );
     } else if (items == null || periods == null) {
       body = const Center(child: CircularProgressIndicator());
@@ -57,22 +60,22 @@ class AbsencesBySubjectScreen extends ConsumerWidget {
       ];
       final stats = attendanceBySubject(inRange, items, now);
       body = stats.isEmpty
-          ? const InfoEmptyState(
+          ? InfoEmptyState(
               icon: Icons.event_busy,
-              title: 'No lessons in this time range',
+              title: l.infocenterNoLessonsInRange,
             )
           : _list(context, names, stats);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Absences by subject'),
+        title: Text(l.infocenterAbsencesBySubject),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(24),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              '${filter.range.label}, up to today',
+              l.infocenterRangeUpToToday(filter.range.labelOf(l)),
               style: Theme.of(context).textTheme.labelMedium,
             ),
           ),
@@ -102,6 +105,7 @@ class AbsencesBySubjectScreen extends ConsumerWidget {
       absentMinutes: absentMinutes,
     );
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -116,12 +120,12 @@ class AbsencesBySubjectScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     Text(
-                      formatPercent(total.attendancePercent),
+                      formatPercent(l, total.attendancePercent),
                       key: const ValueKey('absences-subject-total'),
                       style: theme.textTheme.headlineMedium,
                     ),
                     Text(
-                      'Attendance in all subjects',
+                      l.infocenterAttendanceAll,
                       style: theme.textTheme.labelMedium,
                     ),
                   ],
@@ -133,9 +137,7 @@ class AbsencesBySubjectScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
               child: Text(
-                'Attendance is the share of lesson time you were there. '
-                'Cancelled lessons don\'t count. A lesson counts as missed '
-                'with any absence in it, also arriving late or leaving early.',
+                l.infocenterAttendanceExplained,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -148,12 +150,14 @@ class AbsencesBySubjectScreen extends ConsumerWidget {
   }
 }
 
-/// "97 %" or "97.5 %".
-String formatPercent(double p) {
+/// "97 %" or "97.5 %" (German "97,5 %").
+String formatPercent(AppLocalizations l, double p) {
   final r = (p * 10).round() / 10;
-  return r == r.roundToDouble()
-      ? '${r.round()} %'
-      : '${r.toStringAsFixed(1)} %';
+  return l.infocenterPercent(
+    r == r.roundToDouble()
+        ? '${r.round()}'
+        : NumberFormat('0.0', l.localeName).format(r),
+  );
 }
 
 class _SubjectCard extends StatelessWidget {
@@ -167,11 +171,15 @@ class _SubjectCard extends StatelessWidget {
     final cs = theme.colorScheme;
     final s = stats;
     final p = s.attendancePercent;
+    final l = context.l10n;
     final missed = s.missed == 0
-        ? 'No absences · ${s.lessons} ${s.lessons == 1 ? 'lesson' : 'lessons'}'
-        : 'Missed ${s.missed} of ${s.lessons} lessons'
-              '${s.missedUnexcused > 0 ? ' · ${s.missedUnexcused} unexcused' : ''}'
-              ' · ${formatHours(s.absentMinutes / 60)}';
+        ? l.infocenterSubjectNoAbsences(s.lessons)
+        : [
+            l.infocenterSubjectMissed(s.missed, s.lessons),
+            if (s.missedUnexcused > 0)
+              l.infocenterSubjectUnexcused(s.missedUnexcused),
+            formatHours(l, s.absentMinutes / 60),
+          ].join(' · ');
     return Card.outlined(
       key: ValueKey('absences-subject-${s.subjectId}'),
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -185,7 +193,7 @@ class _SubjectCard extends StatelessWidget {
               children: [
                 Expanded(child: Text(name, style: theme.textTheme.titleSmall)),
                 Text(
-                  formatPercent(p),
+                  formatPercent(l, p),
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: s.missedUnexcused > 0 ? cs.error : null,
                   ),
@@ -194,7 +202,7 @@ class _SubjectCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Semantics(
-              label: 'Attendance ${formatPercent(p)}',
+              label: l.infocenterAttendanceValue(formatPercent(l, p)),
               child: LinearProgressIndicator(
                 value: p / 100,
                 borderRadius: BorderRadius.circular(4),

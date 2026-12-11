@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/absence_stats.dart';
 import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/timetable_utils.dart';
 import 'absence_lessons.dart';
 import 'absence_report_screen.dart';
@@ -14,15 +16,19 @@ import 'info_common.dart';
 import 'info_providers.dart';
 
 enum AbsenceRange {
-  schoolYear('School year', null),
-  days7('7 days', 7),
-  days14('14 days', 14),
-  days30('30 days', 30),
-  days90('90 days', 90);
+  schoolYear(null),
+  days7(7),
+  days14(14),
+  days30(30),
+  days90(90);
 
-  const AbsenceRange(this.label, this.days);
-  final String label;
+  const AbsenceRange(this.days);
   final int? days;
+
+  String labelOf(AppLocalizations l) => switch (days) {
+    null => l.infocenterRangeSchoolYear,
+    final d => l.infocenterRangeDays(d),
+  };
 }
 
 /// Start of the current school year: Sep 1 of this year, or of last year
@@ -102,8 +108,12 @@ final absenceFilterProvider =
   );
 }
 
-String formatHours(double h) =>
-    h == h.roundToDouble() ? '${h.round()} h' : '${h.toStringAsFixed(1)} h';
+/// "2 h", "2.5 h" (German "2,5 h").
+String formatHours(AppLocalizations l, double h) => l.infocenterHours(
+  h == h.roundToDouble()
+      ? '${h.round()}'
+      : NumberFormat('0.0', l.localeName).format(h),
+);
 
 class AbsencesTab extends ConsumerWidget {
   const AbsencesTab({super.key, required this.account});
@@ -118,6 +128,7 @@ class AbsencesTab extends ConsumerWidget {
     final p = absencesProvider(q);
     final value = ref.watch(p);
     final notifier = ref.read(absenceFilterProvider.notifier);
+    final l = context.l10n;
 
     final header = Align(
       child: ConstrainedBox(
@@ -130,7 +141,7 @@ class AbsencesTab extends ConsumerWidget {
             children: [
               FilterChip(
                 key: const ValueKey('absences-only-unexcused'),
-                label: const Text('Only unexcused'),
+                label: Text(l.infocenterOnlyUnexcused),
                 selected: filter.onlyUnexcused,
                 onSelected: (v) =>
                     notifier.set(filter.copyWith(onlyUnexcused: v)),
@@ -142,7 +153,11 @@ class AbsencesTab extends ConsumerWidget {
                   size: 18,
                 ),
                 showCheckmark: false,
-                label: Text(filter.reverse ? 'Oldest first' : 'Newest first'),
+                label: Text(
+                  filter.reverse
+                      ? l.infocenterOldestFirst
+                      : l.infocenterNewestFirst,
+                ),
                 selected: filter.reverse,
                 onSelected: (v) => notifier.set(filter.copyWith(reverse: v)),
               ),
@@ -151,7 +166,7 @@ class AbsencesTab extends ConsumerWidget {
                 key: const ValueKey('absences-by-subject'),
                 avatar: const Icon(Icons.bar_chart, size: 18),
                 showCheckmark: false,
-                label: const Text('By subject'),
+                label: Text(l.infocenterBySubject),
                 selected: false,
                 onSelected: (_) => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -161,12 +176,12 @@ class AbsencesTab extends ConsumerWidget {
               ),
               PopupMenuButton<AbsenceRange>(
                 key: const ValueKey('absences-range'),
-                tooltip: 'Time range',
+                tooltip: l.infocenterTimeRange,
                 initialValue: filter.range,
                 onSelected: (r) => notifier.set(filter.copyWith(range: r)),
                 itemBuilder: (_) => [
                   for (final r in AbsenceRange.values)
-                    PopupMenuItem(value: r, child: Text(r.label)),
+                    PopupMenuItem(value: r, child: Text(r.labelOf(l))),
                 ],
                 child: IgnorePointer(
                   child: FilterChip(
@@ -175,7 +190,7 @@ class AbsencesTab extends ConsumerWidget {
                     label: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(filter.range.label),
+                        Text(filter.range.labelOf(l)),
                         const Icon(Icons.arrow_drop_down, size: 18),
                       ],
                     ),
@@ -202,13 +217,13 @@ class AbsencesTab extends ConsumerWidget {
         }
         await forceRefresh(ref, #absences, p, q);
       },
-      errorTitle: 'Could not load absences',
+      errorTitle: l.infocenterAbsencesLoadFailed,
       header: header,
-      isEmpty: (l) => l.isEmpty,
-      empty: const InfoEmptyState(
+      isEmpty: (items) => items.isEmpty,
+      empty: InfoEmptyState(
         icon: Icons.verified_outlined,
-        title: 'No absences',
-        message: 'Nothing recorded in this time range.',
+        title: l.infocenterNoAbsences,
+        message: l.infocenterNoAbsencesInRange,
       ),
       builder: (context, items) {
         final summary = absenceSummary(items);
@@ -225,10 +240,10 @@ class AbsencesTab extends ConsumerWidget {
         return [
           SliverToBoxAdapter(child: _SummaryCard(summary: summary)),
           if (shown.isEmpty)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: InfoEmptyState(
                 icon: Icons.thumb_up_alt_outlined,
-                title: 'No unexcused absences',
+                title: l.infocenterNoUnexcusedAbsences,
               ),
             )
           else
@@ -260,6 +275,7 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final l = context.l10n;
     Widget stat(String key, String value, String label, {Color? color}) =>
         Expanded(
           child: Column(
@@ -283,14 +299,18 @@ class _SummaryCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         child: Row(
           children: [
-            stat('total', '${summary.total}', 'Absences'),
+            stat('total', '${summary.total}', l.infocenterSummaryAbsences),
             stat(
               'unexcused',
               '${summary.unexcused}',
-              'Unexcused',
+              l.infocenterUnexcused,
               color: summary.unexcused > 0 ? cs.error : null,
             ),
-            stat('hours', formatHours(summary.hours), 'Total'),
+            stat(
+              'hours',
+              formatHours(l, summary.hours),
+              l.infocenterSummaryTotal,
+            ),
           ],
         ),
       ),
@@ -300,9 +320,12 @@ class _SummaryCard extends StatelessWidget {
 
 /// "Mon, 10 Nov · 07:45–09:20" or "Mon, 10 Nov 07:45 – Tue, 11 Nov 13:05".
 String absenceWhen(BuildContext context, AbsenceItem a, DateTime now) {
+  final l = context.l10n;
   final dateFmt = dateFormat(
     context,
-    a.start.year == now.year ? 'EEE, d MMM' : 'EEE, d MMM yyyy',
+    a.start.year == now.year
+        ? l.infocenterPatternDay
+        : l.infocenterPatternDayYear,
   );
   final time = dateFormat(context, 'HH:mm');
   return sameDay(a.start, a.end)
@@ -334,12 +357,14 @@ Future<bool> showAbsenceDetails(
 
 /// Who `createdUser` / `updatedUser` is: this account, another parent (an
 /// email), or a teacher (a short name like "Fch"). Null when unknown.
-String? describeAbsenceUser(String user, Account account) {
+String? describeAbsenceUser(AppLocalizations l, String user, Account account) {
   final u = user.trim();
   if (u.isEmpty) return null;
-  if (u.toLowerCase() == account.username.trim().toLowerCase()) return 'You';
-  if (u.contains('@')) return 'Parent ($u)';
-  return 'Teacher ($u)';
+  if (u.toLowerCase() == account.username.trim().toLowerCase()) {
+    return l.infocenterUserYou;
+  }
+  if (u.contains('@')) return l.infocenterUserParent(u);
+  return l.infocenterUserTeacher(u);
 }
 
 /// Everything known about one absence; for parents also who entered it and,
@@ -386,22 +411,21 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
   String? _deleteError;
 
   Future<void> _delete() async {
+    final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this absence?'),
-        content: const Text(
-          'It will be removed from WebUntis, so the school no longer sees it.',
-        ),
+        title: Text(l.infocenterDeleteAbsenceTitle),
+        content: Text(l.infocenterDeleteAbsenceBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           FilledButton(
             key: const ValueKey('absence-delete-confirm'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l.infocenterDelete),
           ),
         ],
       ),
@@ -431,6 +455,7 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
     final now = widget.now;
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final l = context.l10n;
     final minutes = a.end.difference(a.start).inMinutes;
     // Lessons of the account's own timetable the absence touches; the row
     // stays out while loading and when the timetable isn't available.
@@ -473,15 +498,19 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
                   );
                 }
                 if (snap.hasError) {
-                  return note("Couldn't load who entered this absence.");
+                  return note(l.infocenterRecordLoadFailed);
                 }
                 final r = snap.data;
                 if (r == null) return const SizedBox.shrink();
-                final by = describeAbsenceUser(r.createdUser, widget.account);
+                final by = describeAbsenceUser(
+                  l,
+                  r.createdUser,
+                  widget.account,
+                );
                 final changed = r.updatedUser.trim() == r.createdUser.trim()
                     ? null
-                    : describeAbsenceUser(r.updatedUser, widget.account);
-                final stamp = dateFormat(context, 'd MMM yyyy, HH:mm');
+                    : describeAbsenceUser(l, r.updatedUser, widget.account);
+                final stamp = dateFormat(context, l.infocenterPatternStamp);
                 return Column(
                   key: const ValueKey('absence-record'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -489,13 +518,17 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
                     if (by != null)
                       row(
                         Icons.person_outline,
-                        'Entered by',
+                        l.infocenterEnteredBy,
                         r.created == null
                             ? by
                             : '$by · ${stamp.format(r.created!)}',
                       ),
                     if (changed != null)
-                      row(Icons.edit_outlined, 'Last changed by', changed),
+                      row(
+                        Icons.edit_outlined,
+                        l.infocenterLastChangedBy,
+                        changed,
+                      ),
                     if (r.canEdit && r.canDelete) ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
@@ -510,7 +543,7 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
                                   ),
                                 )
                               : const Icon(Icons.delete_outline),
-                          label: const Text('Delete absence'),
+                          label: Text(l.infocenterDeleteAbsence),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: cs.error,
                             minimumSize: const Size.fromHeight(44),
@@ -518,12 +551,9 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
                         ),
                       ),
                       if (_deleteError case final err?)
-                        note("Couldn't delete: $err", color: cs.error),
+                        note(l.infocenterDeleteFailed(err), color: cs.error),
                     ] else
-                      note(
-                        "The school doesn't let you change this absence "
-                        'anymore.',
-                      ),
+                      note(l.infocenterCannotChangeAbsence),
                   ],
                 );
               },
@@ -540,33 +570,48 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text('Absence', style: theme.textTheme.titleLarge),
+              child: Text(
+                l.infocenterAbsence,
+                style: theme.textTheme.titleLarge,
+              ),
             ),
-            row(Icons.event, 'When', absenceWhen(context, a, now)),
+            row(Icons.event, l.infocenterWhen, absenceWhen(context, a, now)),
             if (minutes > 0)
-              row(Icons.timelapse, 'Duration', formatHours(minutes / 60)),
+              row(
+                Icons.timelapse,
+                l.infocenterDuration,
+                formatHours(l, minutes / 60),
+              ),
             if (missedLessons != null && missedLessons > 0)
               KeyedSubtree(
                 key: const ValueKey('absence-missed-lessons'),
                 child: row(
                   Icons.school_outlined,
-                  'Missed lessons',
-                  '$missedLessons ${missedLessons == 1 ? 'lesson' : 'lessons'}',
+                  l.infocenterMissedLessons,
+                  l.infocenterLessonCount(missedLessons),
                 ),
               ),
             if (a.start.isAfter(now))
-              row(Icons.upcoming_outlined, 'Status', 'Upcoming'),
+              row(
+                Icons.upcoming_outlined,
+                l.infocenterStatus,
+                l.infocenterUpcoming,
+              ),
             row(
               a.excused ? Icons.check_circle_outline : Icons.priority_high,
-              'Excused',
-              a.excused ? 'Yes' : 'No',
+              l.infocenterExcused,
+              a.excused ? l.infocenterYes : l.infocenterNo,
             ),
             if (a.excuseStatus.trim().isNotEmpty)
-              row(Icons.fact_check_outlined, 'Excuse', a.excuseStatus.trim()),
+              row(
+                Icons.fact_check_outlined,
+                l.infocenterExcuse,
+                a.excuseStatus.trim(),
+              ),
             if (a.reason.trim().isNotEmpty)
-              row(Icons.label_outline, 'Reason', a.reason.trim()),
+              row(Icons.label_outline, l.infocenterReason, a.reason.trim()),
             if (a.text.trim().isNotEmpty)
-              row(Icons.notes, 'Note', a.text.trim()),
+              row(Icons.notes, l.infocenterNote, a.text.trim()),
             ...record,
             if (widget.showAllAbsences)
               Padding(
@@ -579,7 +624,7 @@ class _AbsenceDetailsSheetState extends ConsumerState<AbsenceDetailsSheet> {
                     router.push('/info/absences');
                   },
                   icon: const Icon(Icons.list_alt),
-                  label: const Text('All absences'),
+                  label: Text(l.infocenterAllAbsences),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(44),
                   ),
@@ -613,6 +658,7 @@ class AbsenceCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final ok = successColors(context);
+    final l = context.l10n;
     final when = absenceWhen(context, a, now);
     return Card.outlined(
       key: ValueKey('absence-${a.id}'),
@@ -624,7 +670,7 @@ class AbsenceCard extends ConsumerWidget {
           if (await showAbsenceDetails(context, account, a, now)) {
             ref.invalidate(absencesProvider);
             messenger.showSnackBar(
-              const SnackBar(content: Text('Absence deleted')),
+              SnackBar(content: Text(l.infocenterAbsenceDeleted)),
             );
           }
         },
@@ -641,13 +687,13 @@ class AbsenceCard extends ConsumerWidget {
                   ),
                   a.excused
                       ? InfoChip(
-                          'Excused',
+                          l.infocenterExcused,
                           icon: Icons.check,
                           background: ok.bg,
                           foreground: ok.fg,
                         )
                       : InfoChip(
-                          'Unexcused',
+                          l.infocenterUnexcused,
                           icon: Icons.priority_high,
                           background: cs.errorContainer,
                           foreground: cs.onErrorContainer,
@@ -659,9 +705,8 @@ class AbsenceCard extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: InfoChip(
                     c.wholeDay
-                        ? 'Whole day'
-                        : 'Partial · ${c.affected} of ${c.lessons} '
-                              '${c.lessons == 1 ? 'lesson' : 'lessons'}',
+                        ? l.infocenterWholeDay
+                        : l.infocenterPartialDay(c.affected, c.lessons),
                     key: ValueKey(
                       'absence-${a.id}-${c.wholeDay ? 'whole' : 'partial'}',
                     ),
@@ -682,7 +727,7 @@ class AbsenceCard extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    'Excuse: ${a.excuseStatus.trim()}',
+                    l.infocenterExcuseValue(a.excuseStatus.trim()),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),

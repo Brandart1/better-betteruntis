@@ -5,8 +5,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../sync/sync_controller.dart';
 import 'sync_dialogs.dart';
+import 'sync_messages.dart';
 
 /// Drawer → "Sync": optional sync of the user's lesson notes (custom exams,
 /// lesson details) through the BetterBetterUntis server, per account.
@@ -16,25 +18,22 @@ class SyncScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountsProvider);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Sync')),
+      appBar: AppBar(title: Text(l.syncTitle)),
       body: switch (accounts) {
-        AsyncData(value: final list) when list.isEmpty => const Center(
+        AsyncData(value: final list) when list.isEmpty => Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('Log in first to sync your notes.'),
+            padding: const EdgeInsets.all(24),
+            child: Text(l.syncLogInFirst),
           ),
         ),
         AsyncData(value: final list) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text(
-                'Keep your custom exams, homework, lesson details and settings '
-                '(colours, text, accessibility, side menu) the same on all your devices '
-                '(also the web version).',
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Text(l.syncIntro),
             ),
             for (final a in list)
               SyncAccountSection(
@@ -74,14 +73,16 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
 
   String get _id => widget.account.id;
   SyncController get _sync => ref.read(syncControllerProvider.notifier);
+  AppLocalizations get _l => context.l10n;
 
   Future<void> _syncNow() async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = _l;
     setState(() => _syncing = true);
     try {
       await _sync.syncNow(_id);
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(syncErrorText(e))));
+      messenger.showSnackBar(SnackBar(content: Text(syncErrorText(l, e))));
     } finally {
       if (mounted) setState(() => _syncing = false);
     }
@@ -90,27 +91,20 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
   Future<void> _turnOff() async {
     final ok = await confirmSync(
       context,
-      title: 'Turn off sync?',
-      body:
-          'Everything stored about you on the BetterBetterUntis server is '
-          'deleted: your synced notes, the encryption data and the sessions '
-          'of all your devices. Other devices stop syncing.\n\n'
-          'The notes on this device (and on your other devices) stay.',
-      confirmLabel: 'Turn off and delete',
+      title: _l.syncTurnOffTitle,
+      body: _l.syncTurnOffBody,
+      confirmLabel: _l.syncTurnOffConfirm,
       destructive: true,
     );
     if (!ok || !mounted) return;
     final done = await runSyncAction(
       context,
-      title: 'Turning off sync',
+      title: _l.syncTurningOff,
       action: () => _sync.disable(_id),
     );
     if (done != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sync is off. The data on the server was deleted.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_l.syncTurnedOff)));
     }
   }
 
@@ -123,11 +117,9 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
       context: context,
       barrierDismissible: false,
       builder: (_) => PassphraseDialog<SyncEnableResult>(
-        title: 'Turn on encryption',
-        intro:
-            'Your notes on the server are replaced by an encrypted copy. '
-            'Your other devices then need this passphrase once.',
-        confirmLabel: 'Turn on',
+        title: _l.syncE2eTurnOn,
+        intro: _l.syncE2eOnIntro,
+        confirmLabel: _l.syncE2eOnConfirm,
         offerRecoveryCode: true,
         offerWebKeyRetention: _sync.webKeyChoice,
         action: (pass, recovery, retention) => _sync.enableE2e(
@@ -152,11 +144,9 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
     context: context,
     barrierDismissible: false,
     builder: (_) => PassphraseDialog<void>(
-      title: 'Change passphrase',
-      intro:
-          'Your other devices stay unlocked. Use the new passphrase on new '
-          'devices.',
-      confirmLabel: 'Change',
+      title: _l.syncChangePassphrase,
+      intro: _l.syncChangePassphraseIntro,
+      confirmLabel: _l.syncChangePassphraseConfirm,
       action: (pass, _, _) => _sync.changePassphrase(_id, pass),
     ),
   );
@@ -169,9 +159,9 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
         .hasRecoveryCode) {
       final ok = await confirmSync(
         context,
-        title: 'Create a new recovery code?',
-        body: 'Your old recovery code stops working.',
-        confirmLabel: 'Create',
+        title: _l.syncNewRecoveryTitle,
+        body: _l.syncNewRecoveryBody,
+        confirmLabel: _l.syncNewRecoveryConfirm,
       );
       if (!ok || !mounted) return;
     }
@@ -180,7 +170,7 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
     final id = _id;
     final done = await runSyncAction(
       context,
-      title: 'Creating a recovery code',
+      title: _l.syncCreatingRecovery,
       action: () => _sync.regenerateRecoveryCode(_id),
     );
     if (done != null && root.mounted) {
@@ -195,17 +185,14 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
   Future<void> _forget() async {
     final ok = await confirmSync(
       context,
-      title: 'Forget sync on this device?',
-      body:
-          'This device forgets its sync session and encryption key. Your '
-          'notes on this device stay, and nothing on the server is deleted '
-          '(turn sync on again and then off to delete it there).',
-      confirmLabel: 'Forget',
+      title: _l.syncForgetTitle,
+      body: _l.syncForgetBody,
+      confirmLabel: _l.syncForgetConfirm,
     );
     if (!ok || !mounted) return;
     await runSyncAction(
       context,
-      title: 'Forgetting sync',
+      title: _l.syncForgetting,
       action: () => _sync.signOutDevice(_id),
     );
   }
@@ -217,30 +204,27 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
 
   Future<void> _setRetention(WebKeyRetention r) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = _l;
     try {
       await _sync.setWebKeyRetention(_id, r);
     } catch (e) {
       if (mounted) setState(() => _retentionReset++);
-      messenger.showSnackBar(SnackBar(content: Text(syncErrorText(e))));
+      messenger.showSnackBar(SnackBar(content: Text(syncErrorText(l, e))));
     }
   }
 
   Future<void> _turnOffE2e() async {
     final ok = await confirmSync(
       context,
-      title: 'Turn off encryption?',
-      body:
-          'Your notes on the server are replaced by an unencrypted copy that '
-          'the server can read. Your other devices stay signed in and '
-          'switch to unencrypted sync by themselves (also devices that are '
-          'still locked).',
-      confirmLabel: 'Turn off encryption',
+      title: _l.syncE2eOffTitle,
+      body: _l.syncE2eOffBody,
+      confirmLabel: _l.syncE2eTurnOff,
       destructive: true,
     );
     if (!ok || !mounted) return;
     await runSyncAction(
       context,
-      title: 'Turning off encryption',
+      title: _l.syncTurningOffE2e,
       action: () => _sync.disableE2e(_id),
     );
   }
@@ -318,7 +302,7 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
         side: BorderSide(color: scheme.error),
       ),
       icon: const Icon(Icons.cloud_off),
-      label: const Text('Turn off sync'),
+      label: Text(_l.syncTurnOff),
       onPressed: _turnOff,
     );
   }
@@ -328,31 +312,23 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
       : Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            s.error!,
+            syncMessageText(_l, s.error!),
             key: const ValueKey('sync-error'),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         );
 
   List<Widget> _unavailable() => [
-    _status(Icons.cloud_off, "Sync isn't available in this build"),
+    _status(Icons.cloud_off, _l.syncUnavailableTitle),
     const SizedBox(height: 8),
-    const Text(
-      'This version of the app was built without a sync server. Your notes '
-      'are only stored on this device.',
-      key: ValueKey('sync-unavailable'),
-    ),
+    Text(_l.syncUnavailableBody, key: const ValueKey('sync-unavailable')),
   ];
 
   /// Anonymous (public timetable) accounts never sync.
   List<Widget> _anonymous() => [
-    _status(Icons.cloud_off, "Sync isn't available"),
+    _status(Icons.cloud_off, _l.syncAnonymousTitle),
     const SizedBox(height: 8),
-    const Text(
-      "Public timetable logins can't sync: sync needs a personal WebUntis "
-      'login. Your notes for this account are only stored on this device.',
-      key: ValueKey('sync-anonymous'),
-    ),
+    Text(_l.syncAnonymousBody, key: const ValueKey('sync-anonymous')),
   ];
 
   /// Web version: another account already syncs (one browser cookie).
@@ -375,18 +351,17 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
   }
 
   List<Widget> _webSecondAccount() => [
-    _status(Icons.cloud_off, 'Sync is off'),
+    _status(Icons.cloud_off, _l.syncIsOff),
     const SizedBox(height: 8),
-    const Text(
-      'The web version of BetterBetterUntis only supports one synced '
-      'account. To sync more accounts, use the Android or iOS app.',
-      key: ValueKey('sync-web-single-account'),
+    Text(
+      _l.syncWebSingleAccountBody,
+      key: const ValueKey('sync-web-single-account'),
     ),
     _buttons([
       OutlinedButton.icon(
         key: const ValueKey('sync-get-apps'),
         icon: const Icon(Icons.open_in_new),
-        label: const Text('Get the Android / iOS app'),
+        label: Text(_l.syncGetApps),
         onPressed: () => launchUrl(
           Uri.parse(kLatestReleaseUrl),
           mode: LaunchMode.externalApplication,
@@ -396,18 +371,14 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
   ];
 
   List<Widget> _off() => [
-    _status(Icons.cloud_outlined, 'Sync is off'),
+    _status(Icons.cloud_outlined, _l.syncIsOff),
     const SizedBox(height: 8),
-    const Text(
-      'Your notes are only stored on this device. With sync, they and your '
-      'settings (colours, text, accessibility, side menu) are also stored on the '
-      'BetterBetterUntis server, optionally end-to-end encrypted.',
-    ),
+    Text(_l.syncOffBody),
     _buttons([
       FilledButton.icon(
         key: const ValueKey('sync-turn-on'),
         icon: const Icon(Icons.cloud_upload_outlined),
-        label: const Text('Turn on sync'),
+        label: Text(_l.syncTurnOn),
         onPressed: () => turnOnSync(context, _sync, _id),
       ),
     ]),
@@ -420,38 +391,36 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
     );
     final busy = _syncing || s.syncing;
     final last = s.lastSync;
+    final l = _l;
     return [
-      _status(Icons.cloud_done_outlined, 'Sync is on'),
+      _status(Icons.cloud_done_outlined, l.syncIsOn),
       const SizedBox(height: 12),
       if (s.identity case final id?) ...[
-        Text('Sync account', style: theme.textTheme.labelLarge),
+        Text(l.syncAccountLabel, style: theme.textTheme.labelLarge),
         SelectableText(id.toString(), key: const ValueKey('sync-identity')),
-        Text(
-          'This identifies you if you ask for your data to be deleted.',
-          style: small,
-        ),
+        Text(l.syncAccountHint, style: small),
         const SizedBox(height: 12),
       ],
       if (busy)
         Semantics(
           liveRegion: true,
-          child: const Row(
-            key: ValueKey('sync-progress-inline'),
+          child: Row(
+            key: const ValueKey('sync-progress-inline'),
             children: [
-              SizedBox.square(
+              const SizedBox.square(
                 dimension: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(width: 8),
-              Expanded(child: Text('Syncing…')),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l.syncSyncing)),
             ],
           ),
         )
       else
         Text(
           last == null
-              ? 'Not synced yet'
-              : 'Last sync: ${DateFormat.yMd().add_Hm().format(last)}',
+              ? l.syncNotYet
+              : l.syncLastSync(DateFormat.yMd().add_Hm().format(last)),
           key: const ValueKey('sync-last'),
         ),
       ?_errorText(s),
@@ -459,22 +428,17 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
         FilledButton.tonalIcon(
           key: const ValueKey('sync-now'),
           icon: const Icon(Icons.sync),
-          label: const Text('Sync now'),
+          label: Text(l.syncNow),
           onPressed: busy ? null : _syncNow,
         ),
       ]),
       const Divider(height: 32),
       _status(
         s.e2e ? Icons.lock_outline : Icons.lock_open,
-        s.e2e ? 'End-to-end encryption is on' : 'End-to-end encryption is off',
+        s.e2e ? l.syncE2eIsOn : l.syncE2eIsOff,
       ),
       const SizedBox(height: 8),
-      Text(
-        s.e2e
-            ? 'The server only stores encrypted notes that it can\'t read.'
-            : 'The server can read your synced notes. With encryption, it '
-                  'only stores a copy it can\'t read.',
-      ),
+      Text(s.e2e ? l.syncE2eOnInfo : l.syncE2eOffInfo),
       if (s.e2e && _sync.webKeyChoice) ...[
         const SizedBox(height: 8),
         KeyedSubtree(
@@ -491,21 +455,21 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
                 OutlinedButton(
                   key: const ValueKey('sync-change-passphrase'),
                   onPressed: _changePassphrase,
-                  child: const Text('Change passphrase'),
+                  child: Text(l.syncChangePassphrase),
                 ),
                 OutlinedButton(
                   key: const ValueKey('sync-new-recovery'),
                   onPressed: _newRecoveryCode,
                   child: Text(
                     s.hasRecoveryCode
-                        ? 'New recovery code'
-                        : 'Create recovery code',
+                        ? l.syncNewRecoveryCode
+                        : l.syncCreateRecoveryCode,
                   ),
                 ),
                 TextButton(
                   key: const ValueKey('sync-e2e-off'),
                   onPressed: _turnOffE2e,
-                  child: const Text('Turn off encryption'),
+                  child: Text(l.syncE2eTurnOff),
                 ),
               ]
             : [
@@ -515,54 +479,41 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
                   // A setup started on this device finishes at the next
                   // sync; a second one can't be started meanwhile.
                   label: Text(
-                    s.e2eSetupPending
-                        ? 'Turning on encryption…'
-                        : 'Turn on encryption',
+                    s.e2eSetupPending ? l.syncTurningOnE2e : l.syncE2eTurnOn,
                   ),
                   onPressed: s.e2eSetupPending ? null : _turnOnE2e,
                 ),
               ],
       ),
       const Divider(height: 32),
-      Text(
-        'Turning sync off deletes your data on the server. The notes on your '
-        'devices stay.',
-        style: small,
-      ),
+      Text(l.syncTurnOffHint, style: small),
       _buttons([_turnOffButton()]),
     ];
   }
 
   List<Widget> _locked(SyncAccountState s) {
     final theme = Theme.of(context);
+    final l = _l;
     return [
-      _status(Icons.lock_outline, 'Sync is locked on this device'),
+      _status(Icons.lock_outline, l.syncLockedTitle),
       const SizedBox(height: 8),
-      const Text(
-        'Your synced notes are end-to-end encrypted. Enter your sync '
-        'passphrase or recovery code to sync on this device.',
-      ),
+      Text(l.syncLockedBody),
       if (s.identity case final id?)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text('Sync account: $id', style: theme.textTheme.bodySmall),
+          child: Text(l.syncAccountId('$id'), style: theme.textTheme.bodySmall),
         ),
       ?_errorText(s),
       _buttons([
         FilledButton.icon(
           key: const ValueKey('sync-unlock'),
           icon: const Icon(Icons.key),
-          label: const Text('Enter passphrase'),
+          label: Text(l.syncEnterPassphrase),
           onPressed: () => unlockSync(context, _sync, _id),
         ),
       ]),
       const Divider(height: 32),
-      Text(
-        'Forgot the passphrase and lost the recovery code? Turn sync off '
-        '(this deletes the synced copy on the server) and turn it on again '
-        'with a new passphrase. The notes on your devices stay.',
-        style: theme.textTheme.bodySmall,
-      ),
+      Text(l.syncLockedHelp, style: theme.textTheme.bodySmall),
       _buttons([_turnOffButton()]),
     ];
   }
@@ -570,27 +521,23 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
   List<Widget> _signedOut(SyncAccountState s) => [
     _status(
       Icons.cloud_off,
-      'Sync stopped',
+      _l.syncStoppedTitle,
       color: Theme.of(context).colorScheme.error,
     ),
     const SizedBox(height: 8),
-    const Text(
-      'This device no longer syncs: the session ended (and signing in '
-      'again did not work), or sync was turned off or reset on another '
-      'device. Your notes on this device were kept.',
-    ),
+    Text(_l.syncStoppedBody),
     ?_errorText(s),
     _buttons([
       FilledButton.icon(
         key: const ValueKey('sync-turn-on-again'),
         icon: const Icon(Icons.cloud_upload_outlined),
-        label: const Text('Turn on again'),
+        label: Text(_l.syncTurnOnAgain),
         onPressed: () => turnOnSync(context, _sync, _id),
       ),
       OutlinedButton.icon(
         key: const ValueKey('sync-forget'),
         icon: const Icon(Icons.phonelink_erase),
-        label: const Text('Forget sync on this device'),
+        label: Text(_l.syncForgetButton),
         onPressed: _forget,
       ),
     ]),

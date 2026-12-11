@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../calendar/calendar_sync.dart';
 import '../../calendar/calendar_sync_service.dart';
 import '../../calendar/device_calendar.dart';
+import '../../l10n/l10n.dart';
 import 'calendar_sync_screen.dart';
 
 /// Drawer → "Calendar sync": every timetable kept in the device calendar.
@@ -24,12 +25,13 @@ class _CalendarSyncsScreenState extends ConsumerState<CalendarSyncsScreen> {
 
   Future<void> _syncNow(CalendarSync s) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     setState(() => _syncing.add(s.id));
     try {
       final counts = await ref.read(calendarSyncsProvider.notifier).run(s.id);
-      messenger.showSnackBar(SnackBar(content: Text('$counts.')));
+      messenger.showSnackBar(SnackBar(content: Text('${counts.describe(l)}.')));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(calendarErrorText(e))));
+      messenger.showSnackBar(SnackBar(content: Text(calendarErrorText(e, l))));
     } finally {
       if (mounted) setState(() => _syncing.remove(s.id));
     }
@@ -37,6 +39,7 @@ class _CalendarSyncsScreenState extends ConsumerState<CalendarSyncsScreen> {
 
   Future<void> _deleteLocal() async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     final List<DeviceCalendarInfo> local;
     try {
       final api = ref.read(deviceCalendarProvider);
@@ -46,14 +49,12 @@ class _CalendarSyncsScreenState extends ConsumerState<CalendarSyncsScreen> {
           if (c.local) c,
       ];
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(calendarErrorText(e))));
+      messenger.showSnackBar(SnackBar(content: Text(calendarErrorText(e, l))));
       return;
     }
     if (!mounted) return;
     if (local.isEmpty) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('There are no calendars on this phone.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l.calendarNoLocal)));
       return;
     }
     final ids = await showDialog<Set<String>>(
@@ -69,47 +70,40 @@ class _CalendarSyncsScreenState extends ConsumerState<CalendarSyncsScreen> {
         SnackBar(
           content: Text(
             [
-              'Deleted ${ids.length} '
-                  '${ids.length == 1 ? 'calendar' : 'calendars'}.',
-              if (removed > 0)
-                'Stopped $removed '
-                    '${removed == 1 ? 'sync' : 'syncs'} without a calendar.',
+              l.calendarDeletedCount(ids.length),
+              if (removed > 0) l.calendarStoppedCount(removed),
             ].join(' '),
           ),
         ),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(calendarErrorText(e))));
+      messenger.showSnackBar(SnackBar(content: Text(calendarErrorText(e, l))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final syncs = ref.watch(calendarSyncsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Calendar sync'),
+        title: Text(l.calendarTitle),
         actions: [
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
             IconButton(
               key: const ValueKey('calendar-delete-local'),
-              tooltip: 'Delete calendars on this phone',
+              tooltip: l.calendarDeleteLocal,
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: _deleteLocal,
             ),
         ],
       ),
       body: syncs.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'No timetable is synced to your calendar yet.\n\n'
-                  'Open a timetable, tap Export, choose "Calendar (.ics)" and '
-                  'then "Add to calendar".',
-                  textAlign: TextAlign.center,
-                ),
+                padding: const EdgeInsets.all(24),
+                child: Text(l.calendarEmpty, textAlign: TextAlign.center),
               ),
             )
           : ListView(
@@ -122,10 +116,12 @@ class _CalendarSyncsScreenState extends ConsumerState<CalendarSyncsScreen> {
                     subtitle: Text(
                       s.lastError ??
                           [
-                            '${s.weeks} weeks',
-                            if (!s.autoUpdate) 'manual',
+                            l.calendarWeeks(s.weeks),
+                            if (!s.autoUpdate) l.calendarManual,
                             if (s.lastSync case final t?)
-                              'synced ${DateFormat.yMd().add_Hm().format(t)}',
+                              l.calendarSyncedAt(
+                                DateFormat.yMd().add_Hm().format(t),
+                              ),
                           ].join(' · '),
                       style: s.lastError == null
                           ? null
@@ -137,7 +133,7 @@ class _CalendarSyncsScreenState extends ConsumerState<CalendarSyncsScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : IconButton(
-                            tooltip: 'Sync now',
+                            tooltip: l.calendarSyncNow,
                             icon: const Icon(Icons.sync),
                             onPressed: () => _syncNow(s),
                           ),
@@ -170,19 +166,17 @@ class _DeleteLocalDialogState extends State<_DeleteLocalDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return AlertDialog(
-      title: const Text('Delete calendars on this phone?'),
+      title: Text(l.calendarDeleteLocalTitle),
       content: SizedBox(
         width: double.maxFinite,
         child: ListView(
           shrinkWrap: true,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text(
-                'These calendars only exist on this phone. They are deleted '
-                'with all their events. Syncs using them stop adding to them.',
-              ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(l.calendarDeleteLocalBody),
             ),
             for (final c in widget.calendars)
               CheckboxListTile(
@@ -205,14 +199,14 @@ class _DeleteLocalDialogState extends State<_DeleteLocalDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
         FilledButton(
           key: const ValueKey('delete-local-confirm'),
           onPressed: _selected.isEmpty
               ? null
               : () => Navigator.pop(context, {..._selected}),
-          child: Text('Delete (${_selected.length})'),
+          child: Text(l.calendarDeleteCount(_selected.length)),
         ),
       ],
     );

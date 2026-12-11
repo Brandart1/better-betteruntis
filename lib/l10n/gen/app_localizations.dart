@@ -290,6 +290,330 @@ abstract class AppLocalizations {
   /// **'This release has no checksum, so it can\'t be installed safely from the app. Download it from GitHub instead.'**
   String get appUpdateNoChecksum;
 
+  /// Title and button of the screen that sets up a new calendar sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get calendarAddToCalendar;
+
+  /// Appended to a calendar's name in the dropdown when the calendar app hides it.
+  ///
+  /// In en, this message translates to:
+  /// **'· turned off in calendar app'**
+  String get calendarChoiceHidden;
+
+  /// Dropdown item: create a new calendar with this name.
+  ///
+  /// In en, this message translates to:
+  /// **'New calendar \"{name}\"'**
+  String calendarChoiceNew(String name);
+
+  /// No description provided for @calendarChoiceSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t add'**
+  String get calendarChoiceSkip;
+
+  /// No description provided for @calendarChooseOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calendar for at least one kind.'**
+  String get calendarChooseOne;
+
+  /// Result of a sync: events added; joined with the others by ", ".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String calendarCountAdded(int count);
+
+  /// No description provided for @calendarCountRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} removed'**
+  String calendarCountRemoved(int count);
+
+  /// No description provided for @calendarCountUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} updated'**
+  String calendarCountUpdated(int count);
+
+  /// Name of a calendar the app creates in the phone's calendar, per lesson state.
+  ///
+  /// In en, this message translates to:
+  /// **'{state, select, regular{{name} – Timetable} substitution{{name} – Substitutions} exam{{name} – Exams} cancelled{{name} – Cancelled} other{{name} – Timetable}}'**
+  String calendarDefaultName(String name, String state);
+
+  /// No description provided for @calendarDeleteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete ({count})'**
+  String calendarDeleteCount(int count);
+
+  /// No description provided for @calendarDeleteLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete calendars on this phone'**
+  String get calendarDeleteLocal;
+
+  /// No description provided for @calendarDeleteLocalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These calendars only exist on this phone. They are deleted with all their events. Syncs using them stop adding to them.'**
+  String get calendarDeleteLocalBody;
+
+  /// No description provided for @calendarDeleteLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete calendars on this phone?'**
+  String get calendarDeleteLocalTitle;
+
+  /// No description provided for @calendarDeletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Deleted 1 calendar.} other{Deleted {count} calendars.}}'**
+  String calendarDeletedCount(int count);
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No timetable is synced to your calendar yet.\n\nOpen a timetable, tap Export, choose \"Calendar (.ics)\" and then \"Add to calendar\".'**
+  String get calendarEmpty;
+
+  /// No description provided for @calendarErrorAccountRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The account was removed.'**
+  String get calendarErrorAccountRemoved;
+
+  /// No description provided for @calendarErrorAppOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars are only available in the app.'**
+  String get calendarErrorAppOnly;
+
+  /// No description provided for @calendarErrorCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the calendar \"{name}\".'**
+  String calendarErrorCreateFailed(String name);
+
+  /// No description provided for @calendarErrorLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the timetable.'**
+  String get calendarErrorLoadFailed;
+
+  /// No description provided for @calendarErrorNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'No calendar access. Allow it in the system settings.'**
+  String get calendarErrorNoAccess;
+
+  /// No description provided for @calendarErrorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection.'**
+  String get calendarErrorNoConnection;
+
+  /// No description provided for @calendarErrorOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar error: {error}'**
+  String calendarErrorOther(String error);
+
+  /// No description provided for @calendarGoogleColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the colours of Google calendars in Google Calendar. The app can only colour calendars it created itself.'**
+  String get calendarGoogleColours;
+
+  /// No description provided for @calendarGoogleCreateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create calendar on the web'**
+  String get calendarGoogleCreateButton;
+
+  /// No description provided for @calendarGoogleCreateOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'For synced calendars, create them in Google Calendar on the web (this is not possible in the Google Calendar app), then come back and choose them below.'**
+  String get calendarGoogleCreateOnWeb;
+
+  /// No description provided for @calendarGooglePhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'\"New calendar\" only creates a calendar on this phone. It is not synced to your Google account or other devices. Delete such calendars under Menu → Calendar sync → bin icon.'**
+  String get calendarGooglePhoneOnly;
+
+  /// No description provided for @calendarGoogleSyncOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure sync is on: Google Calendar app → Settings → tap the calendar → Sync.'**
+  String get calendarGoogleSyncOn;
+
+  /// No description provided for @calendarGoogleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with your Google account'**
+  String get calendarGoogleTitle;
+
+  /// No description provided for @calendarGoogleWait.
+  ///
+  /// In en, this message translates to:
+  /// **'New calendars can take a long time to reach the phone. If one is missing, wait about 15 minutes and tap ↻ (Refresh) at the top. It should show up then.'**
+  String get calendarGoogleWait;
+
+  /// No description provided for @calendarIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons of {name} are added to your calendar. Changes like substitutions and cancellations are updated whenever you open the app.'**
+  String calendarIntro(String name);
+
+  /// No description provided for @calendarKeepUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep up to date'**
+  String get calendarKeepUpToDate;
+
+  /// No description provided for @calendarKeepUpToDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the calendar when the app is opened'**
+  String get calendarKeepUpToDateHint;
+
+  /// No description provided for @calendarLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {date}'**
+  String calendarLastSynced(String date);
+
+  /// Subtitle of a sync that only runs when the user taps Sync now.
+  ///
+  /// In en, this message translates to:
+  /// **'manual'**
+  String get calendarManual;
+
+  /// No description provided for @calendarNewHintAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'A new calendar only exists on this phone (account \"{account}\"). In Google Calendar, open the menu and turn it on under \"{account}\" if it is not shown.'**
+  String calendarNewHintAndroid(String account);
+
+  /// No description provided for @calendarNewHintOther.
+  ///
+  /// In en, this message translates to:
+  /// **'New calendars are created in iCloud, or on this device without iCloud.'**
+  String get calendarNewHintOther;
+
+  /// No description provided for @calendarNoLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no calendars on this phone.'**
+  String get calendarNoLocal;
+
+  /// No description provided for @calendarRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh calendars'**
+  String get calendarRefresh;
+
+  /// No description provided for @calendarSaveAndSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and sync'**
+  String get calendarSaveAndSync;
+
+  /// No description provided for @calendarSavedGoogleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{counts}. If the new calendars are missing in Google Calendar, turn on \"{account}\" in its menu.'**
+  String calendarSavedGoogleHint(String counts, String account);
+
+  /// No description provided for @calendarStateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled lessons'**
+  String get calendarStateCancelled;
+
+  /// No description provided for @calendarStateExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get calendarStateExam;
+
+  /// No description provided for @calendarStateRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular lessons'**
+  String get calendarStateRegular;
+
+  /// No description provided for @calendarStateSubstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitutions'**
+  String get calendarStateSubstitution;
+
+  /// No description provided for @calendarStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars created for this timetable are deleted. Lessons added to your own calendars are removed.'**
+  String get calendarStopBody;
+
+  /// No description provided for @calendarStopSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sync'**
+  String get calendarStopSync;
+
+  /// No description provided for @calendarStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop calendar sync?'**
+  String get calendarStopTitle;
+
+  /// No description provided for @calendarStoppedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Stopped 1 sync without a calendar.} other{Stopped {count} syncs without a calendar.}}'**
+  String calendarStoppedCount(int count);
+
+  /// No description provided for @calendarSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get calendarSyncNow;
+
+  /// No description provided for @calendarSyncedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'synced {date}'**
+  String calendarSyncedAt(String date);
+
+  /// Title of the calendar sync screens (timetables kept in the phone's calendar).
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar sync'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar is up to date'**
+  String get calendarUpToDate;
+
+  /// Subtitle of a sync: how many weeks are synced (2, 4, 8 or 12).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} weeks'**
+  String calendarWeeks(int count);
+
+  /// No description provided for @calendarWeeksAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks ahead'**
+  String get calendarWeeksAhead;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -716,6 +1040,876 @@ abstract class AppLocalizations {
   /// **'Export timetable'**
   String get exportTitle;
 
+  /// No description provided for @infocenterAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence'**
+  String get infocenterAbsence;
+
+  /// No description provided for @infocenterAbsenceDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence deleted'**
+  String get infocenterAbsenceDeleted;
+
+  /// No description provided for @infocenterAbsenceReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence reported'**
+  String get infocenterAbsenceReported;
+
+  /// No description provided for @infocenterAbsencesBySubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences by subject'**
+  String get infocenterAbsencesBySubject;
+
+  /// No description provided for @infocenterAbsencesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load absences'**
+  String get infocenterAbsencesLoadFailed;
+
+  /// No description provided for @infocenterAllAbsences.
+  ///
+  /// In en, this message translates to:
+  /// **'All absences'**
+  String get infocenterAllAbsences;
+
+  /// Name of an attachment that has no file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get infocenterAttachment;
+
+  /// No description provided for @infocenterAttachmentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments ({count})'**
+  String infocenterAttachmentsCount(int count);
+
+  /// No description provided for @infocenterAttendanceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance in all subjects'**
+  String get infocenterAttendanceAll;
+
+  /// No description provided for @infocenterAttendanceExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance is the share of lesson time you were there. Cancelled lessons don\'t count. A lesson counts as missed with any absence in it, also arriving late or leaving early.'**
+  String get infocenterAttendanceExplained;
+
+  /// Screen-reader label of a subject's attendance bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance {percent}'**
+  String infocenterAttendanceValue(String percent);
+
+  /// Chip that opens the absences per subject.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get infocenterBySubject;
+
+  /// No description provided for @infocenterCannotChangeAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'The school doesn\'t let you change this absence anymore.'**
+  String get infocenterCannotChangeAbsence;
+
+  /// No description provided for @infocenterCheckConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get infocenterCheckConnection;
+
+  /// No description provided for @infocenterCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get infocenterCompleted;
+
+  /// Chip on homework or exams the user added themselves (not from the school).
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get infocenterCustom;
+
+  /// No description provided for @infocenterDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get infocenterDelete;
+
+  /// No description provided for @infocenterDeleteAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete absence'**
+  String get infocenterDeleteAbsence;
+
+  /// No description provided for @infocenterDeleteAbsenceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from WebUntis, so the school no longer sees it.'**
+  String get infocenterDeleteAbsenceBody;
+
+  /// No description provided for @infocenterDeleteAbsenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this absence?'**
+  String get infocenterDeleteAbsenceTitle;
+
+  /// No description provided for @infocenterDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete: {error}'**
+  String infocenterDeleteFailed(String error);
+
+  /// Tooltip: hide the error banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get infocenterDismiss;
+
+  /// Chip on completed homework (adjective, not a button).
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get infocenterDone;
+
+  /// No description provided for @infocenterDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String infocenterDueOn(String date);
+
+  /// No description provided for @infocenterDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get infocenterDueToday;
+
+  /// No description provided for @infocenterDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get infocenterDueTomorrow;
+
+  /// No description provided for @infocenterDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get infocenterDuration;
+
+  /// No description provided for @infocenterEditHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit homework'**
+  String get infocenterEditHomework;
+
+  /// No description provided for @infocenterEnteredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by'**
+  String get infocenterEnteredBy;
+
+  /// No description provided for @infocenterErrorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection.'**
+  String get infocenterErrorNoConnection;
+
+  /// No description provided for @infocenterErrorNoRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your school doesn\'t allow this for your account.'**
+  String get infocenterErrorNoRight;
+
+  /// No description provided for @infocenterErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t respond.'**
+  String get infocenterErrorTimeout;
+
+  /// No description provided for @infocenterErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {error}'**
+  String infocenterErrorUnknown(String error);
+
+  /// No description provided for @infocenterExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get infocenterExam;
+
+  /// No description provided for @infocenterExamDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam details'**
+  String get infocenterExamDetails;
+
+  /// No description provided for @infocenterExamsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load exams'**
+  String get infocenterExamsLoadFailed;
+
+  /// Section title: exams that are over.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get infocenterExamsPast;
+
+  /// No description provided for @infocenterExamsPastCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Past ({count})'**
+  String infocenterExamsPastCount(int count);
+
+  /// Section title: exams still to come.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get infocenterExamsUpcoming;
+
+  /// Label: the excuse status of an absence (noun).
+  ///
+  /// In en, this message translates to:
+  /// **'Excuse'**
+  String get infocenterExcuse;
+
+  /// No description provided for @infocenterExcuseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Excuse: {status}'**
+  String infocenterExcuseValue(String status);
+
+  /// No description provided for @infocenterExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get infocenterExcused;
+
+  /// No description provided for @infocenterGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade: {grade}'**
+  String infocenterGrade(String grade);
+
+  /// No description provided for @infocenterHasAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Has attachments'**
+  String get infocenterHasAttachments;
+
+  /// Title of one homework card without a subject (singular).
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get infocenterHomeworkItem;
+
+  /// No description provided for @infocenterHomeworkLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load homework'**
+  String get infocenterHomeworkLoadFailed;
+
+  /// No description provided for @infocenterHomeworkNext2Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 2 weeks'**
+  String get infocenterHomeworkNext2Weeks;
+
+  /// No description provided for @infocenterHomeworkPast4Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Past 4 weeks'**
+  String get infocenterHomeworkPast4Weeks;
+
+  /// No description provided for @infocenterHomeworkThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get infocenterHomeworkThisWeek;
+
+  /// A duration in hours, short.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String infocenterHours(String hours);
+
+  /// Countdown to an exam (count is 2 or more).
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} days'**
+  String infocenterInDays(int count);
+
+  /// Countdown to an exam (count is 2 or more).
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} weeks'**
+  String infocenterInWeeks(int count);
+
+  /// No description provided for @infocenterInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get infocenterInbox;
+
+  /// No description provided for @infocenterInboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your inbox is empty'**
+  String get infocenterInboxEmpty;
+
+  /// No description provided for @infocenterInboxLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the inbox'**
+  String get infocenterInboxLoadFailed;
+
+  /// No description provided for @infocenterLastChangedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed by'**
+  String get infocenterLastChangedBy;
+
+  /// No description provided for @infocenterLessonCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String infocenterLessonCount(int count);
+
+  /// No description provided for @infocenterLinkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link'**
+  String get infocenterLinkOpenFailed;
+
+  /// Screen-reader label of the loading placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get infocenterLoading;
+
+  /// No description provided for @infocenterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get infocenterMessage;
+
+  /// No description provided for @infocenterMessageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the message'**
+  String get infocenterMessageLoadFailed;
+
+  /// Title of the messages screen for anonymous (school-only) accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages of the day'**
+  String get infocenterMessagesOfTheDay;
+
+  /// No description provided for @infocenterMissedLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed lessons'**
+  String get infocenterMissedLessons;
+
+  /// No description provided for @infocenterMotdLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load messages of the day'**
+  String get infocenterMotdLoadFailed;
+
+  /// No description provided for @infocenterNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get infocenterNewestFirst;
+
+  /// No description provided for @infocenterNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get infocenterNextDay;
+
+  /// No description provided for @infocenterNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get infocenterNo;
+
+  /// No description provided for @infocenterNoAbsences.
+  ///
+  /// In en, this message translates to:
+  /// **'No absences'**
+  String get infocenterNoAbsences;
+
+  /// No description provided for @infocenterNoAbsencesInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded in this time range.'**
+  String get infocenterNoAbsencesInRange;
+
+  /// No description provided for @infocenterNoAccountMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an account to see its messages.'**
+  String get infocenterNoAccountMessage;
+
+  /// No description provided for @infocenterNoAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account'**
+  String get infocenterNoAccountTitle;
+
+  /// No description provided for @infocenterNoExamsNext8Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled in the next 8 weeks.'**
+  String get infocenterNoExamsNext8Weeks;
+
+  /// No description provided for @infocenterNoHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework'**
+  String get infocenterNoHomework;
+
+  /// No description provided for @infocenterNoHomeworkCheer.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework 🎉'**
+  String get infocenterNoHomeworkCheer;
+
+  /// No description provided for @infocenterNoHomeworkPast4Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework in the past four weeks.'**
+  String get infocenterNoHomeworkPast4Weeks;
+
+  /// No description provided for @infocenterNoLessonsInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons in this time range'**
+  String get infocenterNoLessonsInRange;
+
+  /// No description provided for @infocenterNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get infocenterNoMatches;
+
+  /// No description provided for @infocenterNoMatchesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No teacher or room matches your search.'**
+  String get infocenterNoMatchesMessage;
+
+  /// No description provided for @infocenterNoMessagesOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages on this day'**
+  String get infocenterNoMessagesOnDay;
+
+  /// No description provided for @infocenterNoMessagesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages today'**
+  String get infocenterNoMessagesToday;
+
+  /// No description provided for @infocenterNoOfficeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'No office hours'**
+  String get infocenterNoOfficeHours;
+
+  /// No description provided for @infocenterNoOfficeHoursAll.
+  ///
+  /// In en, this message translates to:
+  /// **'None in the next two weeks.'**
+  String get infocenterNoOfficeHoursAll;
+
+  /// No description provided for @infocenterNoOfficeHoursForClass.
+  ///
+  /// In en, this message translates to:
+  /// **'None for your class in the next two weeks.'**
+  String get infocenterNoOfficeHoursForClass;
+
+  /// No description provided for @infocenterNoPastExams.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams in the past 8 weeks.'**
+  String get infocenterNoPastExams;
+
+  /// A message without a subject line (email subject, not a school subject).
+  ///
+  /// In en, this message translates to:
+  /// **'(No subject)'**
+  String get infocenterNoSubject;
+
+  /// No description provided for @infocenterNoUnexcusedAbsences.
+  ///
+  /// In en, this message translates to:
+  /// **'No unexcused absences'**
+  String get infocenterNoUnexcusedAbsences;
+
+  /// No description provided for @infocenterNoUpcomingExams.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming exams'**
+  String get infocenterNoUpcomingExams;
+
+  /// No description provided for @infocenterNotAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your school doesn\'t offer this for your account.'**
+  String get infocenterNotAvailableMessage;
+
+  /// No description provided for @infocenterNotAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get infocenterNotAvailableTitle;
+
+  /// No description provided for @infocenterNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not completed'**
+  String get infocenterNotCompleted;
+
+  /// No description provided for @infocenterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get infocenterNote;
+
+  /// No description provided for @infocenterNothingDueNext2Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due in the next two weeks.'**
+  String get infocenterNothingDueNext2Weeks;
+
+  /// No description provided for @infocenterNothingDueThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due this week.'**
+  String get infocenterNothingDueThisWeek;
+
+  /// No description provided for @infocenterOfficeHoursLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load office hours'**
+  String get infocenterOfficeHoursLoadFailed;
+
+  /// No description provided for @infocenterOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get infocenterOldestFirst;
+
+  /// No description provided for @infocenterOnlyMyClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Only my class'**
+  String get infocenterOnlyMyClass;
+
+  /// Filter chip: show only unexcused absences.
+  ///
+  /// In en, this message translates to:
+  /// **'Only unexcused'**
+  String get infocenterOnlyUnexcused;
+
+  /// No description provided for @infocenterOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get infocenterOverdue;
+
+  /// Chip on an absence that covers only some lessons of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'{lessons, plural, =1{Partial · {affected} of 1 lesson} other{Partial · {affected} of {lessons} lessons}}'**
+  String infocenterPartialDay(int affected, int lessons);
+
+  /// No description provided for @infocenterPastExamsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load past exams'**
+  String get infocenterPastExamsLoadFailed;
+
+  /// intl DateFormat pattern (not text): weekday, day and month, e.g. 'Fri, 14 Nov'.
+  ///
+  /// In en, this message translates to:
+  /// **'EEE, d MMM'**
+  String get infocenterPatternDay;
+
+  /// intl DateFormat pattern (not text): day and month, e.g. '14 Nov'.
+  ///
+  /// In en, this message translates to:
+  /// **'d MMM'**
+  String get infocenterPatternDayMonth;
+
+  /// intl DateFormat pattern (not text): day, month and year.
+  ///
+  /// In en, this message translates to:
+  /// **'d MMM yyyy'**
+  String get infocenterPatternDayMonthYear;
+
+  /// intl DateFormat pattern (not text): weekday, date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'EEE, d MMM yyyy, HH:mm'**
+  String get infocenterPatternDayStamp;
+
+  /// intl DateFormat pattern (not text): weekday, day, month and year.
+  ///
+  /// In en, this message translates to:
+  /// **'EEE, d MMM yyyy'**
+  String get infocenterPatternDayYear;
+
+  /// intl DateFormat pattern (not text): date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'d MMM yyyy, HH:mm'**
+  String get infocenterPatternStamp;
+
+  /// No description provided for @infocenterPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} %'**
+  String infocenterPercent(String value);
+
+  /// No description provided for @infocenterPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get infocenterPreviousDay;
+
+  /// Time range of the absences list: the last N days.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String infocenterRangeDays(int days);
+
+  /// No description provided for @infocenterRangeSchoolYear.
+  ///
+  /// In en, this message translates to:
+  /// **'School year'**
+  String get infocenterRangeSchoolYear;
+
+  /// No description provided for @infocenterRangeUpToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{range}, up to today'**
+  String infocenterRangeUpToToday(String range);
+
+  /// No description provided for @infocenterReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get infocenterReason;
+
+  /// No description provided for @infocenterRecordLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load who entered this absence.'**
+  String get infocenterRecordLoadFailed;
+
+  /// The user is signed up for this office hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered'**
+  String get infocenterRegistered;
+
+  /// No description provided for @infocenterRegistrationPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration possible'**
+  String get infocenterRegistrationPossible;
+
+  /// Button and screen title: report an absence to the school.
+  ///
+  /// In en, this message translates to:
+  /// **'Report absence'**
+  String get infocenterReportAbsence;
+
+  /// No description provided for @infocenterReportBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your school doesn\'t allow reporting absences for this account. Please contact the school directly.'**
+  String get infocenterReportBlocked;
+
+  /// No description provided for @infocenterReportChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get infocenterReportChild;
+
+  /// No description provided for @infocenterReportChooseChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a child.'**
+  String get infocenterReportChooseChild;
+
+  /// No description provided for @infocenterReportChooseReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason.'**
+  String get infocenterReportChooseReason;
+
+  /// No description provided for @infocenterReportEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start.'**
+  String get infocenterReportEndBeforeStart;
+
+  /// No description provided for @infocenterReportErrorNoRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Your school doesn\'t allow reporting absences for this account.'**
+  String get infocenterReportErrorNoRight;
+
+  /// No description provided for @infocenterReportErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Please try again when online.'**
+  String get infocenterReportErrorOffline;
+
+  /// No description provided for @infocenterReportErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t respond. Please try again.'**
+  String get infocenterReportErrorTimeout;
+
+  /// No description provided for @infocenterReportFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'The school sees the absence right away; whether it is excused is decided by the school.'**
+  String get infocenterReportFooter;
+
+  /// No description provided for @infocenterReportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get infocenterReportFrom;
+
+  /// No description provided for @infocenterReportNoReasons.
+  ///
+  /// In en, this message translates to:
+  /// **'The school offers no absence reasons; the absence is sent without one.'**
+  String get infocenterReportNoReasons;
+
+  /// No description provided for @infocenterReportNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ill with a fever'**
+  String get infocenterReportNoteHint;
+
+  /// No description provided for @infocenterReportNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get infocenterReportNoteLabel;
+
+  /// No description provided for @infocenterReportNoteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The note is too long (max. {max} characters).'**
+  String infocenterReportNoteTooLong(int max);
+
+  /// No description provided for @infocenterReportReasonsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the absence reasons: {error}'**
+  String infocenterReportReasonsFailed(String error);
+
+  /// No description provided for @infocenterReportReasonsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasons from the school data are shown ({notice}).'**
+  String infocenterReportReasonsNotice(String notice);
+
+  /// No description provided for @infocenterReportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get infocenterReportSend;
+
+  /// No description provided for @infocenterReportTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'An absence can last at most a year.'**
+  String get infocenterReportTooLong;
+
+  /// No description provided for @infocenterReportUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get infocenterReportUntil;
+
+  /// No description provided for @infocenterReportWholeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole school day'**
+  String get infocenterReportWholeDay;
+
+  /// No description provided for @infocenterRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get infocenterRetry;
+
+  /// No description provided for @infocenterSearchTeachersRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Search teachers or rooms'**
+  String get infocenterSearchTeachersRooms;
+
+  /// Banner when a refresh failed but cached data is shown; {error} is a full sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{error} Showing saved data.'**
+  String infocenterShowingSavedData(String error);
+
+  /// No description provided for @infocenterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get infocenterStatus;
+
+  /// No description provided for @infocenterSubjectMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed {missed} of {lessons} lessons'**
+  String infocenterSubjectMissed(int missed, int lessons);
+
+  /// No description provided for @infocenterSubjectNoAbsences.
+  ///
+  /// In en, this message translates to:
+  /// **'{lessons, plural, =1{No absences · 1 lesson} other{No absences · {lessons} lessons}}'**
+  String infocenterSubjectNoAbsences(int lessons);
+
+  /// Number of missed lessons of a subject that are unexcused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unexcused'**
+  String infocenterSubjectUnexcused(int count);
+
+  /// Label under the number of absences in the summary card.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences'**
+  String get infocenterSummaryAbsences;
+
+  /// Label under the total hours of absence in the summary card.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get infocenterSummaryTotal;
+
   /// Title of the absences screen and its side-menu entry.
   ///
   /// In en, this message translates to:
@@ -745,6 +1939,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Office hours'**
   String get infocenterTabOfficeHours;
+
+  /// Fallback name of a teacher without a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get infocenterTeacher;
+
+  /// No description provided for @infocenterTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get infocenterTimeRange;
+
+  /// No description provided for @infocenterTimetableLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the timetable'**
+  String get infocenterTimetableLoadFailed;
+
+  /// No description provided for @infocenterTimetableNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'The lessons are needed to work out the attendance.'**
+  String get infocenterTimetableNeeded;
+
+  /// No description provided for @infocenterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get infocenterToday;
+
+  /// No description provided for @infocenterTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get infocenterTomorrow;
+
+  /// Status of an absence (chip, summary label).
+  ///
+  /// In en, this message translates to:
+  /// **'Unexcused'**
+  String get infocenterUnexcused;
+
+  /// No description provided for @infocenterUnknownSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown sender'**
+  String get infocenterUnknownSender;
+
+  /// Status of an absence that lies in the future.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get infocenterUpcoming;
+
+  /// No description provided for @infocenterUserParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent ({user})'**
+  String infocenterUserParent(String user);
+
+  /// No description provided for @infocenterUserTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher ({user})'**
+  String infocenterUserTeacher(String user);
+
+  /// Who entered an absence: this account.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get infocenterUserYou;
+
+  /// No description provided for @infocenterWasDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due {date}'**
+  String infocenterWasDueOn(String date);
+
+  /// No description provided for @infocenterWasDueYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due yesterday'**
+  String get infocenterWasDueYesterday;
+
+  /// No description provided for @infocenterWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get infocenterWhen;
+
+  /// No description provided for @infocenterWholeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole day'**
+  String get infocenterWholeDay;
+
+  /// No description provided for @infocenterYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get infocenterYes;
+
+  /// No description provided for @infocenterYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get infocenterYesterday;
+
+  /// Screen-reader label of the icon on homework the user added.
+  ///
+  /// In en, this message translates to:
+  /// **'Your homework'**
+  String get infocenterYourHomework;
 
   /// No description provided for @loginAccountNotSaved.
   ///
@@ -1466,6 +2774,444 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Timetable change} other{Timetable changes}}'**
   String notificationsTimetableTitle(int count);
 
+  /// No description provided for @settingsBoldSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold subject'**
+  String get settingsBoldSubject;
+
+  /// No description provided for @settingsCenterText.
+  ///
+  /// In en, this message translates to:
+  /// **'Center text'**
+  String get settingsCenterText;
+
+  /// No description provided for @settingsCenterTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Center lesson text horizontally and vertically'**
+  String get settingsCenterTextHint;
+
+  /// Slider: font size of teacher and room on lesson cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher & room size'**
+  String get settingsDetailSize;
+
+  /// Lesson state label (colour setting and preview label).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get settingsKindCancelled;
+
+  /// No description provided for @settingsKindExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get settingsKindExam;
+
+  /// Title of the colour picker for one lesson state.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, regular{Regular lessons} irregular{Substitution lessons} cancelled{Cancelled lessons} exam{Exam lessons} other{Lessons}}'**
+  String settingsKindLessons(String kind);
+
+  /// Lesson state: a normal lesson (colour setting and preview label).
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get settingsKindRegular;
+
+  /// Tooltip of the reset button of one lesson state's colour.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, regular{Reset regular color} irregular{Reset substitution color} cancelled{Reset cancelled color} exam{Reset exam color} other{Reset color}}'**
+  String settingsKindResetColor(String kind);
+
+  /// Preview label: a lesson in the colour the school set for its subject.
+  ///
+  /// In en, this message translates to:
+  /// **'School color'**
+  String get settingsKindSchoolColor;
+
+  /// No description provided for @settingsKindSubstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitution'**
+  String get settingsKindSubstitution;
+
+  /// Segmented button: colour only the lesson card's border.
+  ///
+  /// In en, this message translates to:
+  /// **'Border'**
+  String get settingsModeBorder;
+
+  /// No description provided for @settingsModeBorderTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Color only the border'**
+  String get settingsModeBorderTooltip;
+
+  /// Segmented button: colour the whole lesson card.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get settingsModeFill;
+
+  /// No description provided for @settingsModeFillTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Color the whole lesson'**
+  String get settingsModeFillTooltip;
+
+  /// No description provided for @settingsNotifDailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily summary'**
+  String get settingsNotifDailySummary;
+
+  /// No description provided for @settingsNotifDailySummaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s changes and tests (also your own) at {time}. Changes found after that are notified right away.'**
+  String settingsNotifDailySummaryHint(String time);
+
+  /// No description provided for @settingsNotifDaysAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Days ahead'**
+  String get settingsNotifDaysAhead;
+
+  /// For which days timetable changes are notified.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Today only} =1{Today and the next school day} other{Today and the next {count} school days}}'**
+  String settingsNotifDaysAheadValue(int count);
+
+  /// No description provided for @settingsNotifEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify about changes'**
+  String get settingsNotifEnabled;
+
+  /// No description provided for @settingsNotifEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes, new messages, the daily summary and reminders'**
+  String get settingsNotifEnabledHint;
+
+  /// Section heading: the daily summary and reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get settingsNotifEveryDay;
+
+  /// No description provided for @settingsNotifExactTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact time'**
+  String get settingsNotifExactTime;
+
+  /// “Alarms & reminders” is the name of the Android permission in the system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Without “Alarms & reminders”, Android shows the daily notifications some minutes late.'**
+  String get settingsNotifExactTimeHint;
+
+  /// Heading: the notification settings apply to this account.
+  ///
+  /// In en, this message translates to:
+  /// **'For {account}'**
+  String settingsNotifForAccount(String account);
+
+  /// Reminder before homework is due.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get settingsNotifHomework;
+
+  /// No description provided for @settingsNotifHowAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'The app checks when you open it, every 15 minutes while it is open, and in the background every 15 minutes on school days from an hour before the daily time until 18:00, else about every 45 minutes (Android decides the exact time, e.g. later in battery saver).'**
+  String get settingsNotifHowAndroid;
+
+  /// How notifications work on platforms without background checks.
+  ///
+  /// In en, this message translates to:
+  /// **'The app checks when you open it and every 15 minutes while it is open. The daily notifications come at their time also when the app is closed, with what the app knew when it last checked; changes are only found while the app is open.'**
+  String get settingsNotifHowForeground;
+
+  /// No description provided for @settingsNotifHowIos.
+  ///
+  /// In en, this message translates to:
+  /// **'The app checks when you open it, every 15 minutes while it is open, and in the background when iOS lets it: at most every 15 minutes, usually less often (iOS decides, depending on how often you use the app). Background checks need Background App Refresh, don\'t run after you swipe the app away, and only work while the phone is unlocked.'**
+  String get settingsNotifHowIos;
+
+  /// No description provided for @settingsNotifHowWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'In the browser, changes are shown inside the app while it is open (no notifications while the page is closed).'**
+  String get settingsNotifHowWeb;
+
+  /// No description provided for @settingsNotifMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages'**
+  String get settingsNotifMessages;
+
+  /// No description provided for @settingsNotifMessagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages in the inbox'**
+  String get settingsNotifMessagesHint;
+
+  /// No description provided for @settingsNotifNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account selected'**
+  String get settingsNotifNoAccount;
+
+  /// No description provided for @settingsNotifNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are not allowed for this app. Allow them in the system settings, then turn them on here.'**
+  String get settingsNotifNotAllowed;
+
+  /// Dropdown item: no reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsNotifOff;
+
+  /// No description provided for @settingsNotifPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device: the app asks WebUntis itself with your login, nothing goes through another server. Each change is notified once; the first check only remembers what is there already. With sync on, these options (not the switch at the top) reach your other devices.'**
+  String get settingsNotifPrivacy;
+
+  /// When a reminder before a test or homework comes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day before} other{{count} days before}}'**
+  String settingsNotifReminder(int count);
+
+  /// No description provided for @settingsNotifSummaryWebNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In the browser, the summary shows when the app is open at or after that time.'**
+  String get settingsNotifSummaryWebNote;
+
+  /// Reminder before tests/exams.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests'**
+  String get settingsNotifTests;
+
+  /// Time of day of the daily summary and reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get settingsNotifTime;
+
+  /// No description provided for @settingsNotifTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Of the summary and the reminders'**
+  String get settingsNotifTimeHint;
+
+  /// Title of the time picker for the daily summary and reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily notifications at'**
+  String get settingsNotifTimePickerTitle;
+
+  /// No description provided for @settingsNotifTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable changes'**
+  String get settingsNotifTimetable;
+
+  /// No description provided for @settingsNotifTimetableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In your own timetable'**
+  String get settingsNotifTimetableHint;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotifications;
+
+  /// Subtitle of the Notifications entry when they are off: what they are about.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitutions, cancellations, new messages'**
+  String get settingsNotificationsOffHint;
+
+  /// Subtitle of the Notifications entry when they are turned on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsNotificationsOn;
+
+  /// No description provided for @settingsPickerHexError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use #RGB, #RRGGBB or #AARRGGBB'**
+  String get settingsPickerHexError;
+
+  /// No description provided for @settingsPickerHexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex code'**
+  String get settingsPickerHexLabel;
+
+  /// No description provided for @settingsPickerHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get settingsPickerHue;
+
+  /// No description provided for @settingsPickerResetToDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get settingsPickerResetToDefault;
+
+  /// Screen reader label of a preset colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Color {hex}'**
+  String settingsPickerSwatch(String hex);
+
+  /// Heading above the sample lessons at the top of the settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get settingsPreview;
+
+  /// App bar button: reset every setting on this screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get settingsResetAll;
+
+  /// Snack bar after Reset all (past participle: the settings were reset).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings reset'**
+  String get settingsResetDone;
+
+  /// No description provided for @settingsSchoolColors.
+  ///
+  /// In en, this message translates to:
+  /// **'School colors'**
+  String get settingsSchoolColors;
+
+  /// No description provided for @settingsSchoolColorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the subject colors set by your school for regular lessons and substitutions'**
+  String get settingsSchoolColorsHint;
+
+  /// No description provided for @settingsSectionLessonColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson colors'**
+  String get settingsSectionLessonColors;
+
+  /// No description provided for @settingsSectionLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get settingsSectionLessons;
+
+  /// Section heading: font size, bold, centering of the lesson text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get settingsSectionText;
+
+  /// No description provided for @settingsShowCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Show cancelled lessons'**
+  String get settingsShowCancelled;
+
+  /// Subtitle of a subject without its own colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get settingsSubjectColorDefault;
+
+  /// No description provided for @settingsSubjectColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject colors'**
+  String get settingsSubjectColors;
+
+  /// Subtitle of Subject colors: how many subjects have their own colour.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} custom'**
+  String settingsSubjectColorsCount(int count);
+
+  /// No description provided for @settingsSubjectColorsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects known yet. Open a timetable first.'**
+  String get settingsSubjectColorsEmpty;
+
+  /// No description provided for @settingsSubjectColorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Own colors for single subjects'**
+  String get settingsSubjectColorsHint;
+
+  /// No description provided for @settingsSubjectColorsResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject colors reset'**
+  String get settingsSubjectColorsResetDone;
+
+  /// No description provided for @settingsSubjectColorsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search subjects'**
+  String get settingsSubjectColorsSearch;
+
+  /// Tooltip of the reset button of one subject's colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset {subject} color'**
+  String settingsSubjectResetColor(String subject);
+
+  /// Slider: font size of the subject on lesson cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject size'**
+  String get settingsSubjectSize;
+
+  /// Subtitle of a lesson colour that is not customised (the app theme's colour).
+  ///
+  /// In en, this message translates to:
+  /// **'Theme default'**
+  String get settingsThemeDefault;
+
+  /// Title of the settings screen (lesson colors, text, notifications).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get settingsUndo;
+
   /// No description provided for @shellAccessibility.
   ///
   /// In en, this message translates to:
@@ -1843,6 +3589,1056 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {version}'**
   String shellWhatsNewVersion(String version);
+
+  /// No description provided for @syncAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This identifies you if you ask for your data to be deleted.'**
+  String get syncAccountHint;
+
+  /// No description provided for @syncAccountId.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync account: {id}'**
+  String syncAccountId(String id);
+
+  /// Label above the sync identity (school · user id · server).
+  ///
+  /// In en, this message translates to:
+  /// **'Sync account'**
+  String get syncAccountLabel;
+
+  /// No description provided for @syncAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get syncAgree;
+
+  /// No description provided for @syncAlreadySyncsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is already set up for this account (without a passphrase), e.g. on another device. Turn it on here too? Your notes on this device and the synced ones are merged.'**
+  String get syncAlreadySyncsBody;
+
+  /// No description provided for @syncAlreadySyncsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already syncs'**
+  String get syncAlreadySyncsTitle;
+
+  /// No description provided for @syncAnonymousBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Public timetable logins can\'t sync: sync needs a personal WebUntis login. Your notes for this account are only stored on this device.'**
+  String get syncAnonymousBody;
+
+  /// No description provided for @syncAnonymousTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync isn\'t available'**
+  String get syncAnonymousTitle;
+
+  /// No description provided for @syncAtLeastChars.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters'**
+  String syncAtLeastChars(int min);
+
+  /// No description provided for @syncChangePassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Change passphrase'**
+  String get syncChangePassphrase;
+
+  /// Button (verb) confirming the new passphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get syncChangePassphraseConfirm;
+
+  /// No description provided for @syncChangePassphraseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other devices stay unlocked. Use the new passphrase on new devices.'**
+  String get syncChangePassphraseIntro;
+
+  /// No description provided for @syncChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for an existing sync'**
+  String get syncChecking;
+
+  /// No description provided for @syncCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get syncCopied;
+
+  /// No description provided for @syncCopyRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy recovery code'**
+  String get syncCopyRecovery;
+
+  /// No description provided for @syncCreateRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Create recovery code'**
+  String get syncCreateRecoveryCode;
+
+  /// No description provided for @syncCreatingRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating a recovery code'**
+  String get syncCreatingRecovery;
+
+  /// No description provided for @syncDisclaimerAge.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are under 14, ask a parent or guardian before turning sync on.'**
+  String get syncDisclaimerAge;
+
+  /// No description provided for @syncDisclaimerDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning sync off deletes them on the server. The notes on your devices stay.'**
+  String get syncDisclaimerDelete;
+
+  /// Opt-in notice (legal-ish): what is stored where. Translate faithfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Your custom exams, homework and lesson details, and your settings (lesson and subject colours, text, accessibility, side menu), are then stored on the BetterBetterUntis server (hosted by Cloudflare), under your WebUntis school and user id. That is how your other devices find them. Accounts, passwords and calendar sync are not synced.'**
+  String get syncDisclaimerStored;
+
+  /// No description provided for @syncDisclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sync?'**
+  String get syncDisclaimerTitle;
+
+  /// No description provided for @syncDoesntMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t match'**
+  String get syncDoesntMatch;
+
+  /// No description provided for @syncE2eIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption is off'**
+  String get syncE2eIsOff;
+
+  /// No description provided for @syncE2eIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption is on'**
+  String get syncE2eIsOn;
+
+  /// No description provided for @syncE2eOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes on the server are replaced by an unencrypted copy that the server can read. Your other devices stay signed in and switch to unencrypted sync by themselves (also devices that are still locked).'**
+  String get syncE2eOffBody;
+
+  /// No description provided for @syncE2eOffInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The server can read your synced notes. With encryption, it only stores a copy it can\'t read.'**
+  String get syncE2eOffInfo;
+
+  /// No description provided for @syncE2eOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off encryption?'**
+  String get syncE2eOffTitle;
+
+  /// No description provided for @syncE2eOnConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get syncE2eOnConfirm;
+
+  /// No description provided for @syncE2eOnInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The server only stores encrypted notes that it can\'t read.'**
+  String get syncE2eOnInfo;
+
+  /// No description provided for @syncE2eOnIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes on the server are replaced by an encrypted copy. Your other devices then need this passphrase once.'**
+  String get syncE2eOnIntro;
+
+  /// No description provided for @syncE2eTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off encryption'**
+  String get syncE2eTurnOff;
+
+  /// Button and dialog title: turn on end-to-end encryption of the synced notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on encryption'**
+  String get syncE2eTurnOn;
+
+  /// No description provided for @syncEncryptE2eSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server only stores encrypted notes that it can\'t read. You enter the passphrase once on each device.'**
+  String get syncEncryptE2eSubtitle;
+
+  /// No description provided for @syncEncryptE2eTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt with a passphrase (recommended)'**
+  String get syncEncryptE2eTitle;
+
+  /// No description provided for @syncEncryptGoodToKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know: if you forget the passphrase and have no recovery code, nobody can get the synced copy back. Only that copy is lost; the notes on your devices stay and can be synced again with a new passphrase.\n\nIn the web version the app itself is loaded from the server, so encryption there protects less than in the phone apps. It still protects the stored data.'**
+  String get syncEncryptGoodToKnow;
+
+  /// No description provided for @syncEncryptPlainSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simpler, but the server (and anyone with access to it) can read your notes.'**
+  String get syncEncryptPlainSubtitle;
+
+  /// No description provided for @syncEncryptPlainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No encryption'**
+  String get syncEncryptPlainTitle;
+
+  /// No description provided for @syncEncryptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt your notes?'**
+  String get syncEncryptTitle;
+
+  /// Button on the locked sync card: opens the unlock dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter passphrase'**
+  String get syncEnterPassphrase;
+
+  /// No description provided for @syncEnterYourPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passphrase'**
+  String get syncEnterYourPassphrase;
+
+  /// No description provided for @syncEnterYourRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your recovery code'**
+  String get syncEnterYourRecoveryCode;
+
+  /// No description provided for @syncForgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device forgets its sync session and encryption key. Your notes on this device stay, and nothing on the server is deleted (turn sync on again and then off to delete it there).'**
+  String get syncForgetBody;
+
+  /// No description provided for @syncForgetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget sync on this device'**
+  String get syncForgetButton;
+
+  /// No description provided for @syncForgetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get syncForgetConfirm;
+
+  /// No description provided for @syncForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget sync on this device?'**
+  String get syncForgetTitle;
+
+  /// No description provided for @syncForgetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgetting sync'**
+  String get syncForgetting;
+
+  /// No description provided for @syncGetApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the Android / iOS app'**
+  String get syncGetApps;
+
+  /// No description provided for @syncHidePassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide passphrase'**
+  String get syncHidePassphrase;
+
+  /// No description provided for @syncIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your custom exams, homework, lesson details and settings (colours, text, accessibility, side menu) the same on all your devices (also the web version).'**
+  String get syncIntro;
+
+  /// No description provided for @syncIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is off'**
+  String get syncIsOff;
+
+  /// No description provided for @syncIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is on'**
+  String get syncIsOn;
+
+  /// No description provided for @syncKeyRetentionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter is safer if others use this browser or you have browser extensions; longer means entering the passphrase less often.'**
+  String get syncKeyRetentionHelp;
+
+  /// No description provided for @syncKeyRetentionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember key in this browser'**
+  String get syncKeyRetentionLabel;
+
+  /// No description provided for @syncLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {time}'**
+  String syncLastSync(String time);
+
+  /// No description provided for @syncLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your synced notes are end-to-end encrypted. Enter your sync passphrase or recovery code to sync on this device.'**
+  String get syncLockedBody;
+
+  /// No description provided for @syncLockedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot the passphrase and lost the recovery code? Turn sync off (this deletes the synced copy on the server) and turn it on again with a new passphrase. The notes on your devices stay.'**
+  String get syncLockedHelp;
+
+  /// No description provided for @syncLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is locked on this device'**
+  String get syncLockedTitle;
+
+  /// No description provided for @syncLogInFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in first to sync your notes.'**
+  String get syncLogInFirst;
+
+  /// No description provided for @syncMsgAccountGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This account no longer exists.'**
+  String get syncMsgAccountGone;
+
+  /// No description provided for @syncMsgAlreadyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync had already been turned off or reset on another device, so nothing was deleted on the server. Sync is now off on this device; your notes here were kept.'**
+  String get syncMsgAlreadyOff;
+
+  /// No description provided for @syncMsgAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Public timetable logins can\'t sync: sync needs a personal WebUntis login.'**
+  String get syncMsgAnonymous;
+
+  /// No description provided for @syncMsgClockSkew.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device\'s clock is ahead. Set the correct time and sync again.'**
+  String get syncMsgClockSkew;
+
+  /// No description provided for @syncMsgCorrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'The encryption settings on the sync server are damaged. Reset sync to start over.'**
+  String get syncMsgCorrupt;
+
+  /// No description provided for @syncMsgDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sync limit reached, continues tomorrow.'**
+  String get syncMsgDailyLimit;
+
+  /// No description provided for @syncMsgE2eAlreadyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption is already on.'**
+  String get syncMsgE2eAlreadyOn;
+
+  /// No description provided for @syncMsgE2eExists.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption was already set up on another device.'**
+  String get syncMsgE2eExists;
+
+  /// No description provided for @syncMsgE2eNotOn.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption is not on.'**
+  String get syncMsgE2eNotOn;
+
+  /// No description provided for @syncMsgE2eNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption is not set up for this account.'**
+  String get syncMsgE2eNotSetUp;
+
+  /// No description provided for @syncMsgE2eNotUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption is not on (or not unlocked) on this device.'**
+  String get syncMsgE2eNotUnlocked;
+
+  /// No description provided for @syncMsgE2ePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption is being turned on; this finishes at the next sync. Until then nothing is uploaded unencrypted.'**
+  String get syncMsgE2ePending;
+
+  /// No description provided for @syncMsgE2eRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption was turned on on another device.'**
+  String get syncMsgE2eRequired;
+
+  /// No description provided for @syncMsgE2eTurnedOffElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encryption was turned off on another device.'**
+  String get syncMsgE2eTurnedOffElsewhere;
+
+  /// No description provided for @syncMsgE2eUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning on encryption did not finish. Nothing was uploaded unencrypted since. Turn on encryption again to finish it.'**
+  String get syncMsgE2eUnfinished;
+
+  /// No description provided for @syncMsgFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String syncMsgFailed(String error);
+
+  /// No description provided for @syncMsgHostNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is not available for this WebUntis server.'**
+  String get syncMsgHostNotAllowed;
+
+  /// No description provided for @syncMsgKeyChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The encryption key changed on another device. Unlock again.'**
+  String get syncMsgKeyChanged;
+
+  /// No description provided for @syncMsgLoginUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server could not confirm your WebUntis login. Try again later.'**
+  String get syncMsgLoginUnconfirmed;
+
+  /// No description provided for @syncMsgLostPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost while changing the passphrase, so it is not known whether it changed: the old or the new one works now. Change it again when you are online.'**
+  String get syncMsgLostPassphrase;
+
+  /// No description provided for @syncMsgLostRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost while creating the recovery code. Your old recovery code may have stopped working: create a new recovery code when you are online again.'**
+  String get syncMsgLostRecovery;
+
+  /// No description provided for @syncMsgModeChanging.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync mode keeps changing.'**
+  String get syncMsgModeChanging;
+
+  /// No description provided for @syncMsgNoToken.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server sent no session token.'**
+  String get syncMsgNoToken;
+
+  /// No description provided for @syncMsgNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is not available in this build.'**
+  String get syncMsgNotAvailable;
+
+  /// No description provided for @syncMsgNotOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is not on for this account.'**
+  String get syncMsgNotOn;
+
+  /// No description provided for @syncMsgNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The synced notes could not be saved on this device (storage full?). Sync tries again later.'**
+  String get syncMsgNotSaved;
+
+  /// No description provided for @syncMsgNotTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync was not turned off: this account now signs in as another WebUntis user ({now}) than the one sync was set up with ({stored}). Nothing was deleted on the server.'**
+  String syncMsgNotTurnedOff(String now, String stored);
+
+  /// No description provided for @syncMsgOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server answered for another account ({account}). Sync stopped; your notes on this device were kept.'**
+  String syncMsgOtherAccount(String account);
+
+  /// No description provided for @syncMsgOtherAccountWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser is now signed in to sync with another account (another tab or window). Sync stopped for this account; your notes here were kept.'**
+  String get syncMsgOtherAccountWeb;
+
+  /// No description provided for @syncMsgOtherUser.
+  ///
+  /// In en, this message translates to:
+  /// **'This account now signs in to sync as a different WebUntis user ({user}). Sync stopped; your notes on this device were kept.'**
+  String syncMsgOtherUser(String user);
+
+  /// No description provided for @syncMsgPassphraseMin.
+  ///
+  /// In en, this message translates to:
+  /// **'The passphrase must have at least {min} characters.'**
+  String syncMsgPassphraseMin(String min);
+
+  /// No description provided for @syncMsgPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning on encryption could not be confirmed (no answer from the sync server). It is finished automatically at the next sync; until then nothing is uploaded unencrypted. Create a new recovery code afterwards.'**
+  String get syncMsgPending;
+
+  /// No description provided for @syncMsgRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many sync requests. Try again in a minute.'**
+  String get syncMsgRateLimited;
+
+  /// No description provided for @syncMsgRecoveryMayNotWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery code may not work: create a new recovery code.'**
+  String get syncMsgRecoveryMayNotWork;
+
+  /// No description provided for @syncMsgRecoveryUnseen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery code may not have been saved. If you don\'t have it, create a new recovery code.'**
+  String get syncMsgRecoveryUnseen;
+
+  /// No description provided for @syncMsgRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server rejected the request.'**
+  String get syncMsgRejected;
+
+  /// No description provided for @syncMsgReloginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of sync (the session expired or sync was turned off on another device), and signing in again failed: {error}'**
+  String syncMsgReloginFailed(String error);
+
+  /// No description provided for @syncMsgReloginLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync session expired and signing in again failed: {error} Sync tries again later.'**
+  String syncMsgReloginLater(String error);
+
+  /// No description provided for @syncMsgReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync was turned off or reset on another device. Your notes on this device were kept; turn sync on again to continue.'**
+  String get syncMsgReset;
+
+  /// No description provided for @syncMsgSchoolUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server could not confirm this school with WebUntis.'**
+  String get syncMsgSchoolUnconfirmed;
+
+  /// No description provided for @syncMsgServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server had a problem (HTTP {status}). Try again later.'**
+  String syncMsgServerError(String status);
+
+  /// No description provided for @syncMsgSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of sync (the session expired or sync was turned off on another device).'**
+  String get syncMsgSignedOut;
+
+  /// No description provided for @syncMsgSignedOutDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of sync on this device.'**
+  String get syncMsgSignedOutDevice;
+
+  /// No description provided for @syncMsgSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 note or setting could not be synced (too long or not readable with this key).} other{{count} notes or settings could not be synced (too long or not readable with this key).}}'**
+  String syncMsgSkipped(int count);
+
+  /// No description provided for @syncMsgStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync stopped.'**
+  String get syncMsgStopped;
+
+  /// No description provided for @syncMsgStorageQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Your synced notes take up too much space on the server (at most 5 MB per account). Delete some long lesson details.'**
+  String get syncMsgStorageQuota;
+
+  /// No description provided for @syncMsgTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync request was too large.'**
+  String get syncMsgTooLarge;
+
+  /// No description provided for @syncMsgTooManyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many notes to sync (at most 5 000 per account).'**
+  String get syncMsgTooManyNotes;
+
+  /// syncMsg*: messages of the sync engine/client (lib/sync), translated where shown. English must equal the engine's text exactly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync isn\'t available in this build.'**
+  String get syncMsgUnavailable;
+
+  /// No description provided for @syncMsgUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server sent an unexpected answer.'**
+  String get syncMsgUnexpected;
+
+  /// No description provided for @syncMsgUnlockFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock sync on this device first.'**
+  String get syncMsgUnlockFirst;
+
+  /// No description provided for @syncMsgUnlockFirstPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock sync on this device first (enter the passphrase).'**
+  String get syncMsgUnlockFirstPassphrase;
+
+  /// No description provided for @syncMsgUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server could not be reached. Check your connection.'**
+  String get syncMsgUnreachable;
+
+  /// No description provided for @syncMsgUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The encryption settings on the sync server are not supported by this app version.'**
+  String get syncMsgUnsupported;
+
+  /// No description provided for @syncMsgUnsupportedUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'The encryption settings on the sync server are not supported by this app version. Update the app.'**
+  String get syncMsgUnsupportedUpdate;
+
+  /// No description provided for @syncMsgUntisLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not log in to WebUntis for sync: {error}'**
+  String syncMsgUntisLogin(String error);
+
+  /// No description provided for @syncMsgUntisUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server could not reach WebUntis. Try again later.'**
+  String get syncMsgUntisUnreachable;
+
+  /// No description provided for @syncMsgWebSingleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The web version of BetterBetterUntis only supports one synced account. To sync more accounts, use the Android or iOS app ({url}).'**
+  String syncMsgWebSingleAccount(String url);
+
+  /// No description provided for @syncMsgWrongSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong passphrase or recovery code.'**
+  String get syncMsgWrongSecret;
+
+  /// No description provided for @syncNewRecoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old recovery code stops working.'**
+  String get syncNewRecoveryBody;
+
+  /// No description provided for @syncNewRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'New recovery code'**
+  String get syncNewRecoveryCode;
+
+  /// No description provided for @syncNewRecoveryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get syncNewRecoveryConfirm;
+
+  /// No description provided for @syncNewRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new recovery code?'**
+  String get syncNewRecoveryTitle;
+
+  /// No description provided for @syncNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNotYet;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes are only stored on this device. With sync, they and your settings (colours, text, accessibility, side menu) are also stored on the BetterBetterUntis server, optionally end-to-end encrypted.'**
+  String get syncOffBody;
+
+  /// No description provided for @syncPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get syncPassphrase;
+
+  /// Screen reader label of a progress indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait'**
+  String get syncPleaseWait;
+
+  /// No description provided for @syncPleaseWaitEllipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait…'**
+  String get syncPleaseWaitEllipsis;
+
+  /// No description provided for @syncPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get syncPrivacyNotice;
+
+  /// No description provided for @syncRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get syncRecoveryCode;
+
+  /// No description provided for @syncRecoveryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'If you forget your passphrase, this code unlocks sync. Write it down or save it in a password manager.'**
+  String get syncRecoveryIntro;
+
+  /// No description provided for @syncRecoveryOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t be shown again. You can create a new one later in the sync settings (the old one then stops working).'**
+  String get syncRecoveryOnce;
+
+  /// No description provided for @syncRecoverySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved the recovery code'**
+  String get syncRecoverySaved;
+
+  /// No description provided for @syncRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery code'**
+  String get syncRecoveryTitle;
+
+  /// No description provided for @syncRepeatPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat passphrase'**
+  String get syncRepeatPassphrase;
+
+  /// No description provided for @syncRetentionDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get syncRetentionDay;
+
+  /// No description provided for @syncRetentionMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get syncRetentionMonth;
+
+  /// No description provided for @syncRetentionTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while this tab is open'**
+  String get syncRetentionTab;
+
+  /// No description provided for @syncRetentionUntilSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I turn off sync or sign out on this device'**
+  String get syncRetentionUntilSignOut;
+
+  /// No description provided for @syncRetentionWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get syncRetentionWeek;
+
+  /// No description provided for @syncSetPassphraseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You need this passphrase on every device that syncs. Nobody, not even the developer, can recover it for you.'**
+  String get syncSetPassphraseIntro;
+
+  /// No description provided for @syncSetPassphraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a sync passphrase'**
+  String get syncSetPassphraseTitle;
+
+  /// No description provided for @syncShowPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Show passphrase'**
+  String get syncShowPassphrase;
+
+  /// No description provided for @syncSomethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {error}'**
+  String syncSomethingWentWrong(String error);
+
+  /// No description provided for @syncStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device no longer syncs: the session ended (and signing in again did not work), or sync was turned off or reset on another device. Your notes on this device were kept.'**
+  String get syncStoppedBody;
+
+  /// No description provided for @syncStoppedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync stopped'**
+  String get syncStoppedTitle;
+
+  /// Passphrase strength: acceptable.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get syncStrengthOk;
+
+  /// No description provided for @syncStrengthStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get syncStrengthStrong;
+
+  /// No description provided for @syncStrengthTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Too short (at least {min} characters)'**
+  String syncStrengthTooShort(int min);
+
+  /// No description provided for @syncStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak: longer or with more kinds of characters is better'**
+  String get syncStrengthWeak;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncSyncing;
+
+  /// Title of the sync screen (sync notes and settings between the user's devices).
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off sync'**
+  String get syncTurnOff;
+
+  /// No description provided for @syncTurnOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stored about you on the BetterBetterUntis server is deleted: your synced notes, the encryption data and the sessions of all your devices. Other devices stop syncing.\n\nThe notes on this device (and on your other devices) stay.'**
+  String get syncTurnOffBody;
+
+  /// No description provided for @syncTurnOffConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off and delete'**
+  String get syncTurnOffConfirm;
+
+  /// No description provided for @syncTurnOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning sync off deletes your data on the server. The notes on your devices stay.'**
+  String get syncTurnOffHint;
+
+  /// No description provided for @syncTurnOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off sync?'**
+  String get syncTurnOffTitle;
+
+  /// No description provided for @syncTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sync'**
+  String get syncTurnOn;
+
+  /// No description provided for @syncTurnOnAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on again'**
+  String get syncTurnOnAgain;
+
+  /// No description provided for @syncTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is off. The data on the server was deleted.'**
+  String get syncTurnedOff;
+
+  /// Title of the progress dialog while sync is turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning off sync'**
+  String get syncTurningOff;
+
+  /// No description provided for @syncTurningOffE2e.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning off encryption'**
+  String get syncTurningOffE2e;
+
+  /// No description provided for @syncTurningOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning on sync'**
+  String get syncTurningOn;
+
+  /// No description provided for @syncTurningOnE2e.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning on encryption…'**
+  String get syncTurningOnE2e;
+
+  /// No description provided for @syncUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app was built without a sync server. Your notes are only stored on this device.'**
+  String get syncUnavailableBody;
+
+  /// No description provided for @syncUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync isn\'t available in this build'**
+  String get syncUnavailableTitle;
+
+  /// No description provided for @syncUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get syncUnlock;
+
+  /// No description provided for @syncUnlockAlreadyEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync for this account is already end-to-end encrypted (set up on another device). Enter the sync passphrase to use it here.'**
+  String get syncUnlockAlreadyEncrypted;
+
+  /// No description provided for @syncUnlockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your synced notes are end-to-end encrypted. Enter your sync passphrase to use them on this device.'**
+  String get syncUnlockIntro;
+
+  /// No description provided for @syncUnlockRecoveryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the recovery code you saved when you turned on encryption.'**
+  String get syncUnlockRecoveryIntro;
+
+  /// No description provided for @syncUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock sync'**
+  String get syncUnlockTitle;
+
+  /// No description provided for @syncUsePassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the passphrase instead'**
+  String get syncUsePassphrase;
+
+  /// No description provided for @syncUseRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a recovery code instead'**
+  String get syncUseRecoveryCode;
+
+  /// No description provided for @syncWebSingleAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The web version of BetterBetterUntis only supports one synced account. To sync more accounts, use the Android or iOS app.'**
+  String get syncWebSingleAccountBody;
+
+  /// No description provided for @syncWithRecoverySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks sync if you forget the passphrase.'**
+  String get syncWithRecoverySubtitle;
+
+  /// No description provided for @syncWithRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a recovery code (recommended)'**
+  String get syncWithRecoveryTitle;
 }
 
 class _AppLocalizationsDelegate

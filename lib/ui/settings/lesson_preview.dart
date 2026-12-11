@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/lesson_card.dart';
 import '../timetable/lesson_layout.dart';
 
@@ -15,17 +16,18 @@ class LessonPreview extends StatelessWidget {
 
   final double height;
 
-  static const _labels = {
-    PreviewKind.regular: 'Regular',
-    PreviewKind.substitution: 'Substitution',
-    PreviewKind.cancelled: 'Cancelled',
-    PreviewKind.exam: 'Exam',
-    PreviewKind.school: 'School color',
+  static String _label(PreviewKind kind, AppLocalizations l) => switch (kind) {
+    PreviewKind.regular => l.settingsKindRegular,
+    PreviewKind.substitution => l.settingsKindSubstitution,
+    PreviewKind.cancelled => l.settingsKindCancelled,
+    PreviewKind.exam => l.settingsKindExam,
+    PreviewKind.school => l.settingsKindSchoolColor,
   };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -48,7 +50,7 @@ class LessonPreview extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      _labels[kind]!,
+                      _label(kind, l),
                       maxLines: 1,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
