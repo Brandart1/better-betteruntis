@@ -1,0 +1,22 @@
+{
+  "infocenterTabAbsences": "Absences",
+  "@infocenterTabAbsences": {
+    "description": "Title of the absences screen and its side-menu entry."
+  },
+  "infocenterTabExams": "Exams",
+  "@infocenterTabExams": {
+    "description": "Title of the exams screen and its side-menu entry."
+  },
+  "infocenterTabHomework": "Homework",
+  "@infocenterTabHomework": {
+    "description": "Title of the homework screen and its side-menu entry."
+  },
+  "infocenterTabMessages": "Messages",
+  "@infocenterTabMessages": {
+    "description": "Title of the messages screen and its side-menu entry."
+  },
+  "infocenterTabOfficeHours": "Office hours",
+  "@infocenterTabOfficeHours": {
+    "description": "Title of the teachers' office hours screen and its side-menu entry."
+  }
+}

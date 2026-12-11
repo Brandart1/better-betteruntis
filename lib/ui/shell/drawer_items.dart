@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../sync/sync_controller.dart' show kLatestReleaseUrl;
 import '../infocenter/info_providers.dart';
 import '../infocenter/info_screen.dart';
@@ -60,8 +61,10 @@ class DrawerItem {
   /// of its tile.
   final String id;
   final IconData icon;
-  final String title;
-  final String? subtitle;
+
+  /// The entry's text in the app's language (`context.l10n`).
+  final String Function(AppLocalizations l) title;
+  final String Function(AppLocalizations l)? subtitle;
 
   /// Pushed on tap (after closing the drawer) unless [onTap] is given.
   final String? route;
@@ -102,10 +105,19 @@ bool infoTabOffered(WidgetRef ref, Account? a, InfoTab tab) {
   return true;
 }
 
+/// The info screen's title (the infocenter area's keys).
+String infoTabTitle(AppLocalizations l, InfoTab tab) => switch (tab) {
+  InfoTab.messages => l.infocenterTabMessages,
+  InfoTab.homework => l.infocenterTabHomework,
+  InfoTab.exams => l.infocenterTabExams,
+  InfoTab.absences => l.infocenterTabAbsences,
+  InfoTab.officeHours => l.infocenterTabOfficeHours,
+};
+
 DrawerItem _info(InfoTab tab) => DrawerItem(
   id: 'info-${tab.slug}',
   icon: tab.icon,
-  title: tab.label,
+  title: (l) => infoTabTitle(l, tab),
   route: tab.route,
   isAvailable: (ref, a) => infoTabOffered(ref, a, tab),
 );
@@ -115,7 +127,7 @@ final List<DrawerItem> drawerItems = [
   DrawerItem(
     id: 'timetable',
     icon: Icons.person_outline,
-    title: 'My timetable',
+    title: (l) => l.shellMyTimetable,
     // Parent accounts: whose timetable "My timetable" is.
     subtitleOf: (ref) => ref
         .watch(activeAccountProvider.select((a) => a.value?.activeChild))
@@ -131,52 +143,52 @@ final List<DrawerItem> drawerItems = [
   _info(InfoTab.exams),
   _info(InfoTab.absences),
   _info(InfoTab.officeHours),
-  const DrawerItem(
+  DrawerItem(
     id: 'browse',
     icon: Icons.search,
-    title: 'Browse timetables',
-    subtitle: 'Classes, teachers, rooms',
+    title: (l) => l.shellBrowseTimetables,
+    subtitle: (l) => l.shellBrowseTimetablesSubtitle,
     route: '/browse',
   ),
   DrawerItem(
     id: 'calendar',
     icon: Icons.event_repeat,
-    title: 'Calendar sync',
+    title: (l) => l.shellCalendarSync,
     route: '/calendar',
     isAvailable: (ref, _) => !ref.watch(isWebProvider),
   ),
   // Also on the web: the web version syncs too.
-  const DrawerItem(
+  DrawerItem(
     id: 'sync',
     icon: Icons.cloud_sync_outlined,
-    title: 'Sync',
-    subtitle: 'Notes on all your devices',
+    title: (l) => l.shellSync,
+    subtitle: (l) => l.shellSyncSubtitle,
     route: '/sync',
   ),
-  const DrawerItem(
+  DrawerItem(
     id: 'accounts',
     icon: Icons.manage_accounts_outlined,
-    title: 'Manage accounts',
+    title: (l) => l.shellManageAccounts,
     route: '/accounts',
   ),
-  const DrawerItem(
+  DrawerItem(
     id: 'settings',
     icon: Icons.settings_outlined,
-    title: 'Settings',
+    title: (l) => l.shellSettings,
     route: '/settings',
   ),
-  const DrawerItem(
+  DrawerItem(
     id: 'accessibility',
     icon: Icons.accessibility_new,
-    title: 'Accessibility',
+    title: (l) => l.shellAccessibility,
     route: '/accessibility',
     visibleByDefault: false,
   ),
-  const DrawerItem(
+  DrawerItem(
     id: 'whats-new',
     icon: Icons.new_releases_outlined,
-    title: "What's new",
-    subtitle: 'Release notes',
+    title: (l) => l.shellWhatsNew,
+    subtitle: (l) => l.shellWhatsNewSubtitle,
     route: '/whats-new',
     visibleByDefault: false,
   ),
@@ -184,8 +196,8 @@ final List<DrawerItem> drawerItems = [
   DrawerItem(
     id: 'get-app',
     icon: Icons.install_mobile_outlined,
-    title: 'Get the app',
-    subtitle: 'Android and iOS',
+    title: (l) => l.shellGetApp,
+    subtitle: (l) => l.shellGetAppSubtitle,
     trailing: Icons.open_in_new,
     isAvailable: (ref, _) => ref.watch(isWebProvider),
     onTap: (c) {

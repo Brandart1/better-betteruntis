@@ -12,6 +12,7 @@ import '../../app/app_update.dart' show repoUrl;
 import '../../app/release_notes.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
+import '../../l10n/l10n.dart';
 import '../common/markdown_text.dart';
 import '../infocenter/info_common.dart' show openLink;
 
@@ -101,7 +102,7 @@ class WhatsNewDialog extends ConsumerWidget {
     return AlertDialog(
       key: const ValueKey('whats-new-dialog'),
       icon: const Icon(Icons.new_releases_outlined),
-      title: const Text("What's new"),
+      title: Text(context.l10n.shellWhatsNew),
       contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
       content: SizedBox(
         width: double.maxFinite,
@@ -117,7 +118,7 @@ class WhatsNewDialog extends ConsumerWidget {
         FilledButton(
           key: const ValueKey('whats-new-close'),
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(context.l10n.commonClose),
         ),
       ],
     );
@@ -145,7 +146,7 @@ class ReleaseNotesList extends StatelessWidget {
         initiallyExpanded: i == 0,
         shape: const Border(),
         collapsedShape: const Border(),
-        title: Text('Version ${notes[i].version}'),
+        title: Text(context.l10n.shellWhatsNewVersion('${notes[i].version}')),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [_NoteBody(notes[i])],
@@ -167,7 +168,7 @@ class _NoteBody extends ConsumerWidget {
         value,
         onLinkTap: (href) => openLink(context, ref, href),
       ),
-      AsyncError() => const Text("Couldn't load the release notes."),
+      AsyncError() => Text(context.l10n.shellWhatsNewLoadFailed),
       _ => const Padding(
         padding: EdgeInsets.all(8),
         child: Center(child: CircularProgressIndicator()),
@@ -196,18 +197,18 @@ class WhatsNewScreen extends ConsumerWidget {
             n,
       ];
       body = notes.isEmpty
-          ? const Center(child: Text('No release notes available.'))
+          ? Center(child: Text(context.l10n.shellWhatsNewNone))
           : ReleaseNotesList(notes: notes);
     } else {
       body = const Center(child: CircularProgressIndicator());
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text("What's new"),
+        title: Text(context.l10n.shellWhatsNew),
         actions: [
           IconButton(
             key: const ValueKey('whats-new-github'),
-            tooltip: 'All releases on GitHub',
+            tooltip: context.l10n.shellWhatsNewAllReleases,
             onPressed: () => openLink(context, ref, releasesUrl),
             icon: const Icon(Icons.open_in_new),
           ),

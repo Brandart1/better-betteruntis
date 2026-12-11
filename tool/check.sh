@@ -38,6 +38,16 @@ if bad=$(grep -rn --include='*.dart' "^import '[^:']*_test\.dart'" test); then
   status=1 failed="$failed test-imports"
 fi
 
+# Translations: merge lib/l10n/parts/ into lib/l10n/app_*.arb and regenerate
+# lib/l10n/gen/ when they changed (docs/L10N.md). Broken parts (missing
+# German, duplicate keys, …) stop the run: the code would use stale strings.
+if ! out=$(dart tool/merge_l10n.dart 2>&1); then
+  echo "$out" | grep -v '^Running build hooks' | head -40
+  echo "CHECK: FAILED (l10n)"
+  exit 1
+fi
+echo "$out" | grep '^l10n:'
+
 echo "ANALYZE: running..."
 if ! out=$(flutter analyze 2>&1); then
   echo "$out" | grep -E '^\s*(error|warning|info) ' | head -40

@@ -1,0 +1,12 @@
+# gen-l10n config (docs/L10N.md). Don't edit lib/l10n/app_*.arb or
+# lib/l10n/gen/ by hand: they are generated from lib/l10n/parts/ by
+# `dart tool/merge_l10n.dart` (also run by tool/check.sh).
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# English first: it is the fallback for unsupported system languages.
+preferred-supported-locales: [en]
+nullable-getter: true
+format: true

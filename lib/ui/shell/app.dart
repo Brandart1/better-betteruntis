@@ -6,8 +6,10 @@ import '../calendar/calendar_auto_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/accessibility.dart';
+import '../../l10n/l10n.dart';
 import 'notification_service.dart';
 import 'router.dart';
 import 'update_check.dart';
@@ -119,6 +121,7 @@ class BetterUntisApp extends ConsumerWidget {
       routerConfig: router,
       scaffoldMessengerKey: appScaffoldMessengerKey,
       builder: (context, child) {
+        syncIntlLocale(Localizations.maybeLocaleOf(context));
         // Accessibility text size multiplies the system's.
         final mq = MediaQuery.of(context);
         // Always wrapped (identity when off), so toggling the mode keeps
@@ -143,10 +146,26 @@ class BetterUntisApp extends ConsumerWidget {
           ),
         );
       },
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: const [Locale('en'), Locale('de')],
+      // The phone's language (incl. the per-app language of Android 13+ and
+      // iOS) picks one of these, English when none matches.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
     );
   }
+}
+
+/// Makes intl's default locale the app's, so a `DateFormat` built without
+/// a locale (e.g. `DateFormat.yMd()`) formats in the language the UI shows.
+/// The date symbols for it are loaded by [GlobalMaterialLocalizations].
+/// Machine formats (API dates, file names) use fixed numeric patterns like
+/// `yyyy-MM-dd`, which come out the same in every locale.
+void syncIntlLocale(Locale? locale) {
+  if (locale == null) return;
+  final tag = Intl.canonicalizedLocale(locale.toLanguageTag());
+  if (Intl.defaultLocale != tag) Intl.defaultLocale = tag;
 }
 
 /// The system's text scaler (non-linear on Android 14+: big text grows less)

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/apk_update.dart';
 import '../../app/app_update.dart';
 import '../../core/build_channel.dart';
+import '../../l10n/l10n.dart';
 import '../infocenter/info_providers.dart';
 
 /// Checks once per app start whether a newer release exists on GitHub and,
@@ -132,7 +133,8 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
         );
   }
 
-  void _fail() => _set(_Phase.error, error: 'Update failed.');
+  /// Null: [_error] shows the generic "Update failed.".
+  void _fail() => _set(_Phase.error);
 
   void _onEvent(ApkUpdateEvent e) {
     if (!mounted) return;
@@ -169,25 +171,22 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
     // iOS installed from our AltStore source: update there.
     final store = apk == null ? ref.watch(sideloadStoreProvider).value : null;
     final busy = _phase == _Phase.downloading || _phase == _Phase.installing;
+    final l = context.l10n;
     return PopScope(
       canPop: _phase != _Phase.downloading,
       child: AlertDialog(
         key: const ValueKey('update-dialog'),
         icon: const Icon(Icons.system_update_outlined),
-        title: const Text('Update available'),
+        title: Text(l.shellUpdateTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Version ${widget.latest.version} is available. '
-              'You have ${widget.current}.',
-            ),
+            Text(l.shellUpdateVersions(widget.latest.version, widget.current)),
             const SizedBox(height: 12),
             if (store != null)
               Text(
-                'Open ${store.name} and update BetterBetterUntis there '
-                '(My Apps). It can take a few minutes to show up.',
+                l.shellUpdateStoreHint(store.name),
                 key: const ValueKey('update-store-hint'),
               )
             else if (apk == null || _phase == _Phase.idle)
@@ -200,8 +199,10 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
             if (_phase == _Phase.downloading) ...[
               Text(
                 _progress == null
-                    ? 'Downloading…'
-                    : 'Downloading… ${(_progress! * 100).round()} %',
+                    ? l.shellUpdateDownloading
+                    : l.shellUpdateDownloadingPercent(
+                        (_progress! * 100).round(),
+                      ),
                 key: const ValueKey('update-progress-text'),
               ),
               const SizedBox(height: 8),
@@ -211,23 +212,18 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
               ),
             ],
             if (_phase == _Phase.installing)
-              const Text(
-                'Installing… Confirm in the system dialog. If Android says '
-                'this app may not install unknown apps, allow it in the '
-                'settings it offers, then tap Update now again.',
-                key: ValueKey('update-installing'),
+              Text(
+                l.shellUpdateInstalling,
+                key: const ValueKey('update-installing'),
               ),
             if (_phase == _Phase.needsPermission)
-              const Text(
-                'Allow BetterBetterUntis to install apps ("Install unknown '
-                'apps" in the settings), then come back and tap Update now '
-                'again.',
-                key: ValueKey('update-needs-permission'),
+              Text(
+                l.shellUpdateNeedsPermission,
+                key: const ValueKey('update-needs-permission'),
               ),
             if (_phase == _Phase.error)
               Text(
-                '${_error ?? 'Update failed.'} You can also download it from '
-                'GitHub.',
+                l.shellUpdateErrorGitHub(_error ?? l.shellUpdateFailed),
                 key: const ValueKey('update-error'),
                 style: TextStyle(color: theme.colorScheme.error),
               ),
@@ -238,12 +234,16 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
             TextButton(
               key: const ValueKey('update-cancel'),
               onPressed: () => unawaited(_updater.cancel()),
-              child: const Text('Cancel'),
+              child: Text(l.commonCancel),
             )
           else
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(_phase == _Phase.installing ? 'Close' : 'Later'),
+              child: Text(
+                _phase == _Phase.installing
+                    ? l.commonClose
+                    : l.shellUpdateLater,
+              ),
             ),
           if (store != null) ...[
             TextButton(
@@ -255,26 +255,28 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
               key: const ValueKey('update-store'),
               onPressed: () => _openStore(store),
               icon: const Icon(Icons.open_in_new),
-              label: Text('Open ${store.name}'),
+              label: Text(l.shellUpdateOpenStore(store.name)),
             ),
           ] else if (apk == null)
             FilledButton.icon(
               key: const ValueKey('update-open'),
               onPressed: _openGitHub,
               icon: const Icon(Icons.open_in_new),
-              label: const Text('Open GitHub'),
+              label: Text(l.shellUpdateOpenGitHub),
             )
           else if (!busy) ...[
             TextButton(
               key: const ValueKey('update-open'),
               onPressed: _openGitHub,
-              child: const Text('Open GitHub'),
+              child: Text(l.shellUpdateOpenGitHub),
             ),
             FilledButton.icon(
               key: const ValueKey('update-now'),
               onPressed: _update,
               icon: const Icon(Icons.download),
-              label: Text(_phase == _Phase.idle ? 'Update now' : 'Try again'),
+              label: Text(
+                _phase == _Phase.idle ? l.shellUpdateNow : l.commonTryAgain,
+              ),
             ),
           ],
         ],

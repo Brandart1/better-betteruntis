@@ -1,0 +1,214 @@
+{
+  "@@locale": "en",
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonContinue": "Continue",
+  "commonDone": "Done",
+  "commonOpen": "Open",
+  "commonReset": "Reset",
+  "commonTryAgain": "Try again",
+  "infocenterTabAbsences": "Absences",
+  "@infocenterTabAbsences": {
+    "description": "Title of the absences screen and its side-menu entry."
+  },
+  "infocenterTabExams": "Exams",
+  "@infocenterTabExams": {
+    "description": "Title of the exams screen and its side-menu entry."
+  },
+  "infocenterTabHomework": "Homework",
+  "@infocenterTabHomework": {
+    "description": "Title of the homework screen and its side-menu entry."
+  },
+  "infocenterTabMessages": "Messages",
+  "@infocenterTabMessages": {
+    "description": "Title of the messages screen and its side-menu entry."
+  },
+  "infocenterTabOfficeHours": "Office hours",
+  "@infocenterTabOfficeHours": {
+    "description": "Title of the teachers' office hours screen and its side-menu entry."
+  },
+  "shellAccessibility": "Accessibility",
+  "shellBrowseAddFavourite": "Add to favourites",
+  "shellBrowseAllClasses": "All classes",
+  "@shellBrowseAllClasses": {
+    "description": "Browse timetables: heading of the full list below the favourites."
+  },
+  "shellBrowseAllRooms": "All rooms",
+  "shellBrowseAllTeachers": "All teachers",
+  "shellBrowseBuiltFromClasses": "Built from class timetables — may miss lessons without a class.",
+  "shellBrowseClasses": "Classes",
+  "shellBrowseDiscoverHint": "Teachers aren't shared with students at your school. Scan all class timetables of this week to find them.",
+  "shellBrowseFavourites": "Favourites",
+  "shellBrowseListEmpty": "Nothing here — your school may not share this list.",
+  "shellBrowseNoConnection": "No connection. Try again later.",
+  "shellBrowseNothingYet": "Nothing here yet.",
+  "shellBrowseRemoveFavourite": "Remove from favourites",
+  "shellBrowseRooms": "Rooms",
+  "shellBrowseScan": "Scan classes",
+  "shellBrowseScanAgain": "Scan again",
+  "shellBrowseScanFailed": "Scan failed: {message}",
+  "@shellBrowseScanFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Server error"
+      }
+    }
+  },
+  "shellBrowseScanning": "Scanning classes…",
+  "shellBrowseScanningProgress": "Scanning {done} / {total} classes…",
+  "@shellBrowseScanningProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shellBrowseSearchHint": "Search classes, teachers, rooms",
+  "shellBrowseTeachers": "Teachers",
+  "shellBrowseTimetables": "Browse timetables",
+  "@shellBrowseTimetables": {
+    "description": "Side-menu entry: look at the timetable of any class, teacher or room."
+  },
+  "shellBrowseTimetablesSubtitle": "Classes, teachers, rooms",
+  "shellCalendarSync": "Calendar sync",
+  "@shellCalendarSync": {
+    "description": "Side-menu entry: copy the timetable into the phone's calendars."
+  },
+  "shellDebugRawApi": "Debug: raw API data",
+  "shellDragToMove": "Drag to move {item}",
+  "@shellDragToMove": {
+    "description": "Screen reader label of the drag handle of a side-menu entry in edit mode.",
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "Settings"
+      }
+    }
+  },
+  "shellEditMenu": "Edit menu",
+  "@shellEditMenu": {
+    "description": "Side menu: button/entry that opens the edit mode (choose and reorder entries)."
+  },
+  "shellEditMenuHint": "Choose what the menu shows. The others are under \"More\". Drag to reorder.",
+  "shellGetApp": "Get the app",
+  "@shellGetApp": {
+    "description": "Side-menu entry (web version only): download the Android/iOS app."
+  },
+  "shellGetAppSubtitle": "Android and iOS",
+  "shellManageAccounts": "Manage accounts",
+  "shellMore": "More",
+  "@shellMore": {
+    "description": "Side-menu row that expands the entries the user moved out of the menu."
+  },
+  "shellMyTimetable": "My timetable",
+  "@shellMyTimetable": {
+    "description": "Side-menu entry: the user's own timetable (home screen)."
+  },
+  "shellSettings": "Settings",
+  "shellSync": "Sync",
+  "@shellSync": {
+    "description": "Side-menu entry: sync notes and settings between the user's devices."
+  },
+  "shellSyncSubtitle": "Notes on all your devices",
+  "shellTeacherNoticeIntro": "This app can show teachers' timetables. Please don't use them to find a free period to call or visit a teacher: that time belongs to their work.",
+  "shellTeacherNoticeNotFree": "A period that looks free often isn't: hall duty (Gangaufsicht), on-call duty, meetings and other school tasks usually don't appear in the timetable because of the way timetables are generated.",
+  "shellTeacherNoticeOfficeHours": "To talk to a teacher, use their office hours (side menu → Office hours) or contact them through the school.",
+  "shellTeacherNoticeOpenOfficeHours": "Open office hours",
+  "shellTeacherNoticePromise": "I won't use teacher timetables to contact teachers in their free periods.",
+  "shellTeacherNoticeTitle": "About teacher timetables",
+  "shellUnderMore": "Under \"More\"",
+  "@shellUnderMore": {
+    "description": "Edit mode of the side menu: subtitle of an entry that is hidden under More."
+  },
+  "shellUpdateDownloading": "Downloading…",
+  "shellUpdateDownloadingPercent": "Downloading… {percent} %",
+  "@shellUpdateDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "shellUpdateErrorGitHub": "{error} You can also download it from GitHub.",
+  "@shellUpdateErrorGitHub": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Update failed."
+      }
+    }
+  },
+  "shellUpdateFailed": "Update failed.",
+  "shellUpdateInstalling": "Installing… Confirm in the system dialog. If Android says this app may not install unknown apps, allow it in the settings it offers, then tap Update now again.",
+  "shellUpdateLater": "Later",
+  "shellUpdateNeedsPermission": "Allow BetterBetterUntis to install apps (\"Install unknown apps\" in the settings), then come back and tap Update now again.",
+  "shellUpdateNow": "Update now",
+  "shellUpdateOpenGitHub": "Open GitHub",
+  "shellUpdateOpenStore": "Open {store}",
+  "@shellUpdateOpenStore": {
+    "placeholders": {
+      "store": {
+        "type": "String",
+        "example": "SideStore"
+      }
+    }
+  },
+  "shellUpdateStoreHint": "Open {store} and update BetterBetterUntis there (My Apps). It can take a few minutes to show up.",
+  "@shellUpdateStoreHint": {
+    "placeholders": {
+      "store": {
+        "type": "String",
+        "example": "SideStore"
+      }
+    }
+  },
+  "shellUpdateTitle": "Update available",
+  "shellUpdateVersions": "Version {latest} is available. You have {current}.",
+  "@shellUpdateVersions": {
+    "placeholders": {
+      "latest": {
+        "type": "String",
+        "example": "0.5.21"
+      },
+      "current": {
+        "type": "String",
+        "example": "0.5.20"
+      }
+    }
+  },
+  "shellVersionFooter": "Version {version} · {channel}",
+  "@shellVersionFooter": {
+    "description": "Bottom of the side menu.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.5.20 (233)"
+      },
+      "channel": {
+        "type": "String",
+        "example": "beta"
+      }
+    }
+  },
+  "shellWhatsNew": "What's new",
+  "@shellWhatsNew": {
+    "description": "Side-menu entry and title of the release notes dialog/screen."
+  },
+  "shellWhatsNewAllReleases": "All releases on GitHub",
+  "shellWhatsNewLoadFailed": "Couldn't load the release notes.",
+  "shellWhatsNewNone": "No release notes available.",
+  "shellWhatsNewSubtitle": "Release notes",
+  "shellWhatsNewVersion": "Version {version}",
+  "@shellWhatsNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.5.20"
+      }
+    }
+  }
+}

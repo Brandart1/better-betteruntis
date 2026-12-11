@@ -5,6 +5,7 @@ import '../../app/app_update.dart';
 import '../../core/build_channel.dart';
 import '../../core/drawer_menu.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../accounts/account_switcher.dart';
 import '../accounts/child_switcher.dart';
 import 'drawer_items.dart';
@@ -107,13 +108,14 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         if (!_shown(prefs, i)) i,
     ];
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
 
     Widget tile(DrawerItem item) {
-      final subtitle = item.subtitleOf?.call(ref) ?? item.subtitle;
+      final subtitle = item.subtitleOf?.call(ref) ?? item.subtitle?.call(l);
       return ListTile(
         key: ValueKey('drawer-${item.id}'),
         leading: Icon(item.icon),
-        title: Text(item.title),
+        title: Text(item.title(l)),
         subtitle: subtitle == null ? null : Text(subtitle),
         selected: item.selectedOf?.call(c) ?? false,
         trailing: item.trailing == null ? null : Icon(item.trailing, size: 18),
@@ -130,7 +132,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           ListTile(
             key: const ValueKey('drawer-edit'),
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Edit menu'),
+            title: Text(l.shellEditMenu),
             onTap: () => setState(() => _editing = true),
           )
         else ...[
@@ -143,7 +145,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   child: ListTile(
                     key: const ValueKey('drawer-more'),
                     leading: const Icon(Icons.more_horiz),
-                    title: const Text('More'),
+                    title: Text(l.shellMore),
                     trailing: AnimatedRotation(
                       turns: _moreOpen ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
@@ -156,7 +158,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               const SizedBox(width: 4),
               IconButton(
                 key: const ValueKey('drawer-edit'),
-                tooltip: 'Edit menu',
+                tooltip: l.shellEditMenu,
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => setState(() => _editing = true),
               ),
@@ -188,7 +190,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           const Divider(indent: 28, endIndent: 28),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('Debug: raw API data'),
+            title: Text(l.shellDebugRawApi),
             onTap: () => c.go('/debug'),
           ),
         ],
@@ -203,6 +205,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     List<DrawerItem> items,
   ) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final menu = ref.read(drawerMenuProvider.notifier);
     return ReorderableListView.builder(
       key: const ValueKey('drawer-edit-list'),
@@ -213,8 +216,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Choose what the menu shows. The others are under "More". '
-              'Drag to reorder.',
+              l.shellEditMenuHint,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -227,13 +229,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 TextButton(
                   key: const ValueKey('drawer-edit-reset'),
                   onPressed: menu.reset,
-                  child: const Text('Reset'),
+                  child: Text(l.commonReset),
                 ),
                 FilledButton.tonalIcon(
                   key: const ValueKey('drawer-edit-done'),
                   onPressed: () => setState(() => _editing = false),
                   icon: const Icon(Icons.check),
-                  label: const Text('Done'),
+                  label: Text(l.commonDone),
                 ),
               ],
             ),
@@ -254,8 +256,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 child: ListTile(
                   contentPadding: const EdgeInsets.only(left: 16, right: 4),
                   leading: Icon(item.icon),
-                  title: Text(item.title),
-                  subtitle: shown ? null : const Text('Under "More"'),
+                  title: Text(item.title(l)),
+                  subtitle: shown ? null : Text(l.shellUnderMore),
                   trailing: Switch(
                     key: ValueKey('drawer-toggle-${item.id}'),
                     value: shown,
@@ -268,7 +270,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             ReorderableDragStartListener(
               index: index,
               child: Semantics(
-                label: 'Drag to move ${item.title}',
+                label: l.shellDragToMove(item.title(l)),
                 child: const SizedBox(
                   width: 48,
                   height: 48,
@@ -296,7 +298,7 @@ class _VersionFooter extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(28, 16, 28, 16),
       child: Text(
-        'Version $v · ${channelLabel()}',
+        context.l10n.shellVersionFooter('$v', channelLabel()),
         key: const ValueKey('app-version'),
         style: theme.textTheme.labelSmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

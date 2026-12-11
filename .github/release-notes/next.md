@@ -5,3 +5,4 @@
 - Notifications: Saturday counts as a school day when your school teaches on Saturdays.
 - Notifications: when a cancellation or substitution is withdrawn, you get a "takes place as planned" notification.
 - iPhone: changes and new messages are now also checked in the background, so notifications can arrive while the app is closed. iOS decides how often (at most every 15 minutes, often less), only while the phone is unlocked, and not after you swipe the app away.
+- German translation (first part): the side menu, "Browse timetables", the update and "What's new" dialogs follow the phone's language — including the per-app language in the Android 13+ and iOS settings. More screens follow.
