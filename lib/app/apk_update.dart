@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ota_update/ota_update.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../l10n/l10n.dart';
 import 'app_update.dart';
 
 /// Where an update is in its life; see [ApkUpdateEvent].
@@ -77,29 +78,33 @@ ApkUpdateEvent mapOtaEvent(OtaEvent e) {
     case OtaStatus.CANCELED:
       return const ApkUpdateEvent(ApkUpdateStage.canceled);
     case OtaStatus.CHECKSUM_ERROR:
-      return const ApkUpdateEvent(
+      return ApkUpdateEvent(
         ApkUpdateStage.failed,
-        message: 'The download is damaged (checksum mismatch).',
+        message: systemL10n().appUpdateChecksumMismatch,
       );
     case OtaStatus.DOWNLOAD_ERROR:
-      return const ApkUpdateEvent(
+      return ApkUpdateEvent(
         ApkUpdateStage.failed,
-        message: 'Download failed. Check your connection and try again.',
+        message: systemL10n().appUpdateDownloadFailed,
       );
     case OtaStatus.ALREADY_RUNNING_ERROR:
-      return const ApkUpdateEvent(
+      return ApkUpdateEvent(
         ApkUpdateStage.failed,
-        message: 'An update is already running.',
+        message: systemL10n().appUpdateAlreadyRunning,
       );
     case OtaStatus.INSTALLATION_ERROR:
       return ApkUpdateEvent(
         ApkUpdateStage.failed,
-        message: 'Installation failed${v == null ? '' : ': $v'}.',
+        message: v == null
+            ? systemL10n().appUpdateInstallFailed
+            : systemL10n().appUpdateInstallFailedDetail(v),
       );
     case OtaStatus.INTERNAL_ERROR:
       return ApkUpdateEvent(
         ApkUpdateStage.failed,
-        message: 'Update failed${v == null ? '' : ': $v'}.',
+        message: v == null
+            ? systemL10n().appUpdateFailed
+            : systemL10n().appUpdateFailedDetail(v),
       );
   }
 }
@@ -153,11 +158,9 @@ class OtaApkUpdater implements ApkUpdater {
     // error body) could be handed to the installer: never install unchecked.
     if (apk.sha256 == null) {
       return Stream.value(
-        const ApkUpdateEvent(
+        ApkUpdateEvent(
           ApkUpdateStage.failed,
-          message:
-              'This release has no checksum, so it can\'t be installed '
-              'safely from the app. Download it from GitHub instead.',
+          message: systemL10n().appUpdateNoChecksum,
         ),
       );
     }
@@ -173,7 +176,10 @@ class OtaApkUpdater implements ApkUpdater {
       );
     } catch (e) {
       return Stream.value(
-        ApkUpdateEvent(ApkUpdateStage.failed, message: 'Update failed: $e.'),
+        ApkUpdateEvent(
+          ApkUpdateStage.failed,
+          message: systemL10n().appUpdateFailedDetail('$e'),
+        ),
       );
     }
     return events
@@ -183,7 +189,7 @@ class OtaApkUpdater implements ApkUpdater {
             handleError: (e, st, sink) => sink.add(
               ApkUpdateEvent(
                 ApkUpdateStage.failed,
-                message: 'Update failed: $e.',
+                message: systemL10n().appUpdateFailedDetail('$e'),
               ),
             ),
           ),

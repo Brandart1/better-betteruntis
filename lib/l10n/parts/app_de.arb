@@ -1,0 +1,10 @@
+{
+  "appUpdateChecksumMismatch": "Der Download ist beschädigt (Prüfsumme stimmt nicht).",
+  "appUpdateDownloadFailed": "Download fehlgeschlagen. Verbindung prüfen und erneut versuchen.",
+  "appUpdateAlreadyRunning": "Ein Update läuft bereits.",
+  "appUpdateInstallFailed": "Installation fehlgeschlagen.",
+  "appUpdateInstallFailedDetail": "Installation fehlgeschlagen: {detail}.",
+  "appUpdateFailed": "Update fehlgeschlagen.",
+  "appUpdateFailedDetail": "Update fehlgeschlagen: {detail}.",
+  "appUpdateNoChecksum": "Diese Version hat keine Prüfsumme und kann deshalb nicht sicher aus der App installiert werden. Stattdessen von GitHub herunterladen."
+}

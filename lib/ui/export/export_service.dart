@@ -139,11 +139,12 @@ Future<ExportTimetable> prepareExport({
   final grid = names.timeGrid;
   final ws = options.weekStart;
   final palOrNull = palette;
+  final l10n = exportL10n(locale);
 
   final List<Period> periods;
   final Map<int, String> holidays = {};
   if (options.kind == ExportKind.week) {
-    onProgress?.call('Loading week…');
+    onProgress?.call(l10n.exportProgressLoadingWeek);
     periods = await loadWeek(repo, account, target, ws, notes: notes);
     for (var d = 1; d <= 7; d++) {
       final day = _addDays(ws, d - 1);
@@ -161,7 +162,9 @@ Future<ExportTimetable> prepareExport({
     Object? lastError;
     for (var i = 0; i < kRegularSampleWeeks; i++) {
       final w = _addDays(ws, 7 * i);
-      onProgress?.call('Loading week ${i + 1} of $kRegularSampleWeeks…');
+      onProgress?.call(
+        l10n.exportProgressLoadingWeekOf(i + 1, kRegularSampleWeeks),
+      );
       try {
         samples.add(
           SampleWeek(w, await loadWeek(repo, account, target, w, notes: notes)),
@@ -171,9 +174,9 @@ Future<ExportTimetable> prepareExport({
       }
     }
     if (samples.isEmpty) {
-      throw lastError ?? const ExportException('Could not load the timetable');
+      throw lastError ?? ExportException(l10n.exportErrorLoad);
     }
-    onProgress?.call('Building regular timetable…');
+    onProgress?.call(l10n.exportProgressBuildingRegular);
     periods = deriveRegularTimetable(samples, holidays: names.holidays);
   }
 
@@ -187,7 +190,7 @@ Future<ExportTimetable> prepareExport({
     includeCancelled: regular || includeCancelled,
   );
   if (lessons.isEmpty && holidays.isEmpty) {
-    throw const ExportException('No lessons to export');
+    throw ExportException(l10n.exportErrorNoLessons);
   }
   final weekdays = {1, 2, 3, 4, 5};
   for (final d in [6, 7]) {
@@ -199,7 +202,7 @@ Future<ExportTimetable> prepareExport({
   final days = weekdays.toList()..sort();
   holidays.removeWhere((d, _) => !weekdays.contains(d));
   final label = regular
-      ? 'Regular timetable'
+      ? l10n.exportRegularTimetable
       : exportWeekRange(
           _addDays(ws, days.first - 1),
           _addDays(ws, days.last - 1),

@@ -14,8 +14,12 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
 import 'models.dart';
 import 'settings.dart';
 
@@ -474,7 +478,8 @@ abstract class ChangeSource {
     DateTime now,
   );
 
-  /// Notification title for [count] new items.
+  /// Notification title for [count] new items, in the system's language
+  /// (`systemL10n()`).
   String title(int count);
 
   /// Body lines for the new items (may merge items).
@@ -923,7 +928,8 @@ class ChangeChecker {
     final lines = source.lines(fresh);
     final body = [
       ...lines.take(maxLines),
-      if (lines.length > maxLines) '+${lines.length - maxLines} more',
+      if (lines.length > maxLines)
+        systemL10n().notificationsMore(lines.length - maxLines),
     ].join('\n');
     return AppNotification(
       id: notificationId(a.id, source.id),
@@ -942,11 +948,30 @@ String ymd(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/// Loads intl's date symbols of the app's languages once. In the app the
+/// Material localizations do it; a background isolate has none.
+var _dateSymbolsLoaded = false;
+void _loadDateSymbols() {
+  if (_dateSymbolsLoaded) return;
+  _dateSymbolsLoaded = true;
+  for (final l in AppLocalizations.supportedLocales) {
+    GlobalMaterialLocalizations.delegate.load(l);
+  }
+}
 
-/// "Tue 18.11."
-String shortDay(DateTime d) =>
-    '${_weekdays[d.weekday - 1]} ${d.day}.${d.month}.';
+/// "Tue 18.11." / "Di. 18.11.": the weekday in [l]'s language (the system's
+/// when null).
+String shortDay(DateTime d, [AppLocalizations? l]) {
+  _loadDateSymbols();
+  final locale = (l ?? systemL10n()).localeName;
+  String weekday;
+  try {
+    weekday = DateFormat.E(locale).format(d);
+  } catch (_) {
+    weekday = DateFormat.E('en').format(d);
+  }
+  return '$weekday ${d.day}.${d.month}.';
+}
 
 /// "08:50"
 String hhmm(DateTime d) =>

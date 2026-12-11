@@ -9,6 +9,8 @@ import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/core/notifications.dart';
 import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/data/name_resolver_impl.dart';
+import 'package:better_betteruntis/l10n/l10n.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -1141,6 +1143,148 @@ void main() {
       )!;
       expect(n.body, 'Test Fri 20.11. 08:00: Maths');
       expect(NotificationTarget.parse(n.payload)!.day, DateTime(2026, 11, 20));
+    });
+  });
+
+  group('German texts', () {
+    final de = lookupAppLocalizations(const Locale('de'));
+    final now = DateTime(2026, 11, 18, 7);
+    final days = notificationDays(now, 2);
+    List<Period> periods() => [
+      _period(1, DateTime(2026, 11, 18, 8)), // regular
+      _period(2, DateTime(2026, 11, 18, 9), flags: {PeriodFlag.cancelled}),
+      _period(3, DateTime(2026, 11, 19, 8), teacher: 11, orgTeacher: 10),
+      _period(4, DateTime(2026, 11, 19, 9), room: 21, orgRoom: 20, subject: 2),
+      _period(
+        7,
+        DateTime(2026, 11, 20, 10),
+        flags: {PeriodFlag.irregular},
+        substitutionText: 'Supplierung',
+      ),
+    ];
+    List<ChangeItem> changes(AppLocalizations l) => timetableChanges(
+      periods(),
+      _names,
+      days: days,
+      now: now,
+      withRegular: true,
+      l: l,
+    );
+
+    test('timetable changes and lines', () {
+      final items = changes(de);
+      expect(items.where((i) => !i.regular).map((i) => i.text), [
+        'M entfällt',
+        'M: Lehrkraft MUE → HUB',
+        'D: Raum R1 → R7',
+        'M geändert – Supplierung',
+      ]);
+      expect(
+        items.singleWhere((i) => i.regular).text,
+        'M findet wie geplant statt',
+      );
+      expect(
+        timetableLines(items.where((i) => !i.regular).take(2).toList(), l: de),
+        [
+          'Mi 18.11. 09:00–09:50: M entfällt',
+          'Do 19.11. 08:00–08:50: M: Lehrkraft MUE → HUB',
+        ],
+      );
+      expect(shortDay(DateTime(2026, 11, 18), englishL10n), 'Wed 18.11.');
+    });
+
+    test('keys and signatures do not depend on the language', () {
+      final en = changes(englishL10n);
+      final german = changes(de);
+      expect(german.map((i) => i.key), en.map((i) => i.key));
+      expect(german.map((i) => i.signature), en.map((i) => i.signature));
+      expect(german.map((i) => i.text), isNot(en.map((i) => i.text)));
+      // Seen in English, checked again in German: nothing is news.
+      final seen = diffChanges(null, en).seen;
+      expect(diffChanges(seen, german).fresh, isEmpty);
+      expect(diffChanges(seen, german).seen, seen);
+    });
+
+    test('messages', () {
+      final items = messageChanges([
+        const InboxMessage(
+          id: 2,
+          subject: '',
+          preview: '',
+          sender: '',
+          sentAt: null,
+        ),
+      ], l: de);
+      expect(items.single.text, '(kein Betreff)');
+      expect(
+        items.single.key,
+        messageChanges([
+          const InboxMessage(
+            id: 2,
+            subject: '',
+            preview: '',
+            sender: '',
+            sentAt: null,
+          ),
+        ], l: englishL10n).single.key,
+      );
+    });
+
+    test('daily summary and reminders', () {
+      final acc = _account('a');
+      final wed = DateTime(2026, 11, 18);
+      ExamItem exam(DateTime start, {CustomSource? custom}) => ExamItem(
+        id: 1,
+        start: start,
+        end: start.add(const Duration(hours: 1)),
+        subjectId: 1,
+        custom: custom,
+      );
+      expect(
+        dailySummary(
+          acc,
+          wed,
+          [_period(1, DateTime(2026, 11, 18, 8))],
+          _names,
+          const [],
+          l: de,
+        )!.body,
+        'Der Stundenplan ist unverändert.',
+      );
+      final n = dailySummary(
+        acc,
+        wed,
+        [
+          _period(2, DateTime(2026, 11, 18, 9), flags: {PeriodFlag.cancelled}),
+        ],
+        _names,
+        [
+          exam(DateTime(2026, 11, 18, 10)),
+          exam(
+            DateTime(2026, 11, 18, 12),
+            custom: const CustomSource(noteKeys: ['k']),
+          ),
+        ],
+        l: de,
+      )!;
+      expect(n.title, 'Mi 18.11.: 1 Änderung, 2 Prüfungen · Max');
+      expect(
+        n.body,
+        '09:00–09:50: M entfällt\n'
+        'Prüfung 10:00: Maths\n'
+        'Prüfung 12:00: Maths (eigene)',
+      );
+      final r = dailyReminders(
+        acc,
+        wed,
+        const NotificationSettings(enabled: true, examReminderDays: 2),
+        _names,
+        exams: [exam(DateTime(2026, 11, 20, 8))],
+        homework: const [],
+        l: de,
+      )!;
+      expect(r.title, 'Demnächst · Max');
+      expect(r.body, 'Prüfung Fr 20.11. 08:00: Maths');
     });
   });
 

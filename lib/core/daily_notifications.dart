@@ -10,6 +10,7 @@ library;
 
 import 'dart:async';
 
+import '../l10n/l10n.dart';
 import 'change_sources.dart';
 import 'info.dart';
 import 'interfaces.dart';
@@ -29,8 +30,10 @@ String _subject(NameResolver names, int? id) {
   return long.isNotEmpty ? long : names.shortName(ref).trim();
 }
 
-/// "Maths · Schularbeit", "Maths (own)".
-String examLabel(ExamItem e, NameResolver names) {
+/// "Maths · Schularbeit", "Maths (own)" (in [l]'s language, the system's
+/// when null).
+String examLabel(ExamItem e, NameResolver names, [AppLocalizations? l]) {
+  final l10n = l ?? systemL10n();
   final parts = <String>[];
   for (final p in [
     _subject(names, e.subjectId),
@@ -41,12 +44,18 @@ String examLabel(ExamItem e, NameResolver names) {
     final t = p.trim();
     if (t.isNotEmpty && !parts.contains(t)) parts.add(t);
   }
-  final label = parts.isEmpty ? 'Test' : parts.join(' · ');
-  return e.custom != null ? '$label (own)' : label;
+  final label = parts.isEmpty ? l10n.notificationsTest : parts.join(' · ');
+  return e.custom != null ? l10n.notificationsOwn(label) : label;
 }
 
-/// "English: p. 34, ex. 2" (first line, shortened).
-String homeworkLabel(HomeworkItem h, NameResolver names) {
+/// "English: p. 34, ex. 2" (first line, shortened; in [l]'s language, the
+/// system's when null).
+String homeworkLabel(
+  HomeworkItem h,
+  NameResolver names, [
+  AppLocalizations? l,
+]) {
+  final l10n = l ?? systemL10n();
   final subject = [
     _subject(names, h.subjectId),
     h.custom?.title ?? '',
@@ -54,20 +63,22 @@ String homeworkLabel(HomeworkItem h, NameResolver names) {
   var text = h.text.trim().split('\n').first.trim();
   if (text.length > 80) text = '${text.substring(0, 79)}…';
   final label = [subject, text].where((t) => t.isNotEmpty).join(': ');
-  final shown = label.isEmpty ? 'Homework' : label;
-  return h.custom != null ? '$shown (own)' : shown;
+  final shown = label.isEmpty ? l10n.notificationsHomework : label;
+  return h.custom != null ? l10n.notificationsOwn(shown) : shown;
 }
 
 /// The summary of [day]: its changes (as in the change notifications, without
 /// the date) and its tests. Null when the day has neither lessons nor tests
-/// (weekend, holidays).
+/// (weekend, holidays). Texts in [l]'s language (the system's when null).
 AppNotification? dailySummary(
   Account account,
   DateTime day,
   List<Period> periods,
   NameResolver names,
-  List<ExamItem> exams,
-) {
+  List<ExamItem> exams, {
+  AppLocalizations? l,
+}) {
+  final l10n = l ?? systemL10n();
   final ofDay = [
     for (final p in periods)
       if (_sameDay(p.start, day)) p,
@@ -82,30 +93,33 @@ AppNotification? dailySummary(
     names,
     days: [day],
     now: DateTime(day.year, day.month, day.day),
+    l: l10n,
   );
   final lines = [
-    ...timetableLines(changes, withDay: false),
-    for (final e in tests) 'Test ${hhmm(e.start)}: ${examLabel(e, names)}',
+    ...timetableLines(changes, withDay: false, l: l10n),
+    for (final e in tests)
+      l10n.notificationsSummaryTest(hhmm(e.start), examLabel(e, names, l10n)),
   ];
   final n = changes.length;
   final what = [
-    if (n > 0) n == 1 ? '1 change' : '$n changes',
-    if (tests.isNotEmpty)
-      tests.length == 1 ? '1 test' : '${tests.length} tests',
+    if (n > 0) l10n.notificationsChangeCount(n),
+    if (tests.isNotEmpty) l10n.notificationsTestCount(tests.length),
   ];
   return AppNotification(
     id: dailySummaryId(account.id),
     title:
-        '${shortDay(day)}: ${what.isEmpty ? 'no changes' : what.join(', ')}'
+        '${shortDay(day, l10n)}: '
+        '${what.isEmpty ? l10n.notificationsNoChanges : what.join(', ')}'
         ' · ${account.label}',
-    body: lines.isEmpty ? 'Your timetable is as planned.' : _body(lines),
+    body: lines.isEmpty ? l10n.notificationsAsPlannedBody : _body(lines, l10n),
     payload: NotificationTarget.timetable(account.id, day).payload,
   );
 }
 
 /// Reminders shown on [day]: tests [NotificationSettings.examReminderDays]
 /// later and homework due [NotificationSettings.homeworkReminderDays]
-/// later (not done yet). Null when there is nothing.
+/// later (not done yet). Null when there is nothing. Texts in [l]'s
+/// language (the system's when null).
 AppNotification? dailyReminders(
   Account account,
   DateTime day,
@@ -113,7 +127,9 @@ AppNotification? dailyReminders(
   NameResolver names, {
   required List<ExamItem> exams,
   required List<HomeworkItem> homework,
+  AppLocalizations? l,
 }) {
+  final l10n = l ?? systemL10n();
   final lines = <String>[];
   final days = <DateTime>[];
   if (s.examReminderDays > 0) {
@@ -124,7 +140,11 @@ AppNotification? dailyReminders(
     ]..sort((a, b) => a.start.compareTo(b.start));
     for (final e in tests) {
       lines.add(
-        'Test ${shortDay(on)} ${hhmm(e.start)}: ${examLabel(e, names)}',
+        l10n.notificationsReminderTest(
+          shortDay(on, l10n),
+          hhmm(e.start),
+          examLabel(e, names, l10n),
+        ),
       );
     }
     if (tests.isNotEmpty) days.add(on);
@@ -136,7 +156,12 @@ AppNotification? dailyReminders(
         if (!h.completed && _sameDay(h.dueOn, on)) h,
     ];
     for (final h in due) {
-      lines.add('Homework for ${shortDay(on)}: ${homeworkLabel(h, names)}');
+      lines.add(
+        l10n.notificationsReminderHomework(
+          shortDay(on, l10n),
+          homeworkLabel(h, names, l10n),
+        ),
+      );
     }
     if (due.isNotEmpty) days.add(on);
   }
@@ -144,15 +169,15 @@ AppNotification? dailyReminders(
   days.sort();
   return AppNotification(
     id: dailyRemindersId(account.id),
-    title: 'Coming up · ${account.label}',
-    body: _body(lines),
+    title: '${l10n.notificationsComingUp} · ${account.label}',
+    body: _body(lines, l10n),
     payload: NotificationTarget.timetable(account.id, days.first).payload,
   );
 }
 
-String _body(List<String> lines, {int max = 8}) => [
+String _body(List<String> lines, AppLocalizations l, {int max = 8}) => [
   ...lines.take(max),
-  if (lines.length > max) '+${lines.length - max} more',
+  if (lines.length > max) l.notificationsMore(lines.length - max),
 ].join('\n');
 
 /// Loads the day's timetable ("My timetable", cache-first: the change check

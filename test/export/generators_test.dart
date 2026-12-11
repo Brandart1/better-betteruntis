@@ -23,6 +23,7 @@ ExportTimetable demoExport({
   List<Period>? periods,
   Map<int, String> holidays = const {},
   ExportPalette palette = const ExportPalette(),
+  String? locale,
 }) {
   final names = FakeNameResolver();
   return ExportTimetable(
@@ -43,6 +44,7 @@ ExportTimetable demoExport({
     ),
     exportedAt: DateTime(2026, 11, 10, 12),
     holidays: holidays,
+    locale: locale,
   );
 }
 
@@ -103,6 +105,25 @@ void main() {
       );
       // "MUE (Anna Müller)" has no comma -> unquoted; info with comma quoted.
       expect(text, contains('Monday,07:45,09:20,1–2,M,Mathematik,'));
+    });
+
+    test('texts follow the export locale (German for de-AT)', () {
+      expect(exportL10n('de-AT').localeName, 'de');
+      expect(exportL10n('fr-FR').localeName, 'en');
+      expect(exportL10n(null).localeName, 'en');
+      final t = demoExport(locale: 'de-AT');
+      expect(
+        lessonTable(t).first,
+        containsAllInOrder(['Datum', 'Tag', 'Beginn', 'Fach', 'Lehrkräfte']),
+      );
+      final cancelled = t.lessons.firstWhere(
+        (l) => l.status == LessonStatus.cancelled,
+      );
+      expect(cancelled.status.labelOf(t.l10n), 'Entfällt');
+      expect(lessonTable(t).skip(1).map((r) => r[10]), contains('Entfällt'));
+      expect(xlsxGridSheet(t), 'Stundenplan');
+      final excel = Excel.decodeBytes(buildXlsx(t));
+      expect(excel.tables.keys, containsAll(['Stundenplan', 'Stunden']));
     });
 
     test('a lesson without a subject shows its lesson text', () {

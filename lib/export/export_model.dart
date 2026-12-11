@@ -3,39 +3,60 @@
 /// PDF generators, which therefore need no repository or resolver.
 library;
 
+import 'dart:ui' show Locale;
+
 import 'package:intl/intl.dart';
 
 import '../core/interfaces.dart';
 import '../core/models.dart';
 import '../core/settings.dart';
+import '../l10n/l10n.dart';
 
 enum ExportFormat {
-  csv('csv', 'CSV', 'text/csv'),
+  csv('csv', 'text/csv'),
   xlsx(
     'xlsx',
-    'Excel (.xlsx)',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   ),
-  pdf('pdf', 'PDF', 'application/pdf'),
-  ics('ics', 'Calendar (.ics)', 'text/calendar');
+  pdf('pdf', 'application/pdf'),
+  ics('ics', 'text/calendar');
 
-  const ExportFormat(this.extension, this.label, this.mimeType);
+  const ExportFormat(this.extension, this.mimeType);
   final String extension;
-  final String label;
   final String mimeType;
+
+  /// Shown in the export sheet ("PDF", "Calendar (.ics)").
+  String labelOf(AppLocalizations l) => switch (this) {
+    ExportFormat.csv => 'CSV',
+    ExportFormat.xlsx => 'Excel (.xlsx)',
+    ExportFormat.pdf => 'PDF',
+    ExportFormat.ics => l.exportFormatCalendar,
+  };
 }
 
 /// What to export: the repeating timetable or one concrete week.
 enum ExportKind { regular, week }
 
 enum LessonStatus {
-  regular('Regular'),
-  substitution('Substitution'),
-  cancelled('Cancelled'),
-  exam('Exam');
+  regular,
+  substitution,
+  cancelled,
+  exam;
 
-  const LessonStatus(this.label);
-  final String label;
+  /// "Substitution", "Cancelled", … in the export's language.
+  String labelOf(AppLocalizations l) => switch (this) {
+    LessonStatus.regular => l.exportStatusRegular,
+    LessonStatus.substitution => l.exportStatusSubstitution,
+    LessonStatus.cancelled => l.exportStatusCancelled,
+    LessonStatus.exam => l.exportStatusExam,
+  };
+}
+
+/// The strings for an export in [locale] (a BCP-47 tag like `de-AT`, see
+/// [ExportTimetable.locale]); English when null or unsupported.
+AppLocalizations exportL10n(String? locale) {
+  final language = locale?.split(RegExp('[-_]')).first ?? '';
+  return language.isEmpty ? englishL10n : l10nFor([Locale(language)]);
 }
 
 /// One lesson (consecutive periods of the same lesson merged).
@@ -165,6 +186,9 @@ class ExportTimetable {
   final List<DateTime> skipDays;
 
   bool get regular => kind == ExportKind.regular;
+
+  /// The texts of the exported file, in [locale].
+  AppLocalizations get l10n => exportL10n(locale);
 
   bool get showClasses =>
       targetType != ElementType.klasse && targetType != ElementType.student;

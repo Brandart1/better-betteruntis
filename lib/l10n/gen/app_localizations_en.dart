@@ -88,6 +88,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsTitle => 'Accounts';
 
   @override
+  String get appUpdateAlreadyRunning => 'An update is already running.';
+
+  @override
+  String get appUpdateChecksumMismatch =>
+      'The download is damaged (checksum mismatch).';
+
+  @override
+  String get appUpdateDownloadFailed =>
+      'Download failed. Check your connection and try again.';
+
+  @override
+  String get appUpdateFailed => 'Update failed.';
+
+  @override
+  String appUpdateFailedDetail(String detail) {
+    return 'Update failed: $detail.';
+  }
+
+  @override
+  String get appUpdateInstallFailed => 'Installation failed.';
+
+  @override
+  String appUpdateInstallFailedDetail(String detail) {
+    return 'Installation failed: $detail.';
+  }
+
+  @override
+  String get appUpdateNoChecksum =>
+      'This release has no checksum, so it can\'t be installed safely from the app. Download it from GitHub instead.';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -107,6 +138,229 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonTryAgain => 'Try again';
+
+  @override
+  String get exportAddToCalendar => 'Add to calendar';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String exportCellReplaced(String status, String names) {
+    return '$status (was $names)';
+  }
+
+  @override
+  String get exportColorsSubtitle =>
+      'Lesson colors from the timetable settings';
+
+  @override
+  String get exportColorsTitle => 'Include colors';
+
+  @override
+  String get exportColumnClasses => 'Classes';
+
+  @override
+  String get exportColumnDate => 'Date';
+
+  @override
+  String get exportColumnDay => 'Day';
+
+  @override
+  String get exportColumnEnd => 'End';
+
+  @override
+  String get exportColumnInfo => 'Info';
+
+  @override
+  String get exportColumnLesson => 'Lesson';
+
+  @override
+  String get exportColumnRooms => 'Rooms';
+
+  @override
+  String get exportColumnStart => 'Start';
+
+  @override
+  String get exportColumnStatus => 'Status';
+
+  @override
+  String get exportColumnSubject => 'Subject';
+
+  @override
+  String get exportColumnSubjectLong => 'Subject (long)';
+
+  @override
+  String get exportColumnTeachers => 'Teachers';
+
+  @override
+  String get exportDownloadIcs => 'Download .ics';
+
+  @override
+  String exportErrorFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get exportErrorLoad => 'Could not load the timetable';
+
+  @override
+  String get exportErrorNoConnection =>
+      'No connection – could not load the timetable.';
+
+  @override
+  String get exportErrorNoLessons => 'No lessons to export';
+
+  @override
+  String exportEventCancelled(String title) {
+    return 'Cancelled: $title';
+  }
+
+  @override
+  String exportEventClasses(String names) {
+    return 'Classes: $names';
+  }
+
+  @override
+  String exportEventExam(String title) {
+    return 'Exam: $title';
+  }
+
+  @override
+  String exportEventInsteadOf(String names) {
+    return 'Instead of: $names';
+  }
+
+  @override
+  String exportEventLessonNumbers(String numbers) {
+    return 'Lesson $numbers';
+  }
+
+  @override
+  String exportEventSubject(String subject) {
+    return 'Subject: $subject';
+  }
+
+  @override
+  String exportEventTeachers(String names) {
+    return 'Teachers: $names';
+  }
+
+  @override
+  String get exportEventUntitled => 'Lesson';
+
+  @override
+  String get exportFormatCalendar => 'Calendar (.ics)';
+
+  @override
+  String get exportIcsRegularHint =>
+      'Weekly repeating events until the end of the school year, holidays left out.';
+
+  @override
+  String get exportIcsWeekHint =>
+      'One event per lesson; cancelled lessons are marked as cancelled.';
+
+  @override
+  String get exportLandscapeSubtitle => 'A4, one page';
+
+  @override
+  String get exportLandscapeTitle => 'Landscape';
+
+  @override
+  String get exportNextWeek => 'Next week';
+
+  @override
+  String exportPdfFooter(String date) {
+    return 'Exported with better-betteruntis · $date';
+  }
+
+  @override
+  String get exportPickWeekHelp => 'Pick a day of the week';
+
+  @override
+  String get exportPreviousWeek => 'Previous week';
+
+  @override
+  String get exportProgressBuildingRegular => 'Building regular timetable…';
+
+  @override
+  String exportProgressCreating(String format) {
+    return 'Creating $format…';
+  }
+
+  @override
+  String get exportProgressDownloading => 'Downloading…';
+
+  @override
+  String get exportProgressExporting => 'Exporting…';
+
+  @override
+  String get exportProgressLoadingWeek => 'Loading week…';
+
+  @override
+  String exportProgressLoadingWeekOf(int current, int total) {
+    return 'Loading week $current of $total…';
+  }
+
+  @override
+  String get exportProgressPreparing => 'Preparing…';
+
+  @override
+  String get exportProgressSharing => 'Sharing…';
+
+  @override
+  String exportRegularHint(int weeks) {
+    return 'The usual weekly timetable without substitutions or cancellations, derived from the next $weeks weeks.';
+  }
+
+  @override
+  String get exportRegularTimetable => 'Regular timetable';
+
+  @override
+  String get exportSectionFormat => 'Format';
+
+  @override
+  String get exportSectionSeparator => 'Separator';
+
+  @override
+  String get exportSectionWhat => 'What';
+
+  @override
+  String get exportSeparatorComma => 'Comma ( , )';
+
+  @override
+  String get exportSeparatorSemicolon => 'Semicolon ( ; )';
+
+  @override
+  String get exportSheetLessons => 'Lessons';
+
+  @override
+  String get exportSheetTimetable => 'Timetable';
+
+  @override
+  String get exportSpecificWeek => 'Specific week';
+
+  @override
+  String get exportStatusCancelled => 'Cancelled';
+
+  @override
+  String get exportStatusExam => 'Exam';
+
+  @override
+  String get exportStatusRegular => 'Regular';
+
+  @override
+  String get exportStatusSubstitution => 'Substitution';
+
+  @override
+  String get exportTextSubtitle =>
+      'Font sizes, bold subject and centering from the timetable settings';
+
+  @override
+  String get exportTextTitle => 'Use text settings';
+
+  @override
+  String get exportTitle => 'Export timetable';
 
   @override
   String get infocenterTabAbsences => 'Absences';
@@ -444,6 +698,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginWelcomeTo => 'Welcome to';
+
+  @override
+  String notificationsAsPlanned(String lesson) {
+    return '$lesson takes place as planned';
+  }
+
+  @override
+  String get notificationsAsPlannedBody => 'Your timetable is as planned.';
+
+  @override
+  String notificationsCancelled(String lesson) {
+    return '$lesson cancelled';
+  }
+
+  @override
+  String notificationsChangeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsChanged(String lesson) {
+    return '$lesson changed';
+  }
+
+  @override
+  String get notificationsChannelChanges => 'Changes';
+
+  @override
+  String get notificationsChannelChangesDescription =>
+      'Substitutions, cancellations, room changes and new messages';
+
+  @override
+  String get notificationsChannelDaily => 'Daily summary and reminders';
+
+  @override
+  String get notificationsChannelDailyDescription =>
+      'Today\'s changes and tests, and reminders about tests and homework, at the time you chose';
+
+  @override
+  String get notificationsComingUp => 'Coming up';
+
+  @override
+  String get notificationsElementClass => 'class';
+
+  @override
+  String notificationsElementRemoved(String element, String name) {
+    return 'no $element $name';
+  }
+
+  @override
+  String get notificationsElementRoom => 'room';
+
+  @override
+  String get notificationsElementSubject => 'subject';
+
+  @override
+  String get notificationsElementTeacher => 'teacher';
+
+  @override
+  String notificationsExtraLesson(String lesson, String details) {
+    return '$lesson: extra lesson ($details)';
+  }
+
+  @override
+  String get notificationsHomework => 'Homework';
+
+  @override
+  String get notificationsLesson => 'Lesson';
+
+  @override
+  String notificationsMessagesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new messages',
+      one: 'New message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get notificationsNoChanges => 'no changes';
+
+  @override
+  String get notificationsNoSubject => '(no subject)';
+
+  @override
+  String notificationsOwn(String label) {
+    return '$label (own)';
+  }
+
+  @override
+  String notificationsReminderHomework(String day, String label) {
+    return 'Homework for $day: $label';
+  }
+
+  @override
+  String notificationsReminderTest(String day, String time, String label) {
+    return 'Test $day $time: $label';
+  }
+
+  @override
+  String notificationsSummaryTest(String time, String label) {
+    return 'Test $time: $label';
+  }
+
+  @override
+  String get notificationsTest => 'Test';
+
+  @override
+  String notificationsTestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tests',
+      one: '1 test',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsTimetableTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Timetable changes',
+      one: 'Timetable change',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellAccessibility => 'Accessibility';

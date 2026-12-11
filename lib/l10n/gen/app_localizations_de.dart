@@ -88,6 +88,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountsTitle => 'Konten';
 
   @override
+  String get appUpdateAlreadyRunning => 'Ein Update läuft bereits.';
+
+  @override
+  String get appUpdateChecksumMismatch =>
+      'Der Download ist beschädigt (Prüfsumme stimmt nicht).';
+
+  @override
+  String get appUpdateDownloadFailed =>
+      'Download fehlgeschlagen. Verbindung prüfen und erneut versuchen.';
+
+  @override
+  String get appUpdateFailed => 'Update fehlgeschlagen.';
+
+  @override
+  String appUpdateFailedDetail(String detail) {
+    return 'Update fehlgeschlagen: $detail.';
+  }
+
+  @override
+  String get appUpdateInstallFailed => 'Installation fehlgeschlagen.';
+
+  @override
+  String appUpdateInstallFailedDetail(String detail) {
+    return 'Installation fehlgeschlagen: $detail.';
+  }
+
+  @override
+  String get appUpdateNoChecksum =>
+      'Diese Version hat keine Prüfsumme und kann deshalb nicht sicher aus der App installiert werden. Stattdessen von GitHub herunterladen.';
+
+  @override
   String get commonCancel => 'Abbrechen';
 
   @override
@@ -107,6 +138,230 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commonTryAgain => 'Erneut versuchen';
+
+  @override
+  String get exportAddToCalendar => 'Zum Kalender hinzufügen';
+
+  @override
+  String get exportButton => 'Exportieren';
+
+  @override
+  String exportCellReplaced(String status, String names) {
+    return '$status (statt $names)';
+  }
+
+  @override
+  String get exportColorsSubtitle =>
+      'Stundenfarben aus den Stundenplan-Einstellungen';
+
+  @override
+  String get exportColorsTitle => 'Mit Farben';
+
+  @override
+  String get exportColumnClasses => 'Klassen';
+
+  @override
+  String get exportColumnDate => 'Datum';
+
+  @override
+  String get exportColumnDay => 'Tag';
+
+  @override
+  String get exportColumnEnd => 'Ende';
+
+  @override
+  String get exportColumnInfo => 'Info';
+
+  @override
+  String get exportColumnLesson => 'Stunde';
+
+  @override
+  String get exportColumnRooms => 'Räume';
+
+  @override
+  String get exportColumnStart => 'Beginn';
+
+  @override
+  String get exportColumnStatus => 'Status';
+
+  @override
+  String get exportColumnSubject => 'Fach';
+
+  @override
+  String get exportColumnSubjectLong => 'Fach (lang)';
+
+  @override
+  String get exportColumnTeachers => 'Lehrkräfte';
+
+  @override
+  String get exportDownloadIcs => '.ics herunterladen';
+
+  @override
+  String exportErrorFailed(String error) {
+    return 'Export fehlgeschlagen: $error';
+  }
+
+  @override
+  String get exportErrorLoad => 'Stundenplan konnte nicht geladen werden';
+
+  @override
+  String get exportErrorNoConnection =>
+      'Keine Verbindung – Stundenplan konnte nicht geladen werden.';
+
+  @override
+  String get exportErrorNoLessons => 'Keine Stunden zum Exportieren';
+
+  @override
+  String exportEventCancelled(String title) {
+    return 'Entfällt: $title';
+  }
+
+  @override
+  String exportEventClasses(String names) {
+    return 'Klassen: $names';
+  }
+
+  @override
+  String exportEventExam(String title) {
+    return 'Prüfung: $title';
+  }
+
+  @override
+  String exportEventInsteadOf(String names) {
+    return 'Statt: $names';
+  }
+
+  @override
+  String exportEventLessonNumbers(String numbers) {
+    return 'Stunde $numbers';
+  }
+
+  @override
+  String exportEventSubject(String subject) {
+    return 'Fach: $subject';
+  }
+
+  @override
+  String exportEventTeachers(String names) {
+    return 'Lehrkräfte: $names';
+  }
+
+  @override
+  String get exportEventUntitled => 'Stunde';
+
+  @override
+  String get exportFormatCalendar => 'Kalender (.ics)';
+
+  @override
+  String get exportIcsRegularHint =>
+      'Wöchentlich wiederholte Termine bis zum Ende des Schuljahres, ohne Ferien.';
+
+  @override
+  String get exportIcsWeekHint =>
+      'Ein Termin pro Stunde; entfallende Stunden sind als abgesagt markiert.';
+
+  @override
+  String get exportLandscapeSubtitle => 'A4, eine Seite';
+
+  @override
+  String get exportLandscapeTitle => 'Querformat';
+
+  @override
+  String get exportNextWeek => 'Nächste Woche';
+
+  @override
+  String exportPdfFooter(String date) {
+    return 'Exportiert mit better-betteruntis · $date';
+  }
+
+  @override
+  String get exportPickWeekHelp => 'Tag der Woche wählen';
+
+  @override
+  String get exportPreviousWeek => 'Vorherige Woche';
+
+  @override
+  String get exportProgressBuildingRegular =>
+      'Regulärer Stundenplan wird erstellt …';
+
+  @override
+  String exportProgressCreating(String format) {
+    return '$format wird erstellt …';
+  }
+
+  @override
+  String get exportProgressDownloading => 'Wird heruntergeladen …';
+
+  @override
+  String get exportProgressExporting => 'Wird exportiert …';
+
+  @override
+  String get exportProgressLoadingWeek => 'Woche wird geladen …';
+
+  @override
+  String exportProgressLoadingWeekOf(int current, int total) {
+    return 'Woche $current von $total wird geladen …';
+  }
+
+  @override
+  String get exportProgressPreparing => 'Wird vorbereitet …';
+
+  @override
+  String get exportProgressSharing => 'Wird geteilt …';
+
+  @override
+  String exportRegularHint(int weeks) {
+    return 'Der übliche Wochenplan ohne Vertretungen und Entfälle, ermittelt aus den nächsten $weeks Wochen.';
+  }
+
+  @override
+  String get exportRegularTimetable => 'Regulärer Stundenplan';
+
+  @override
+  String get exportSectionFormat => 'Format';
+
+  @override
+  String get exportSectionSeparator => 'Trennzeichen';
+
+  @override
+  String get exportSectionWhat => 'Was';
+
+  @override
+  String get exportSeparatorComma => 'Komma ( , )';
+
+  @override
+  String get exportSeparatorSemicolon => 'Semikolon ( ; )';
+
+  @override
+  String get exportSheetLessons => 'Stunden';
+
+  @override
+  String get exportSheetTimetable => 'Stundenplan';
+
+  @override
+  String get exportSpecificWeek => 'Bestimmte Woche';
+
+  @override
+  String get exportStatusCancelled => 'Entfällt';
+
+  @override
+  String get exportStatusExam => 'Prüfung';
+
+  @override
+  String get exportStatusRegular => 'Regulär';
+
+  @override
+  String get exportStatusSubstitution => 'Vertretung';
+
+  @override
+  String get exportTextSubtitle =>
+      'Schriftgrößen, fettes Fach und Zentrierung aus den Stundenplan-Einstellungen';
+
+  @override
+  String get exportTextTitle => 'Texteinstellungen verwenden';
+
+  @override
+  String get exportTitle => 'Stundenplan exportieren';
 
   @override
   String get infocenterTabAbsences => 'Abwesenheiten';
@@ -447,6 +702,147 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get loginWelcomeTo => 'Willkommen bei';
+
+  @override
+  String notificationsAsPlanned(String lesson) {
+    return '$lesson findet wie geplant statt';
+  }
+
+  @override
+  String get notificationsAsPlannedBody => 'Der Stundenplan ist unverändert.';
+
+  @override
+  String notificationsCancelled(String lesson) {
+    return '$lesson entfällt';
+  }
+
+  @override
+  String notificationsChangeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen',
+      one: '1 Änderung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsChanged(String lesson) {
+    return '$lesson geändert';
+  }
+
+  @override
+  String get notificationsChannelChanges => 'Änderungen';
+
+  @override
+  String get notificationsChannelChangesDescription =>
+      'Vertretungen, Entfälle, Raumänderungen und neue Nachrichten';
+
+  @override
+  String get notificationsChannelDaily => 'Tägliche Übersicht und Erinnerungen';
+
+  @override
+  String get notificationsChannelDailyDescription =>
+      'Heutige Änderungen und Prüfungen sowie Erinnerungen an Prüfungen und Hausaufgaben zur gewählten Uhrzeit';
+
+  @override
+  String get notificationsComingUp => 'Demnächst';
+
+  @override
+  String get notificationsElementClass => 'Klasse';
+
+  @override
+  String notificationsElementRemoved(String element, String name) {
+    return 'ohne $element $name';
+  }
+
+  @override
+  String get notificationsElementRoom => 'Raum';
+
+  @override
+  String get notificationsElementSubject => 'Fach';
+
+  @override
+  String get notificationsElementTeacher => 'Lehrkraft';
+
+  @override
+  String notificationsExtraLesson(String lesson, String details) {
+    return '$lesson: Zusatzstunde ($details)';
+  }
+
+  @override
+  String get notificationsHomework => 'Hausaufgabe';
+
+  @override
+  String get notificationsLesson => 'Stunde';
+
+  @override
+  String notificationsMessagesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neue Nachrichten',
+      one: 'Neue Nachricht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsMore(int count) {
+    return '+$count weitere';
+  }
+
+  @override
+  String get notificationsNoChanges => 'keine Änderungen';
+
+  @override
+  String get notificationsNoSubject => '(kein Betreff)';
+
+  @override
+  String notificationsOwn(String label) {
+    return '$label (eigene)';
+  }
+
+  @override
+  String notificationsReminderHomework(String day, String label) {
+    return 'Hausaufgabe für $day: $label';
+  }
+
+  @override
+  String notificationsReminderTest(String day, String time, String label) {
+    return 'Prüfung $day $time: $label';
+  }
+
+  @override
+  String notificationsSummaryTest(String time, String label) {
+    return 'Prüfung $time: $label';
+  }
+
+  @override
+  String get notificationsTest => 'Prüfung';
+
+  @override
+  String notificationsTestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Prüfungen',
+      one: '1 Prüfung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsTimetableTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stundenplanänderungen',
+      one: 'Stundenplanänderung',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellAccessibility => 'Barrierefreiheit';

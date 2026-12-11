@@ -242,6 +242,54 @@ abstract class AppLocalizations {
   /// **'Accounts'**
   String get accountsTitle;
 
+  /// No description provided for @appUpdateAlreadyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'An update is already running.'**
+  String get appUpdateAlreadyRunning;
+
+  /// No description provided for @appUpdateChecksumMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The download is damaged (checksum mismatch).'**
+  String get appUpdateChecksumMismatch;
+
+  /// No description provided for @appUpdateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check your connection and try again.'**
+  String get appUpdateDownloadFailed;
+
+  /// No description provided for @appUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed.'**
+  String get appUpdateFailed;
+
+  /// No description provided for @appUpdateFailedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed: {detail}.'**
+  String appUpdateFailedDetail(String detail);
+
+  /// No description provided for @appUpdateInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation failed.'**
+  String get appUpdateInstallFailed;
+
+  /// No description provided for @appUpdateInstallFailedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation failed: {detail}.'**
+  String appUpdateInstallFailedDetail(String detail);
+
+  /// No description provided for @appUpdateNoChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'This release has no checksum, so it can\'t be installed safely from the app. Download it from GitHub instead.'**
+  String get appUpdateNoChecksum;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -283,6 +331,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get commonTryAgain;
+
+  /// No description provided for @exportAddToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get exportAddToCalendar;
+
+  /// Button that creates and shares the export file (verb)
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportButton;
+
+  /// PDF/XLSX cell: state of a substitution and the originally planned names
+  ///
+  /// In en, this message translates to:
+  /// **'{status} (was {names})'**
+  String exportCellReplaced(String status, String names);
+
+  /// No description provided for @exportColorsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson colors from the timetable settings'**
+  String get exportColorsSubtitle;
+
+  /// No description provided for @exportColorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Include colors'**
+  String get exportColorsTitle;
+
+  /// No description provided for @exportColumnClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get exportColumnClasses;
+
+  /// No description provided for @exportColumnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get exportColumnDate;
+
+  /// No description provided for @exportColumnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get exportColumnDay;
+
+  /// CSV/XLSX column: end time of the lesson
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get exportColumnEnd;
+
+  /// No description provided for @exportColumnInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get exportColumnInfo;
+
+  /// CSV/XLSX column: lesson number(s) from the time grid, e.g. 3 or 1–2
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get exportColumnLesson;
+
+  /// No description provided for @exportColumnRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get exportColumnRooms;
+
+  /// CSV/XLSX column: start time of the lesson
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get exportColumnStart;
+
+  /// No description provided for @exportColumnStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get exportColumnStatus;
+
+  /// No description provided for @exportColumnSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get exportColumnSubject;
+
+  /// CSV/XLSX column: long name of the subject
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (long)'**
+  String get exportColumnSubjectLong;
+
+  /// No description provided for @exportColumnTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers'**
+  String get exportColumnTeachers;
+
+  /// No description provided for @exportDownloadIcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Download .ics'**
+  String get exportDownloadIcs;
+
+  /// No description provided for @exportErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportErrorFailed(String error);
+
+  /// No description provided for @exportErrorLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the timetable'**
+  String get exportErrorLoad;
+
+  /// No description provided for @exportErrorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection – could not load the timetable.'**
+  String get exportErrorNoConnection;
+
+  /// No description provided for @exportErrorNoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons to export'**
+  String get exportErrorNoLessons;
+
+  /// Calendar event title of a cancelled lesson
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: {title}'**
+  String exportEventCancelled(String title);
+
+  /// No description provided for @exportEventClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes: {names}'**
+  String exportEventClasses(String names);
+
+  /// No description provided for @exportEventExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam: {title}'**
+  String exportEventExam(String title);
+
+  /// Calendar event description: the originally planned teachers/rooms of a substitution
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of: {names}'**
+  String exportEventInsteadOf(String names);
+
+  /// Calendar event description: the lesson numbers
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {numbers}'**
+  String exportEventLessonNumbers(String numbers);
+
+  /// No description provided for @exportEventSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject: {subject}'**
+  String exportEventSubject(String subject);
+
+  /// No description provided for @exportEventTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers: {names}'**
+  String exportEventTeachers(String names);
+
+  /// Calendar event title of a lesson without subject or title
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get exportEventUntitled;
+
+  /// Export format chip: iCalendar file
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar (.ics)'**
+  String get exportFormatCalendar;
+
+  /// No description provided for @exportIcsRegularHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly repeating events until the end of the school year, holidays left out.'**
+  String get exportIcsRegularHint;
+
+  /// No description provided for @exportIcsWeekHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One event per lesson; cancelled lessons are marked as cancelled.'**
+  String get exportIcsWeekHint;
+
+  /// No description provided for @exportLandscapeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A4, one page'**
+  String get exportLandscapeSubtitle;
+
+  /// PDF page orientation switch
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get exportLandscapeTitle;
+
+  /// No description provided for @exportNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get exportNextWeek;
+
+  /// No description provided for @exportPdfFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported with better-betteruntis · {date}'**
+  String exportPdfFooter(String date);
+
+  /// No description provided for @exportPickWeekHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day of the week'**
+  String get exportPickWeekHelp;
+
+  /// No description provided for @exportPreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get exportPreviousWeek;
+
+  /// No description provided for @exportProgressBuildingRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Building regular timetable…'**
+  String get exportProgressBuildingRegular;
+
+  /// No description provided for @exportProgressCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating {format}…'**
+  String exportProgressCreating(String format);
+
+  /// No description provided for @exportProgressDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get exportProgressDownloading;
+
+  /// No description provided for @exportProgressExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting…'**
+  String get exportProgressExporting;
+
+  /// No description provided for @exportProgressLoadingWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading week…'**
+  String get exportProgressLoadingWeek;
+
+  /// No description provided for @exportProgressLoadingWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading week {current} of {total}…'**
+  String exportProgressLoadingWeekOf(int current, int total);
+
+  /// No description provided for @exportProgressPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get exportProgressPreparing;
+
+  /// No description provided for @exportProgressSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing…'**
+  String get exportProgressSharing;
+
+  /// No description provided for @exportRegularHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The usual weekly timetable without substitutions or cancellations, derived from the next {weeks} weeks.'**
+  String exportRegularHint(int weeks);
+
+  /// The usual weekly timetable without substitutions: export option and title of such an export
+  ///
+  /// In en, this message translates to:
+  /// **'Regular timetable'**
+  String get exportRegularTimetable;
+
+  /// No description provided for @exportSectionFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get exportSectionFormat;
+
+  /// CSV field separator (comma or semicolon)
+  ///
+  /// In en, this message translates to:
+  /// **'Separator'**
+  String get exportSectionSeparator;
+
+  /// Export sheet section: what to export (regular timetable or a specific week)
+  ///
+  /// In en, this message translates to:
+  /// **'What'**
+  String get exportSectionWhat;
+
+  /// No description provided for @exportSeparatorComma.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma ( , )'**
+  String get exportSeparatorComma;
+
+  /// No description provided for @exportSeparatorSemicolon.
+  ///
+  /// In en, this message translates to:
+  /// **'Semicolon ( ; )'**
+  String get exportSeparatorSemicolon;
+
+  /// Name of the XLSX sheet with one row per lesson
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get exportSheetLessons;
+
+  /// Name of the XLSX sheet with the timetable grid
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get exportSheetTimetable;
+
+  /// No description provided for @exportSpecificWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific week'**
+  String get exportSpecificWeek;
+
+  /// State of a lesson in an export: the lesson is cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get exportStatusCancelled;
+
+  /// No description provided for @exportStatusExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get exportStatusExam;
+
+  /// State of a lesson in an export (CSV column, PDF/XLSX cell): takes place as planned
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get exportStatusRegular;
+
+  /// No description provided for @exportStatusSubstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitution'**
+  String get exportStatusSubstitution;
+
+  /// No description provided for @exportTextSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Font sizes, bold subject and centering from the timetable settings'**
+  String get exportTextSubtitle;
+
+  /// No description provided for @exportTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use text settings'**
+  String get exportTextTitle;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export timetable'**
+  String get exportTitle;
 
   /// Title of the absences screen and its side-menu entry.
   ///
@@ -859,6 +1291,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome to'**
   String get loginWelcomeTo;
+
+  /// A cancellation/substitution was withdrawn
+  ///
+  /// In en, this message translates to:
+  /// **'{lesson} takes place as planned'**
+  String notificationsAsPlanned(String lesson);
+
+  /// No description provided for @notificationsAsPlannedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your timetable is as planned.'**
+  String get notificationsAsPlannedBody;
+
+  /// No description provided for @notificationsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{lesson} cancelled'**
+  String notificationsCancelled(String lesson);
+
+  /// No description provided for @notificationsChangeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String notificationsChangeCount(int count);
+
+  /// No description provided for @notificationsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{lesson} changed'**
+  String notificationsChanged(String lesson);
+
+  /// Android notification channel name
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get notificationsChannelChanges;
+
+  /// No description provided for @notificationsChannelChangesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitutions, cancellations, room changes and new messages'**
+  String get notificationsChannelChangesDescription;
+
+  /// Android notification channel name
+  ///
+  /// In en, this message translates to:
+  /// **'Daily summary and reminders'**
+  String get notificationsChannelDaily;
+
+  /// No description provided for @notificationsChannelDailyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s changes and tests, and reminders about tests and homework, at the time you chose'**
+  String get notificationsChannelDailyDescription;
+
+  /// Title of the reminders notification (upcoming tests and homework)
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get notificationsComingUp;
+
+  /// No description provided for @notificationsElementClass.
+  ///
+  /// In en, this message translates to:
+  /// **'class'**
+  String get notificationsElementClass;
+
+  /// A teacher/room/… was removed from a lesson
+  ///
+  /// In en, this message translates to:
+  /// **'no {element} {name}'**
+  String notificationsElementRemoved(String element, String name);
+
+  /// No description provided for @notificationsElementRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'room'**
+  String get notificationsElementRoom;
+
+  /// No description provided for @notificationsElementSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'subject'**
+  String get notificationsElementSubject;
+
+  /// Kind of element in a change line, e.g. "teacher MUE → HUB"
+  ///
+  /// In en, this message translates to:
+  /// **'teacher'**
+  String get notificationsElementTeacher;
+
+  /// No description provided for @notificationsExtraLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'{lesson}: extra lesson ({details})'**
+  String notificationsExtraLesson(String lesson, String details);
+
+  /// A homework without subject or text
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get notificationsHomework;
+
+  /// Name of a lesson without subject or title in a notification
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get notificationsLesson;
+
+  /// No description provided for @notificationsMessagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New message} other{{count} new messages}}'**
+  String notificationsMessagesTitle(int count);
+
+  /// Last line of a notification when lines were left out
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String notificationsMore(int count);
+
+  /// No description provided for @notificationsNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'no changes'**
+  String get notificationsNoChanges;
+
+  /// An inbox message without a subject line
+  ///
+  /// In en, this message translates to:
+  /// **'(no subject)'**
+  String get notificationsNoSubject;
+
+  /// A test or homework the user added themselves
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (own)'**
+  String notificationsOwn(String label);
+
+  /// No description provided for @notificationsReminderHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework for {day}: {label}'**
+  String notificationsReminderHomework(String day, String label);
+
+  /// No description provided for @notificationsReminderTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test {day} {time}: {label}'**
+  String notificationsReminderTest(String day, String time, String label);
+
+  /// No description provided for @notificationsSummaryTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test {time}: {label}'**
+  String notificationsSummaryTest(String time, String label);
+
+  /// An exam without subject or name
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get notificationsTest;
+
+  /// No description provided for @notificationsTestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 test} other{{count} tests}}'**
+  String notificationsTestCount(int count);
+
+  /// No description provided for @notificationsTimetableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Timetable change} other{Timetable changes}}'**
+  String notificationsTimetableTitle(int count);
 
   /// No description provided for @shellAccessibility.
   ///

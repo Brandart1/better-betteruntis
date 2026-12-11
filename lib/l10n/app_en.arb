@@ -59,6 +59,28 @@
   "@accountsTitle": {
     "description": "Title of the accounts sheet and screen; tooltip of the account button without an account."
   },
+  "appUpdateAlreadyRunning": "An update is already running.",
+  "appUpdateChecksumMismatch": "The download is damaged (checksum mismatch).",
+  "appUpdateDownloadFailed": "Download failed. Check your connection and try again.",
+  "appUpdateFailed": "Update failed.",
+  "appUpdateFailedDetail": "Update failed: {detail}.",
+  "@appUpdateFailedDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateInstallFailed": "Installation failed.",
+  "appUpdateInstallFailedDetail": "Installation failed: {detail}.",
+  "@appUpdateInstallFailedDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNoChecksum": "This release has no checksum, so it can't be installed safely from the app. Download it from GitHub instead.",
   "commonCancel": "Cancel",
   "commonClose": "Close",
   "commonContinue": "Continue",
@@ -66,6 +88,227 @@
   "commonOpen": "Open",
   "commonReset": "Reset",
   "commonTryAgain": "Try again",
+  "exportAddToCalendar": "Add to calendar",
+  "exportButton": "Export",
+  "@exportButton": {
+    "description": "Button that creates and shares the export file (verb)"
+  },
+  "exportCellReplaced": "{status} (was {names})",
+  "@exportCellReplaced": {
+    "description": "PDF/XLSX cell: state of a substitution and the originally planned names",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Substitution"
+      },
+      "names": {
+        "type": "String",
+        "example": "HUB"
+      }
+    }
+  },
+  "exportColorsSubtitle": "Lesson colors from the timetable settings",
+  "exportColorsTitle": "Include colors",
+  "exportColumnClasses": "Classes",
+  "exportColumnDate": "Date",
+  "exportColumnDay": "Day",
+  "exportColumnEnd": "End",
+  "@exportColumnEnd": {
+    "description": "CSV/XLSX column: end time of the lesson"
+  },
+  "exportColumnInfo": "Info",
+  "exportColumnLesson": "Lesson",
+  "@exportColumnLesson": {
+    "description": "CSV/XLSX column: lesson number(s) from the time grid, e.g. 3 or 1–2"
+  },
+  "exportColumnRooms": "Rooms",
+  "exportColumnStart": "Start",
+  "@exportColumnStart": {
+    "description": "CSV/XLSX column: start time of the lesson"
+  },
+  "exportColumnStatus": "Status",
+  "exportColumnSubject": "Subject",
+  "exportColumnSubjectLong": "Subject (long)",
+  "@exportColumnSubjectLong": {
+    "description": "CSV/XLSX column: long name of the subject"
+  },
+  "exportColumnTeachers": "Teachers",
+  "exportDownloadIcs": "Download .ics",
+  "exportErrorFailed": "Export failed: {error}",
+  "@exportErrorFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportErrorLoad": "Could not load the timetable",
+  "exportErrorNoConnection": "No connection – could not load the timetable.",
+  "exportErrorNoLessons": "No lessons to export",
+  "exportEventCancelled": "Cancelled: {title}",
+  "@exportEventCancelled": {
+    "description": "Calendar event title of a cancelled lesson",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Mathematics"
+      }
+    }
+  },
+  "exportEventClasses": "Classes: {names}",
+  "@exportEventClasses": {
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "1A, 2B"
+      }
+    }
+  },
+  "exportEventExam": "Exam: {title}",
+  "@exportEventExam": {
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Mathematics"
+      }
+    }
+  },
+  "exportEventInsteadOf": "Instead of: {names}",
+  "@exportEventInsteadOf": {
+    "description": "Calendar event description: the originally planned teachers/rooms of a substitution",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "HUB, R1"
+      }
+    }
+  },
+  "exportEventLessonNumbers": "Lesson {numbers}",
+  "@exportEventLessonNumbers": {
+    "description": "Calendar event description: the lesson numbers",
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "1–2"
+      }
+    }
+  },
+  "exportEventSubject": "Subject: {subject}",
+  "@exportEventSubject": {
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "exportEventTeachers": "Teachers: {names}",
+  "@exportEventTeachers": {
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "MUE (Anna Müller)"
+      }
+    }
+  },
+  "exportEventUntitled": "Lesson",
+  "@exportEventUntitled": {
+    "description": "Calendar event title of a lesson without subject or title"
+  },
+  "exportFormatCalendar": "Calendar (.ics)",
+  "@exportFormatCalendar": {
+    "description": "Export format chip: iCalendar file"
+  },
+  "exportIcsRegularHint": "Weekly repeating events until the end of the school year, holidays left out.",
+  "exportIcsWeekHint": "One event per lesson; cancelled lessons are marked as cancelled.",
+  "exportLandscapeSubtitle": "A4, one page",
+  "exportLandscapeTitle": "Landscape",
+  "@exportLandscapeTitle": {
+    "description": "PDF page orientation switch"
+  },
+  "exportNextWeek": "Next week",
+  "exportPdfFooter": "Exported with better-betteruntis · {date}",
+  "@exportPdfFooter": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14 Nov 2026, 08:15"
+      }
+    }
+  },
+  "exportPickWeekHelp": "Pick a day of the week",
+  "exportPreviousWeek": "Previous week",
+  "exportProgressBuildingRegular": "Building regular timetable…",
+  "exportProgressCreating": "Creating {format}…",
+  "@exportProgressCreating": {
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "PDF"
+      }
+    }
+  },
+  "exportProgressDownloading": "Downloading…",
+  "exportProgressExporting": "Exporting…",
+  "exportProgressLoadingWeek": "Loading week…",
+  "exportProgressLoadingWeekOf": "Loading week {current} of {total}…",
+  "@exportProgressLoadingWeekOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportProgressPreparing": "Preparing…",
+  "exportProgressSharing": "Sharing…",
+  "exportRegularHint": "The usual weekly timetable without substitutions or cancellations, derived from the next {weeks} weeks.",
+  "@exportRegularHint": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "exportRegularTimetable": "Regular timetable",
+  "@exportRegularTimetable": {
+    "description": "The usual weekly timetable without substitutions: export option and title of such an export"
+  },
+  "exportSectionFormat": "Format",
+  "exportSectionSeparator": "Separator",
+  "@exportSectionSeparator": {
+    "description": "CSV field separator (comma or semicolon)"
+  },
+  "exportSectionWhat": "What",
+  "@exportSectionWhat": {
+    "description": "Export sheet section: what to export (regular timetable or a specific week)"
+  },
+  "exportSeparatorComma": "Comma ( , )",
+  "exportSeparatorSemicolon": "Semicolon ( ; )",
+  "exportSheetLessons": "Lessons",
+  "@exportSheetLessons": {
+    "description": "Name of the XLSX sheet with one row per lesson"
+  },
+  "exportSheetTimetable": "Timetable",
+  "@exportSheetTimetable": {
+    "description": "Name of the XLSX sheet with the timetable grid"
+  },
+  "exportSpecificWeek": "Specific week",
+  "exportStatusCancelled": "Cancelled",
+  "@exportStatusCancelled": {
+    "description": "State of a lesson in an export: the lesson is cancelled"
+  },
+  "exportStatusExam": "Exam",
+  "exportStatusRegular": "Regular",
+  "@exportStatusRegular": {
+    "description": "State of a lesson in an export (CSV column, PDF/XLSX cell): takes place as planned"
+  },
+  "exportStatusSubstitution": "Substitution",
+  "exportTextSubtitle": "Font sizes, bold subject and centering from the timetable settings",
+  "exportTextTitle": "Use text settings",
+  "exportTitle": "Export timetable",
   "infocenterTabAbsences": "Absences",
   "@infocenterTabAbsences": {
     "description": "Title of the absences screen and its side-menu entry."
@@ -262,6 +505,194 @@
   "loginWelcomeTo": "Welcome to",
   "@loginWelcomeTo": {
     "description": "Welcome screen, line above the app name \"BetterBetterUntis\"."
+  },
+  "notificationsAsPlanned": "{lesson} takes place as planned",
+  "@notificationsAsPlanned": {
+    "description": "A cancellation/substitution was withdrawn",
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "notificationsAsPlannedBody": "Your timetable is as planned.",
+  "notificationsCancelled": "{lesson} cancelled",
+  "@notificationsCancelled": {
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "notificationsChangeCount": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@notificationsChangeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsChanged": "{lesson} changed",
+  "@notificationsChanged": {
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "M"
+      }
+    }
+  },
+  "notificationsChannelChanges": "Changes",
+  "@notificationsChannelChanges": {
+    "description": "Android notification channel name"
+  },
+  "notificationsChannelChangesDescription": "Substitutions, cancellations, room changes and new messages",
+  "notificationsChannelDaily": "Daily summary and reminders",
+  "@notificationsChannelDaily": {
+    "description": "Android notification channel name"
+  },
+  "notificationsChannelDailyDescription": "Today's changes and tests, and reminders about tests and homework, at the time you chose",
+  "notificationsComingUp": "Coming up",
+  "@notificationsComingUp": {
+    "description": "Title of the reminders notification (upcoming tests and homework)"
+  },
+  "notificationsElementClass": "class",
+  "notificationsElementRemoved": "no {element} {name}",
+  "@notificationsElementRemoved": {
+    "description": "A teacher/room/… was removed from a lesson",
+    "placeholders": {
+      "element": {
+        "type": "String",
+        "example": "room"
+      },
+      "name": {
+        "type": "String",
+        "example": "R1"
+      }
+    }
+  },
+  "notificationsElementRoom": "room",
+  "notificationsElementSubject": "subject",
+  "notificationsElementTeacher": "teacher",
+  "@notificationsElementTeacher": {
+    "description": "Kind of element in a change line, e.g. \"teacher MUE → HUB\""
+  },
+  "notificationsExtraLesson": "{lesson}: extra lesson ({details})",
+  "@notificationsExtraLesson": {
+    "placeholders": {
+      "lesson": {
+        "type": "String",
+        "example": "PH"
+      },
+      "details": {
+        "type": "String",
+        "example": "teacher MUE, room R1"
+      }
+    }
+  },
+  "notificationsHomework": "Homework",
+  "@notificationsHomework": {
+    "description": "A homework without subject or text"
+  },
+  "notificationsLesson": "Lesson",
+  "@notificationsLesson": {
+    "description": "Name of a lesson without subject or title in a notification"
+  },
+  "notificationsMessagesTitle": "{count, plural, =1{New message} other{{count} new messages}}",
+  "@notificationsMessagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMore": "+{count} more",
+  "@notificationsMore": {
+    "description": "Last line of a notification when lines were left out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsNoChanges": "no changes",
+  "notificationsNoSubject": "(no subject)",
+  "@notificationsNoSubject": {
+    "description": "An inbox message without a subject line"
+  },
+  "notificationsOwn": "{label} (own)",
+  "@notificationsOwn": {
+    "description": "A test or homework the user added themselves",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Maths"
+      }
+    }
+  },
+  "notificationsReminderHomework": "Homework for {day}: {label}",
+  "@notificationsReminderHomework": {
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue 18.11."
+      },
+      "label": {
+        "type": "String",
+        "example": "English: p. 34"
+      }
+    }
+  },
+  "notificationsReminderTest": "Test {day} {time}: {label}",
+  "@notificationsReminderTest": {
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Tue 18.11."
+      },
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "label": {
+        "type": "String",
+        "example": "Maths"
+      }
+    }
+  },
+  "notificationsSummaryTest": "Test {time}: {label}",
+  "@notificationsSummaryTest": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "label": {
+        "type": "String",
+        "example": "Maths · Schularbeit"
+      }
+    }
+  },
+  "notificationsTest": "Test",
+  "@notificationsTest": {
+    "description": "An exam without subject or name"
+  },
+  "notificationsTestCount": "{count, plural, =1{1 test} other{{count} tests}}",
+  "@notificationsTestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsTimetableTitle": "{count, plural, =1{Timetable change} other{Timetable changes}}",
+  "@notificationsTimetableTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "shellAccessibility": "Accessibility",
   "shellBrowseAddFavourite": "Add to favourites",

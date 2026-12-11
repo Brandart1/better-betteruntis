@@ -5,6 +5,7 @@ library;
 
 import 'dart:async';
 
+import '../l10n/l10n.dart';
 import 'info.dart';
 import 'interfaces.dart';
 import 'models.dart';
@@ -73,13 +74,18 @@ bool isNotableChange(Period p) {
 /// [withRegular]: also every other lesson as a [ChangeItem.regular] item
 /// ("M takes place as planned"), so a change that was withdrawn is
 /// announced (see [diffChanges]).
+///
+/// Texts in [l]'s language (the system's when null); keys and signatures
+/// never depend on the language.
 List<ChangeItem> timetableChanges(
   Iterable<Period> periods,
   NameResolver names, {
   required List<DateTime> days,
   required DateTime now,
   bool withRegular = false,
+  AppLocalizations? l,
 }) {
+  final l10n = l ?? systemL10n();
   final wanted = {for (final d in days) ymd(d)};
   final out = <ChangeItem>[];
   final sorted = periods.toList()..sort((a, b) => a.start.compareTo(b.start));
@@ -92,7 +98,7 @@ List<ChangeItem> timetableChanges(
           ChangeItem(
             key: '$day|${p.id}',
             signature: '',
-            text: '${lessonLabel(p, names)} takes place as planned',
+            text: l10n.notificationsAsPlanned(lessonLabel(p, names, l10n)),
             start: p.start,
             end: p.end,
             regular: true,
@@ -105,7 +111,7 @@ List<ChangeItem> timetableChanges(
       ChangeItem(
         key: '$day|${p.id}',
         signature: _signature(p),
-        text: describeChange(p, names),
+        text: describeChange(p, names, l10n),
         start: p.start,
         end: p.end,
       ),
@@ -128,15 +134,18 @@ String _signature(Period p) {
   ].join('|');
 }
 
-/// The lesson's subjects ("M", "D/E"), else its title, else "Lesson".
-String lessonLabel(Period p, NameResolver names) {
+/// The lesson's subjects ("M", "D/E"), else its title, else "Lesson" (in
+/// [l]'s language, the system's when null).
+String lessonLabel(Period p, NameResolver names, [AppLocalizations? l]) {
   final subjects = [
     for (final e in p.ofType(ElementType.subject))
       if (e.id != 0 || e.orgId != 0) _shortName(names, e),
   ];
   return subjects.isNotEmpty
       ? subjects.join('/')
-      : (p.customTitle.isNotEmpty ? p.customTitle : 'Lesson');
+      : (p.customTitle.isNotEmpty
+            ? p.customTitle
+            : (l ?? systemL10n()).notificationsLesson);
 }
 
 String _shortName(NameResolver names, ElementRef e, {bool original = false}) {
@@ -145,16 +154,18 @@ String _shortName(NameResolver names, ElementRef e, {bool original = false}) {
 }
 
 /// E.g. "M cancelled", "D: teacher MUE → HUB, room R1 → R7",
-/// "PH: extra lesson – Supplierung".
-String describeChange(Period p, NameResolver names) {
+/// "PH: extra lesson – Supplierung". In [l]'s language (the system's when
+/// null).
+String describeChange(Period p, NameResolver names, [AppLocalizations? l]) {
+  final l10n = l ?? systemL10n();
   String nameOf(ElementRef e, {bool original = false}) =>
       _shortName(names, e, original: original);
 
-  final what = lessonLabel(p, names);
+  final what = lessonLabel(p, names, l10n);
   final note = p.substitutionText.trim();
   String withNote(String s) => note.isEmpty ? s : '$s – $note';
 
-  if (p.isCancelled) return withNote('$what cancelled');
+  if (p.isCancelled) return withNote(l10n.notificationsCancelled(what));
 
   final parts = <String>[];
   for (final type in const [
@@ -164,17 +175,19 @@ String describeChange(Period p, NameResolver names) {
     ElementType.klasse,
   ]) {
     final label = switch (type) {
-      ElementType.teacher => 'teacher',
-      ElementType.room => 'room',
-      ElementType.subject => 'subject',
-      _ => 'class',
+      ElementType.teacher => l10n.notificationsElementTeacher,
+      ElementType.room => l10n.notificationsElementRoom,
+      ElementType.subject => l10n.notificationsElementSubject,
+      _ => l10n.notificationsElementClass,
     };
     for (final e in p.ofType(type)) {
       switch (e.change) {
         case ElementChange.substituted:
           parts.add('$label ${nameOf(e, original: true)} → ${nameOf(e)}');
         case ElementChange.removed:
-          parts.add('no $label ${nameOf(e, original: true)}');
+          parts.add(
+            l10n.notificationsElementRemoved(label, nameOf(e, original: true)),
+          );
         case ElementChange.added:
           // An added lesson lists all its elements as added; say it once.
           if (type == ElementType.teacher || type == ElementType.room) {
@@ -193,15 +206,22 @@ String describeChange(Period p, NameResolver names) {
             e.change == ElementChange.regular,
       ) &&
       p.elements.any((e) => e.change == ElementChange.added);
-  if (parts.isEmpty) return withNote('$what changed');
-  if (added) return withNote('$what: extra lesson (${parts.join(', ')})');
+  if (parts.isEmpty) return withNote(l10n.notificationsChanged(what));
+  if (added) {
+    return withNote(l10n.notificationsExtraLesson(what, parts.join(', ')));
+  }
   return withNote('$what: ${parts.join(', ')}');
 }
 
 /// Body lines for timetable changes: one per lesson, consecutive lessons
 /// with the same change merged ("Tue 18.11. 08:00–09:40: M cancelled").
-/// [withDay] false: without the date (the summary of one day).
-List<String> timetableLines(List<ChangeItem> fresh, {bool withDay = true}) {
+/// [withDay] false: without the date (the summary of one day). Weekdays in
+/// [l]'s language (the system's when null).
+List<String> timetableLines(
+  List<ChangeItem> fresh, {
+  bool withDay = true,
+  AppLocalizations? l,
+}) {
   final items = [
     ...fresh,
   ]..sort((a, b) => (a.start ?? DateTime(0)).compareTo(b.start ?? DateTime(0)));
@@ -215,7 +235,7 @@ List<String> timetableLines(List<ChangeItem> fresh, {bool withDay = true}) {
     lines.add(
       s == null
           ? f.text
-          : '${withDay ? '${shortDay(s)} ' : ''}'
+          : '${withDay ? '${shortDay(s, l)} ' : ''}'
                 '${hhmm(s)}–${hhmm(end ?? f.end ?? s)}: ${f.text}',
     );
   }
@@ -311,8 +331,7 @@ class TimetableChangeSource extends ChangeSource {
   }
 
   @override
-  String title(int count) =>
-      count == 1 ? 'Timetable change' : 'Timetable changes';
+  String title(int count) => systemL10n().notificationsTimetableTitle(count);
 
   @override
   List<String> lines(List<ChangeItem> fresh) => timetableLines(fresh);
@@ -334,18 +353,27 @@ class TimetableChangeSource extends ChangeSource {
 // ---- Messages -------------------------------------------------------------------
 
 /// All inbox messages as items; read ones are only recorded (silent).
-List<ChangeItem> messageChanges(Iterable<InboxMessage> inbox) => [
-  for (final m in inbox)
-    ChangeItem(
-      key: '${m.id}',
-      signature: '',
-      text: [
-        if (m.sender.trim().isNotEmpty) '${m.sender.trim()}: ',
-        m.subject.trim().isEmpty ? '(no subject)' : m.subject.trim(),
-      ].join(),
-      silent: m.isRead,
-    ),
-];
+/// Texts in [l]'s language (the system's when null).
+List<ChangeItem> messageChanges(
+  Iterable<InboxMessage> inbox, {
+  AppLocalizations? l,
+}) {
+  final l10n = l ?? systemL10n();
+  return [
+    for (final m in inbox)
+      ChangeItem(
+        key: '${m.id}',
+        signature: '',
+        text: [
+          if (m.sender.trim().isNotEmpty) '${m.sender.trim()}: ',
+          m.subject.trim().isEmpty
+              ? l10n.notificationsNoSubject
+              : m.subject.trim(),
+        ].join(),
+        silent: m.isRead,
+      ),
+  ];
+}
 
 /// New, unread messages in the REST inbox.
 class MessageChangeSource extends ChangeSource {
@@ -378,7 +406,7 @@ class MessageChangeSource extends ChangeSource {
   }
 
   @override
-  String title(int count) => count == 1 ? 'New message' : '$count new messages';
+  String title(int count) => systemL10n().notificationsMessagesTitle(count);
 
   @override
   NotificationTarget target(Account account, List<ChangeItem> fresh) =>
