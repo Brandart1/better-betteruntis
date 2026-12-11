@@ -249,6 +249,56 @@ void main() {
         expect(failed.single.id, 1);
       },
     );
+
+    test('a working REST exam endpoint survives one failed call; '
+        'one that never worked is retried later', () async {
+      var restStatus = 200;
+      handler = (r) {
+        if (r.rpcMethod == 'getExams2017') {
+          return rpc({
+            'exams': [
+              {'id': 1, 'startDateTime': '2026-11-20T08:00'},
+            ],
+          });
+        }
+        if (r.uri.path.contains('/exams/')) {
+          return (
+            status: restStatus,
+            body: restStatus == 200
+                ? {
+                    'examsFuture': [restExam(1, '2026-11-20T08:00:00')],
+                  }
+                : {'errors': 'no'},
+          );
+        }
+        return rpc({'token': 't'});
+      };
+      Future<List<ExamItem>> load() => api.exams(
+        host: host,
+        school: schoolName,
+        auth: creds,
+        target: const TimetableTarget(ElementType.student, 7),
+        start: DateTime(2026, 11, 1),
+        end: DateTime(2026, 11, 30),
+      );
+      int restCalls() =>
+          adapter.requests.where((r) => r.uri.path.contains('/exams/')).length;
+
+      expect((await load()).single.examType, 'Schularbeit');
+      restStatus = 500;
+      expect((await load()).single.examType, '');
+      restStatus = 200;
+      expect((await load()).single.examType, 'Schularbeit');
+
+      // A fresh session where both endpoints fail: not asked again at once.
+      api = UntisApiImpl(dio: Dio()..httpClientAdapter = adapter);
+      restStatus = 500;
+      await load();
+      final calls = restCalls();
+      restStatus = 200;
+      expect((await load()).single.examType, '');
+      expect(restCalls(), calls);
+    });
   });
 
   group('absences', () {

@@ -451,10 +451,15 @@ class UntisApiImpl implements FullUntisApi {
     ]);
   }
 
-  /// Which exam endpoint answered per `host|school|user` ('for-student',
-  /// 'for-guardian', or 'none' once both failed: not asked again this
-  /// session).
+  /// Which exam endpoint answered per `host|school|user` ('for-student' or
+  /// 'for-guardian'). Once one answered it stays: a later failure (5xx, 429,
+  /// expired token) only skips that call.
   final _restExamMode = <String, String>{};
+
+  /// When both endpoints last failed for a `host|school|user` that never
+  /// had a working one: not asked again for [_restExamRetry].
+  final _restExamNone = <String, DateTime>{};
+  static const _restExamRetry = Duration(hours: 1);
 
   Future<List<ExamItem>> _restExams(
     String host,
@@ -465,7 +470,12 @@ class UntisApiImpl implements FullUntisApi {
   ) async {
     final key = '$host|$school|${auth.username}';
     final mode = _restExamMode[key];
-    if (mode == 'none') return const [];
+    final none = _restExamNone[key];
+    if (mode == null &&
+        none != null &&
+        DateTime.now().difference(none) < _restExamRetry) {
+      return const [];
+    }
     final query = '?start=${_ymd(start)}&end=${_ymd(end)}';
     for (final kind
         in mode == null ? const ['for-student', 'for-guardian'] : [mode]) {
@@ -485,7 +495,7 @@ class UntisApiImpl implements FullUntisApi {
         if (e.isNetwork || e.isTimeout) return const [];
       } catch (_) {}
     }
-    _restExamMode[key] = 'none';
+    if (mode == null) _restExamNone[key] = DateTime.now();
     return const [];
   }
 
