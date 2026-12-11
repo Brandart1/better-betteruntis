@@ -24,20 +24,6 @@ import '../helpers/fake_untis_server.dart' show Adapter, Req, Resp, rpc;
 import '../helpers/teacher_fixtures.dart';
 
 /// The demo teacher as class teacher of 9b (id 1).
-Account classTeacher() {
-  final t = teacherAccount();
-  return Account(
-    id: t.id,
-    school: t.school,
-    username: t.username,
-    anonymous: false,
-    displayName: t.displayName,
-    elementType: t.elementType,
-    elementId: t.elementId,
-    klassenIds: const [1],
-  );
-}
-
 /// The demo API, but without getClassregData2017.
 class _NoClassregData extends FakeUntisApi {
   _NoClassregData() : super(latency: Duration.zero);
@@ -241,16 +227,24 @@ void main() {
 
     setUp(() {
       api = FakeUntisApi(latency: Duration.zero);
-      accounts = InMemoryAccountRepository(initial: [classTeacher()]);
+      accounts = InMemoryAccountRepository(
+        initial: [
+          teacherAccount(leadsClasses: const [1]),
+        ],
+      );
       accounts.secrets['teacher'] = 'S';
       seed(api);
     });
 
     test('classes: the led ones by name; none without klassenIds', () async {
       final repo = repoFor(api);
-      expect((await repo.classes(classTeacher())).map((c) => c.name), ['9b']);
+      expect(
+        (await repo.classes(teacherAccount(leadsClasses: const [1])))
+            .map((c) => c.name),
+        ['9b'],
+      );
       expect(await repo.classes(teacherAccount()), isEmpty);
-      expect(leadsClass(classTeacher()), isTrue);
+      expect(leadsClass(teacherAccount(leadsClasses: const [1])), isTrue);
       expect(leadsClass(teacherAccount()), isFalse);
       expect(leadsClass(demoAccount()), isFalse);
     });
@@ -260,7 +254,7 @@ void main() {
       () async {
         final repo = repoFor(api);
         final d = await repo.dashboard(
-          classTeacher(),
+          teacherAccount(leadsClasses: const [1]),
           const ExcuseClass(id: 1, name: '9b'),
         );
         expect(api.classLeadCalls, [1]);
@@ -284,8 +278,10 @@ void main() {
     test('no getClassregData2017: absences from the Excuses list', () async {
       final fake = _NoClassregData();
       seed(fake);
-      final d = await repoFor(fake)
-          .dashboard(classTeacher(), const ExcuseClass(id: 1, name: '9b'));
+      final d = await repoFor(fake).dashboard(
+        teacherAccount(leadsClasses: const [1]),
+        const ExcuseClass(id: 1, name: '9b'),
+      );
       expect(d.eventsAvailable, isFalse);
       expect(d.events, isEmpty);
       expect(d.open.any((a) => a.id == 42), isTrue);
@@ -308,7 +304,9 @@ void main() {
     );
 
     testWidgets('dashboard: excuse an open absence from it', (t) async {
-      await t.pumpWidget(app(repoFor(api), classTeacher()));
+      await t.pumpWidget(
+        app(repoFor(api), teacherAccount(leadsClasses: const [1])),
+      );
       await t.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('classlead-class-name')),

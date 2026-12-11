@@ -11,7 +11,12 @@ import 'package:better_betteruntis/dev/fake_timetable.dart';
 const creds = UntisCredentials.user('teacher', 'JBSWY3DPEHPK3PXP');
 const host = 'demo.webuntis.com';
 
-Account teacherAccount() {
+/// The demo teacher. [leadsClasses] are the classes the teacher leads (the
+/// user data's klassenIds; non-empty means a class teacher).
+Account teacherAccount({
+  List<int> leadsClasses = const [],
+  Set<String> rights = const {},
+}) {
   final d = demoAccount();
   return Account(
     id: 'teacher',
@@ -21,6 +26,8 @@ Account teacherAccount() {
     displayName: 'Demo Teacher',
     elementType: ElementType.teacher,
     elementId: FakeUntisApi.demoTeacherId,
+    klassenIds: leadsClasses,
+    rights: rights,
   );
 }
 

@@ -206,13 +206,21 @@ describe("session check", () => {
   it("RL_SYNC is per identity: more sessions don't buy more requests", async () => {
     const s = await login(freshUser());
     const s2 = await login(s.body.identity.userId);
-    let status = 0;
-    for (let i = 0; i < 125 && status !== 429; i++) {
-      status = (await call(req("GET", "/api/sync/notes?since=999999", { token: s.token }))).status;
+    // The limiter's 60 s window can roll over between the request that hits
+    // the limit and the next one (it failed CI once with 200 for s2), so
+    // drive s into the limit again and recheck s2 a few times. Each run is
+    // "until blocked" with room for one rollover inside the loop.
+    let s2Status = 0;
+    for (let attempt = 0; attempt < 3 && s2Status !== 429; attempt++) {
+      let status = 0;
+      for (let i = 0; i < 250 && status !== 429; i++) {
+        status = (await call(req("GET", "/api/sync/notes?since=999999", { token: s.token }))).status;
+      }
+      expect(status).toBe(429);
+      // Another session of the same identity is limited too; other users aren't.
+      s2Status = (await call(req("GET", "/api/sync/notes", { token: s2.token }))).status;
     }
-    expect(status).toBe(429);
-    // Another session of the same identity is limited too; other users aren't.
-    expect((await call(req("GET", "/api/sync/notes", { token: s2.token }))).status).toBe(429);
+    expect(s2Status).toBe(429);
     const other = await login(freshUser());
     expect((await call(req("GET", "/api/sync/notes", { token: other.token }))).status).toBe(200);
   });

@@ -17,22 +17,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/teacher_fixtures.dart' show teacherAccount;
 import '../helpers/fake_untis_server.dart' show Adapter, rpc;
 
 const creds = UntisCredentials.user('teacher', 'JBSWY3DPEHPK3PXP');
-
-Account teacherAccount() {
-  final d = demoAccount();
-  return Account(
-    id: 'teacher',
-    school: d.school,
-    username: 'teacher',
-    anonymous: false,
-    displayName: 'Demo Teacher',
-    elementType: ElementType.teacher,
-    elementId: FakeUntisApi.demoTeacherId,
-  );
-}
 
 Period lesson(
   int id,

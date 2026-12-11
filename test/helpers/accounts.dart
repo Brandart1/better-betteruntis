@@ -33,3 +33,23 @@ Account pupilAccount({bool anonymous = false}) {
     elementId: 1001,
   );
 }
+
+/// The demo account (same identity and element as `demoAccount()`) with the
+/// given [rights]; [anonymous] makes it the school's anonymous login.
+Account demoAccountWith({
+  Set<String> rights = const {},
+  bool anonymous = false,
+}) {
+  final d = demoAccount();
+  return Account(
+    id: d.id,
+    school: d.school,
+    username: anonymous ? '#anonymous#' : d.username,
+    anonymous: anonymous,
+    displayName: d.displayName,
+    elementType: d.elementType,
+    elementId: d.elementId,
+    klassenIds: d.klassenIds,
+    rights: rights,
+  );
+}

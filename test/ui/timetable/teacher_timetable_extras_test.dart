@@ -31,23 +31,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/teacher_fixtures.dart' show teacherAccount;
 import '../../data/fixtures.dart' show memoryDb;
 
 const me = FakeUntisApi.demoTeacherId;
 const creds = UntisCredentials.user('teacher', 'S');
-
-Account teacherAccount() {
-  final d = demoAccount();
-  return Account(
-    id: 'teacher',
-    school: d.school, // demo.invalid: RoutingUntisApi sends it to the demo
-    username: 'teacher',
-    anonymous: false,
-    displayName: 'Demo Teacher',
-    elementType: ElementType.teacher,
-    elementId: me,
-  );
-}
 
 NameResolver demoSchoolNames() => NameResolverImpl(
   elements: FakeUntisApi.demoMasterData.elements,
