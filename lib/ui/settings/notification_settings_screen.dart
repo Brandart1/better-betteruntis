@@ -151,6 +151,13 @@ class _NotificationSettingsScreenState
     final how = kIsWeb
         ? 'In the browser, changes are shown inside the app while it is '
               'open (no notifications while the page is closed).'
+        : background && defaultTargetPlatform == TargetPlatform.iOS
+        ? 'The app checks when you open it, every 15 minutes while it is '
+              'open, and in the background when iOS lets it: at most every '
+              '15 minutes, usually less often (iOS decides, depending on '
+              'how often you use the app). Background checks need '
+              'Background App Refresh, don\'t run after you swipe the app '
+              'away, and only work while the phone is unlocked.'
         : background
         ? 'The app checks when you open it, every 15 minutes while it is '
               'open, and in the background every 15 minutes on school days '

@@ -10,6 +10,14 @@
 	<string>Your timetable is added to calendars you choose and kept up to date.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to scan your school's Untis QR code for login.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>io.github.brandart1.betterBetteruntis.change-check</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

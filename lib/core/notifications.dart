@@ -682,7 +682,7 @@ final backgroundSchedulerProvider = Provider<BackgroundScheduler>(
 );
 
 /// Whether this platform checks in the background while the app is closed
-/// (only Android). Shown in the settings.
+/// (Android and iOS). Shown in the settings.
 final backgroundChecksSupportedProvider = Provider<bool>((ref) => false);
 
 /// Stable notification id per account and source, below 2^30 so it is a
