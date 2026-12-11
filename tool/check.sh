@@ -69,6 +69,11 @@ run_tests() {
     /No tests ran|Compilation failed/ { print; fflush() }
   ' | tee "$log"
   grep -q 'All tests passed' "$log"; rc=$?
+  # Repeat the failed tests' names after the summary, so a `tail` shows them.
+  if grep -q '\[E\]$' "$log"; then
+    echo "FAILED TESTS:"
+    grep '\[E\]$' "$log" | sed -E 's/^[0-9:]+ \+[0-9]+( ~[0-9]+)?( -[0-9]+)?: //; s/ \[E\]$//; s/^/  /' | sort -u
+  fi
   rm -f "$log"
   return $rc
 }

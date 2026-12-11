@@ -10,19 +10,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Period _p(int id, DateTime day, {Set<PeriodFlag>? flags}) {
-  final start = DateTime(day.year, day.month, day.day, 8);
-  return Period(
-    id: id,
-    lessonId: id,
-    start: start,
-    end: start.add(const Duration(minutes: 50)),
-    elements: const [
-      ElementRef(type: ElementType.subject, id: 1, orgId: 1, inlineName: 'M'),
-    ],
-    flags: flags ?? const {PeriodFlag.regular},
-  );
-}
+import '../../helpers/periods.dart';
+
+Period _p(int id, DateTime day, {Set<PeriodFlag>? flags}) => testPeriod(
+  id: id,
+  start: DateTime(day.year, day.month, day.day, 8),
+  elements: const [
+    ElementRef(type: ElementType.subject, id: 1, orgId: 1, inlineName: 'M'),
+  ],
+  flags: flags ?? const {PeriodFlag.regular},
+);
 
 void main() {
   final cs = ColorScheme.fromSeed(seedColor: Colors.indigo);

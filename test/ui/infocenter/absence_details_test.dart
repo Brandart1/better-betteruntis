@@ -10,13 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../helpers/accounts.dart';
+import '../../helpers/periods.dart';
 
-Period lesson(int n, {bool cancelled = false}) => Period(
+Period lesson(int n, {bool cancelled = false}) => testPeriod(
   id: n,
-  lessonId: n,
-  start: DateTime(2026, 11, 13, 7 + n, 0),
-  end: DateTime(2026, 11, 13, 7 + n, 50),
-  elements: const [],
+  start: DateTime(2026, 11, 13, 7 + n),
   flags: {if (cancelled) PeriodFlag.cancelled},
 );
 

@@ -8,29 +8,14 @@ import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/settings.dart';
 import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
-import 'package:better_betteruntis/dev/fake_timetable.dart';
 import 'package:better_betteruntis/ui/shell/app_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../helpers/accounts.dart';
+import '../../helpers/router.dart';
 import '../../helpers/viewport.dart';
-
-Account account({Set<String> rights = const {}, bool anonymous = false}) {
-  final d = demoAccount();
-  return Account(
-    id: d.id,
-    school: d.school,
-    username: anonymous ? '#anonymous#' : d.username,
-    anonymous: anonymous,
-    displayName: d.displayName,
-    elementType: d.elementType,
-    elementId: d.elementId,
-    klassenIds: d.klassenIds,
-    rights: rights,
-  );
-}
 
 void main() {
   late MemorySettingsStore store;
@@ -58,28 +43,20 @@ void main() {
   }) async {
     // Tall enough that the whole (lazily built) drawer list exists.
     setViewport(tester, const Size(800, 2400));
-    Widget page(String name) => Scaffold(body: Text('page $name'));
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => Scaffold(
-            appBar: AppBar(title: const Text('home')),
-            drawer: const AppDrawer(),
-          ),
-        ),
-        for (final r in [
-          'settings',
-          'whats-new',
-          'accessibility',
-          'info/messages',
-          'info/office-hours',
-          'debug',
-        ])
-          GoRoute(path: '/$r', builder: (_, _) => page(r)),
+    final router = stubRouter(
+      home: Scaffold(
+        appBar: AppBar(title: const Text('home')),
+        drawer: const AppDrawer(),
+      ),
+      stubs: const [
+        'settings',
+        'whats-new',
+        'accessibility',
+        'info/messages',
+        'info/office-hours',
+        'debug',
       ],
     );
-    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -90,7 +67,7 @@ void main() {
             (ref) async => const AppVersion('0.5.18', '218'),
           ),
           accountRepositoryProvider.overrideWithValue(
-            InMemoryAccountRepository(initial: [acct ?? account()]),
+            InMemoryAccountRepository(initial: [acct ?? demoAccountWith()]),
           ),
         ],
         child: MaterialApp.router(routerConfig: router),
@@ -234,7 +211,7 @@ void main() {
   testWidgets('office hours: not offered when the right is missing', (
     tester,
   ) async {
-    await pump(tester, acct: account(rights: {'R_MY_ABSENCES'}));
+    await pump(tester, acct: demoAccountWith(rights: {'R_MY_ABSENCES'}));
     expect(entry('info-office-hours'), findsNothing);
     expect(entry('info-absences'), findsOneWidget);
     await tap(tester, key('drawer-edit'));
@@ -242,7 +219,7 @@ void main() {
   });
 
   testWidgets('office hours: offered when the right is there', (tester) async {
-    await pump(tester, acct: account(rights: {'R_OFFICEHOURS'}));
+    await pump(tester, acct: demoAccountWith(rights: {'R_OFFICEHOURS'}));
     expect(entry('info-office-hours'), findsOneWidget);
     expect(entry('info-absences'), findsNothing);
     await tap(tester, key('drawer-edit'));
@@ -269,7 +246,7 @@ void main() {
   testWidgets('anonymous accounts: only the messages of the info screens', (
     tester,
   ) async {
-    await pump(tester, acct: account(anonymous: true));
+    await pump(tester, acct: demoAccountWith(anonymous: true));
     expect(entry('info-messages'), findsOneWidget);
     for (final id in ['homework', 'exams', 'absences', 'office-hours']) {
       expect(entry('info-$id'), findsNothing, reason: id);

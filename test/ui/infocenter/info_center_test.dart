@@ -17,22 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../helpers/accounts.dart';
 import '../../helpers/viewport.dart';
-
-Account account({Set<String> rights = const {}, bool anonymous = false}) {
-  final d = demoAccount();
-  return Account(
-    id: d.id,
-    school: d.school,
-    username: anonymous ? '#anonymous#' : d.username,
-    anonymous: anonymous,
-    displayName: d.displayName,
-    elementType: d.elementType,
-    elementId: d.elementId,
-    klassenIds: d.klassenIds,
-    rights: rights,
-  );
-}
 
 void main() {
   late FakeInfoCenterRepository repo;
@@ -59,7 +45,7 @@ void main() {
         overrides: [
           infoCenterRepositoryProvider.overrideWithValue(repo),
           activeAccountProvider.overrideWith(
-            (ref) => Stream.value(acct ?? account()),
+            (ref) => Stream.value(acct ?? demoAccountWith()),
           ),
           nameResolverProvider.overrideWith(
             (ref) => Stream<NameResolver>.value(FakeNameResolver()),
@@ -123,7 +109,7 @@ void main() {
   ) async {
     await pump(
       tester,
-      acct: account(rights: {'R_MY_ABSENCES', 'R_OTHER'}),
+      acct: demoAccountWith(rights: {'R_MY_ABSENCES', 'R_OTHER'}),
       location: '/info/office-hours',
     );
     expect(find.text('Not available'), findsOneWidget);
@@ -133,16 +119,18 @@ void main() {
   });
 
   test('empty rights = unknown → all tabs; anonymous → messages only', () {
-    expect(visibleInfoTabs(account()), InfoTab.values);
+    expect(visibleInfoTabs(demoAccountWith()), InfoTab.values);
     expect(
-      visibleInfoTabs(account(rights: {'R_OFFICEHOURS'})),
+      visibleInfoTabs(demoAccountWith(rights: {'R_OFFICEHOURS'})),
       isNot(contains(InfoTab.absences)),
     );
-    expect(visibleInfoTabs(account(anonymous: true)), [InfoTab.messages]);
+    expect(visibleInfoTabs(demoAccountWith(anonymous: true)), [
+      InfoTab.messages,
+    ]);
   });
 
   testWidgets('anonymous: messages of the day only', (tester) async {
-    await pump(tester, acct: account(anonymous: true));
+    await pump(tester, acct: demoAccountWith(anonymous: true));
     expect(find.text('Messages of the day'), findsOneWidget);
     expect(find.text('Wandertag am Freitag'), findsOneWidget);
     expect(find.text('Inbox'), findsNothing);
@@ -621,7 +609,7 @@ void main() {
       String what, {
       String? acc,
     }) =>
-        '${acc ?? account().id}|${d.year}-${two(d.month)}-${two(d.day)}|'
+        '${acc ?? demoAccountWith().id}|${d.year}-${two(d.month)}-${two(d.day)}|'
         '$hhmm|$lesson|$what';
     ProviderContainer container(WidgetTester tester) =>
         ProviderScope.containerOf(tester.element(find.byType(InfoScreen)));
