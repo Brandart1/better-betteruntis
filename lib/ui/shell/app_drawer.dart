@@ -143,16 +143,17 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  AnimatedRotation(
+                    turns: _moreOpen ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: const Icon(Icons.expand_more),
+                  ),
+                  const SizedBox(width: 4),
                   IconButton(
                     key: const ValueKey('drawer-edit'),
                     tooltip: 'Edit menu',
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: () => setState(() => _editing = true),
-                  ),
-                  AnimatedRotation(
-                    turns: _moreOpen ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: const Icon(Icons.expand_more),
                   ),
                 ],
               ),
