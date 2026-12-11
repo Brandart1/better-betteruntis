@@ -19,18 +19,45 @@ List<ChangeSource> defaultChangeSources({
 
 // ---- Timetable ------------------------------------------------------------------
 
-/// Today plus the next [daysAhead] school days (Saturday and Sunday are
-/// skipped, today is always included).
-List<DateTime> notificationDays(DateTime now, int daysAhead) {
+/// Today plus the next [daysAhead] school days: days whose weekday isn't in
+/// [schoolDays] (see [schoolWeekdays]; Mon–Fri by default) are skipped,
+/// today is always included.
+List<DateTime> notificationDays(
+  DateTime now,
+  int daysAhead, {
+  Set<int> schoolDays = mondayToFriday,
+}) {
+  final week = schoolDays.any((d) => d >= 1 && d <= 7)
+      ? schoolDays
+      : mondayToFriday;
   final today = DateTime(now.year, now.month, now.day);
   final days = [today];
   var d = today;
   while (days.length < daysAhead + 1) {
     d = DateTime(d.year, d.month, d.day + 1);
-    if (d.weekday == DateTime.saturday || d.weekday == DateTime.sunday) {
-      continue;
-    }
+    if (!week.contains(d.weekday)) continue;
     days.add(d);
+  }
+  return days;
+}
+
+/// The weekdays any of [accounts]' schools teach on, from the time grids
+/// stored on this device (no request). Mon–Fri when none is known.
+Future<Set<int>> knownSchoolWeekdays(
+  TimetableRepository timetables,
+  Iterable<Account> accounts,
+) async {
+  final days = {...mondayToFriday};
+  for (final a in accounts) {
+    try {
+      final names = await timetables
+          .watchNames(a)
+          .first
+          .timeout(const Duration(seconds: 10));
+      days.addAll(schoolWeekdays(names.timeGrid));
+    } catch (_) {
+      // Unknown: Mon–Fri.
+    }
   }
   return days;
 }
@@ -42,11 +69,16 @@ bool isNotableChange(Period p) {
 
 /// The notable changes among [periods] on [days] (only lessons that haven't
 /// ended before [now]). Keys are `yyyy-mm-dd|periodId`.
+///
+/// [withRegular]: also every other lesson as a [ChangeItem.regular] item
+/// ("M takes place as planned"), so a change that was withdrawn is
+/// announced (see [diffChanges]).
 List<ChangeItem> timetableChanges(
   Iterable<Period> periods,
   NameResolver names, {
   required List<DateTime> days,
   required DateTime now,
+  bool withRegular = false,
 }) {
   final wanted = {for (final d in days) ymd(d)};
   final out = <ChangeItem>[];
@@ -54,7 +86,21 @@ List<ChangeItem> timetableChanges(
   for (final p in sorted) {
     final day = ymd(p.start);
     if (!wanted.contains(day) || !p.end.isAfter(now)) continue;
-    if (!isNotableChange(p)) continue;
+    if (!isNotableChange(p)) {
+      if (withRegular) {
+        out.add(
+          ChangeItem(
+            key: '$day|${p.id}',
+            signature: '',
+            text: '${lessonLabel(p, names)} takes place as planned',
+            start: p.start,
+            end: p.end,
+            regular: true,
+          ),
+        );
+      }
+      continue;
+    }
     out.add(
       ChangeItem(
         key: '$day|${p.id}',
@@ -82,21 +128,29 @@ String _signature(Period p) {
   ].join('|');
 }
 
+/// The lesson's subjects ("M", "D/E"), else its title, else "Lesson".
+String lessonLabel(Period p, NameResolver names) {
+  final subjects = [
+    for (final e in p.ofType(ElementType.subject))
+      if (e.id != 0 || e.orgId != 0) _shortName(names, e),
+  ];
+  return subjects.isNotEmpty
+      ? subjects.join('/')
+      : (p.customTitle.isNotEmpty ? p.customTitle : 'Lesson');
+}
+
+String _shortName(NameResolver names, ElementRef e, {bool original = false}) {
+  final n = names.shortName(e, original: original).trim();
+  return n.isEmpty ? '?' : n;
+}
+
 /// E.g. "M cancelled", "D: teacher MUE → HUB, room R1 → R7",
 /// "PH: extra lesson – Supplierung".
 String describeChange(Period p, NameResolver names) {
-  String nameOf(ElementRef e, {bool original = false}) {
-    final n = names.shortName(e, original: original).trim();
-    return n.isEmpty ? '?' : n;
-  }
+  String nameOf(ElementRef e, {bool original = false}) =>
+      _shortName(names, e, original: original);
 
-  final subjects = [
-    for (final e in p.ofType(ElementType.subject))
-      if (e.id != 0 || e.orgId != 0) nameOf(e),
-  ];
-  final what = subjects.isNotEmpty
-      ? subjects.join('/')
-      : (p.customTitle.isNotEmpty ? p.customTitle : 'Lesson');
+  final what = lessonLabel(p, names);
   final note = p.substitutionText.trim();
   String withNote(String s) => note.isEmpty ? s : '$s – $note';
 
@@ -215,7 +269,17 @@ class TimetableChangeSource extends ChangeSource {
   ) async {
     final target = account.personalTarget;
     if (target == null) return null;
-    final days = notificationDays(now, s.daysAhead);
+    // Stored master data (refreshed with the weeks below): its time grid
+    // tells whether the school teaches on Saturday.
+    final stored = await timetables
+        .watchNames(account)
+        .first
+        .timeout(const Duration(seconds: 30));
+    final days = notificationDays(
+      now,
+      s.daysAhead,
+      schoolDays: schoolWeekdays(stored.timeGrid),
+    );
     final mondays = <String, DateTime>{};
     for (final d in days) {
       final m = DateTime(d.year, d.month, d.day - (d.weekday - 1));
@@ -237,7 +301,13 @@ class TimetableChangeSource extends ChangeSource {
         .watchNames(account)
         .first
         .timeout(const Duration(seconds: 30));
-    return timetableChanges(periods, names, days: days, now: now);
+    return timetableChanges(
+      periods,
+      names,
+      days: days,
+      now: now,
+      withRegular: true,
+    );
   }
 
   @override

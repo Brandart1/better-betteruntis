@@ -114,11 +114,19 @@ Future<void> runBackgroundCheck() async {
       notifier: PluginLocalNotifier(),
     );
     final list = await accounts.watchAccounts().first;
+    final schoolDays = await knownSchoolWeekdays(timetables, [
+      for (final a in list)
+        if (prefs.of(a.id).enabled) a,
+    ]);
     await checker
         .run(
           list,
           prefs,
-          minInterval: backgroundMinIntervalAt(DateTime.now(), prefs),
+          minInterval: backgroundMinIntervalAt(
+            DateTime.now(),
+            prefs,
+            schoolDays: schoolDays,
+          ),
         )
         .timeout(const Duration(minutes: 8));
     await timetables.dispose();
