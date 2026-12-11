@@ -134,31 +134,34 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             onTap: () => setState(() => _editing = true),
           )
         else ...[
-          Semantics(
-            expanded: _moreOpen,
-            child: ListTile(
-              key: const ValueKey('drawer-more'),
-              leading: const Icon(Icons.more_horiz),
-              title: const Text('More'),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedRotation(
-                    turns: _moreOpen ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: const Icon(Icons.expand_more),
+          // "More" and, as a button of its own beside it, the pencil.
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  expanded: _moreOpen,
+                  child: ListTile(
+                    key: const ValueKey('drawer-more'),
+                    leading: const Icon(Icons.more_horiz),
+                    title: const Text('More'),
+                    trailing: AnimatedRotation(
+                      turns: _moreOpen ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(Icons.expand_more),
+                    ),
+                    onTap: () => setState(() => _moreOpen = !_moreOpen),
                   ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    key: const ValueKey('drawer-edit'),
-                    tooltip: 'Edit menu',
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => setState(() => _editing = true),
-                  ),
-                ],
+                ),
               ),
-              onTap: () => setState(() => _moreOpen = !_moreOpen),
-            ),
+              const SizedBox(width: 4),
+              IconButton(
+                key: const ValueKey('drawer-edit'),
+                tooltip: 'Edit menu',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => setState(() => _editing = true),
+              ),
+              const SizedBox(width: 8),
+            ],
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 200),

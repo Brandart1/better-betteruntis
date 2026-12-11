@@ -181,14 +181,18 @@ void main() {
     expect(key('drawer-edit-done'), findsOneWidget);
   });
 
-  testWidgets('the pencil sits on the "More" row, not by the accounts', (
+  testWidgets('the pencil is a button beside "More", not by the accounts', (
     tester,
   ) async {
     await pump(tester);
     expect(
       find.descendant(of: key('drawer-more'), matching: key('drawer-edit')),
-      findsOneWidget,
+      findsNothing,
     );
+    final more = tester.getRect(key('drawer-more'));
+    final pencil = tester.getRect(key('drawer-edit'));
+    expect(pencil.center.dy, closeTo(more.center.dy, 1));
+    expect(pencil.left, greaterThanOrEqualTo(more.right));
     // The pencil opens edit mode; the rest of the row opens "More".
     await tap(tester, key('drawer-edit'));
     expect(key('drawer-edit-list'), findsOneWidget);
