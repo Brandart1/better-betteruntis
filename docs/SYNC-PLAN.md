@@ -298,6 +298,7 @@ settings part of `lib/sync/sync_engine.dart`.
 | Text: subject / detail font size, bold subject, centre text (`timetable`) | `timetable.subjectFontSize`, `.detailFontSize`, `.boldSubject`, `.centerText` |
 | Lessons: show cancelled lessons, colleagues' lessons of my classes (teachers) (`timetable`) | `timetable.showCancelled`, `timetable.showColleagueLessons` |
 | Accessibility, everything on the screen (`accessibility`): contrast, day view by default, large day headers, read-aloud button, read-aloud language, text size, voice speed | `accessibility.contrast`, `.dayViewByDefault`, `.largeDayHeaders`, `.speakButton`, `.speechLanguage`, `.textScale`, `.speechRate` |
+| Side menu (`drawerMenu`, lib/core/drawer_menu.dart; added 2026-12-11, maintainer: "make the side bar arrangement sync too"): order and shown / under "More" | `drawer.order` (JSON list of entry ids, one record: last change wins; empty = default = tombstone), `drawer.visible.<id>` (bool, one record per entry the user toggled, so toggles from different devices merge; Reset = tombstones). Ids: `[a-z0-9]+(-[a-z0-9]+)*`, max 40 chars; the order must not repeat an id. Unknown ids (other versions, teacher entries) are kept and ignored by the menu. |
 
 **Synced per account** (added 2026-11-19, maintainer: "make favourites
 sync"): favourite classes, teachers and rooms (rooms since 2026-11-20) of Browse timetables (store key

@@ -179,6 +179,30 @@ void main() {
     expect(key('drawer-more'), findsNothing);
     expect(entry('accessibility'), findsOneWidget);
     expect(entry('whats-new'), findsOneWidget);
+    // The pencil then has a row of its own.
+    expect(
+      find.descendant(of: key('drawer-edit'), matching: find.text('Edit menu')),
+      findsOneWidget,
+    );
+    await tap(tester, key('drawer-edit'));
+    expect(key('drawer-edit-done'), findsOneWidget);
+  });
+
+  testWidgets('the pencil sits on the "More" row, not by the accounts', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(
+      find.descendant(of: key('drawer-more'), matching: key('drawer-edit')),
+      findsOneWidget,
+    );
+    // The pencil opens edit mode; the rest of the row opens "More".
+    await tap(tester, key('drawer-edit'));
+    expect(key('drawer-edit-list'), findsOneWidget);
+    await tap(tester, key('drawer-edit-done'));
+    expect(key('drawer-more-items'), findsNothing);
+    await tap(tester, find.text('More'));
+    expect(key('drawer-more-items'), findsOneWidget);
   });
 
   testWidgets('reordering is stored', (tester) async {

@@ -103,3 +103,5 @@ Teacher test build (branch `teacher`). Absences, lesson topic, previous topics a
 - An absence's details now show how many lessons it covers. When opened from the timetable they also have a button to all absences. (from v0.5.19-beta)
 - Exams and homework read better with very large text. (from v0.5.19-beta)
 - Teachers: Class register, Exams, My class, Excuses, Substitution requests, My absences and Book a room are entries of the arrangeable side menu and can be hidden too. Teachers see one "Exams" entry (their own exams), not a second one from the former Info center.
+- The side menu's arrangement (order, shown or under "More") now syncs to your other devices along with your other settings. (from main, next beta)
+- The pencil for arranging the side menu moved from the account switcher to the "More" row, so it no longer looks like it edits your accounts. (from main, next beta)

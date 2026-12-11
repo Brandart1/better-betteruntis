@@ -1,4 +1,5 @@
 import 'package:better_betteruntis/core/accessibility.dart';
+import 'package:better_betteruntis/core/drawer_menu.dart';
 import 'package:better_betteruntis/core/favourites.dart';
 import 'package:better_betteruntis/core/interfaces.dart';
 import 'package:better_betteruntis/core/lesson_notes.dart';
@@ -2135,6 +2136,85 @@ void main() {
           expect(splitAccountSetting('timetable.examColor'), isNull);
         },
       );
+    });
+
+    group('side menu', () {
+      DrawerMenuPrefs menu(Device d) => d.c.read(drawerMenuProvider);
+      DrawerMenuNotifier edit(Device d) =>
+          d.c.read(drawerMenuProvider.notifier);
+
+      test('order and toggles converge; toggles from two devices merge; '
+          'Reset propagates as tombstones', () async {
+        final a = Device(server);
+        final b = Device(server);
+        addTearDown(a.dispose);
+        addTearDown(b.dispose);
+        await a.enable();
+        await b.enable();
+        tick();
+        edit(a).setOrder(['settings', 'timetable', 'info-messages']);
+        edit(a).setVisible('whats-new', true);
+        tick();
+        edit(b).setVisible('debug-x', false);
+        await a.sync();
+        await b.sync();
+        await a.sync();
+        expect(
+          records()['settings|drawer.order']!['text'],
+          '["settings","timetable","info-messages"]',
+        );
+        expect(records()['settings|drawer.visible.whats-new']!['text'], 'true');
+        for (final d in [a, b]) {
+          expect(menu(d).order, ['settings', 'timetable', 'info-messages']);
+          expect(menu(d).visible, {'whats-new': true, 'debug-x': false});
+        }
+
+        tick();
+        edit(b).reset();
+        await b.sync();
+        await a.sync();
+        expect(records()['settings|drawer.order']!['deleted'], true);
+        expect(
+          records()['settings|drawer.visible.whats-new']!['deleted'],
+          true,
+        );
+        expect(menu(a).order, isEmpty);
+        expect(menu(a).visible, isEmpty);
+      });
+
+      test('remote values are checked', () {
+        Matcher isVal(Object? v) =>
+            isA<SettingValue>().having((s) => s.value, 'value', v);
+        expect(
+          readRemoteSetting('drawer.order', '["a","b-c"]'),
+          isVal(['a', 'b-c']),
+        );
+        expect(readRemoteSetting('drawer.order', '[]'), isVal(null));
+        expect(
+          readRemoteSetting('drawer.order', '', deleted: true),
+          isVal(null),
+        );
+        expect(readRemoteSetting('drawer.visible.x', 'false'), isVal(false));
+        for (final (n, t) in [
+          ('drawer.order', '["a","a"]'),
+          ('drawer.order', '["A"]'),
+          ('drawer.order', '[1]'),
+          ('drawer.order', '"a"'),
+          ('drawer.visible.x', '1'),
+          ('drawer.visible.x', 'nope'),
+        ]) {
+          expect(
+            readRemoteSetting(n, t),
+            isA<InvalidSetting>(),
+            reason: '$n $t',
+          );
+        }
+        expect(
+          readRemoteSetting('drawer.visible.Bad Id', 'true'),
+          isA<UnknownSetting>(),
+        );
+        expect(readRemoteSetting('drawer.foo', 'true'), isA<UnknownSetting>());
+      });
     });
 
     group('notification options', () {

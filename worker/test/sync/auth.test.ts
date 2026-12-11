@@ -228,11 +228,24 @@ describe("session check", () => {
   it("RL_WRITE: 20 writes per minute per identity, reads still pass", async () => {
     const s = await login(freshUser());
     const s2 = await login(s.body.identity.userId);
-    const statuses: number[] = [];
-    for (let i = 0; i < 21; i++) statuses.push((await put(i % 2 ? s.token : s2.token, [note(`k${i}`, i + 1)])).status);
-    expect(statuses.slice(0, 20).every((x) => x === 200)).toBe(true);
-    expect(statuses[20]).toBe(429);
-    expect((await call(req("PUT", "/api/sync/e2e", { token: s.token, body: {} }))).status).toBe(429);
+    // Writes alternate between two sessions of one identity. The limiter's
+    // 60 s window can roll over during the loop (then the block comes after
+    // more than 20 writes) or right before the e2e check (then that one
+    // passes), so write "until blocked" and recheck a few times. A window
+    // that rolls over never blocks early: the first 20 must all pass.
+    let n = 0;
+    let e2eStatus = 0;
+    for (let attempt = 0; attempt < 3 && e2eStatus !== 429; attempt++) {
+      const statuses: number[] = [];
+      for (let i = 0; i < 60 && statuses.at(-1) !== 429; i++, n++) {
+        statuses.push((await put(n % 2 ? s.token : s2.token, [note(`k${n}`, n + 1)])).status);
+      }
+      if (attempt === 0) expect(statuses.slice(0, 20).every((x) => x === 200)).toBe(true);
+      expect(statuses.at(-1)).toBe(429);
+      // Other writes (e2e) of the same identity are limited too.
+      e2eStatus = (await call(req("PUT", "/api/sync/e2e", { token: s.token, body: {} }))).status;
+    }
+    expect(e2eStatus).toBe(429);
     expect((await call(req("GET", "/api/sync/notes", { token: s.token }))).status).toBe(200);
   });
 

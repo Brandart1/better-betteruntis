@@ -52,6 +52,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/accessibility.dart';
+import '../core/drawer_menu.dart';
 import '../core/interfaces.dart' show UntisException;
 import '../core/lesson_notes.dart';
 import '../core/models.dart';
@@ -239,6 +240,7 @@ class SyncEngine extends SyncController {
     ref.listen(accessibilityProvider, (_, _) => _onSettingsChanged());
     ref.listen(favouritesProvider, (_, _) => _onSettingsChanged());
     ref.listen(notificationPrefsProvider, (_, _) => _onSettingsChanged());
+    ref.listen(drawerMenuProvider, (_, _) => _onSettingsChanged());
     ref.onDispose(() => _debounceTimer?.cancel());
     _settingsLoading = _loadSettings();
     final store = ref.read(settingsStoreProvider);
@@ -739,6 +741,7 @@ class SyncEngine extends SyncController {
     ),
     ...favouriteSettingsOf(ref.read(favouritesProvider)),
     ...notificationSettingsOf(ref.read(notificationPrefsProvider)),
+    ...drawerSettingsOf(ref.read(drawerMenuProvider)),
   };
 
   Future<void> _loadSettings() async {
@@ -747,6 +750,7 @@ class SyncEngine extends SyncController {
       await ref.read(accessibilityProvider.notifier).ready;
       await ref.read(favouritesProvider.notifier).ready;
       await ref.read(notificationPrefsProvider.notifier).ready;
+      await ref.read(drawerMenuProvider.notifier).ready;
       final raw = await ref
           .read(settingsStoreProvider)
           .read(SyncedSettingStamps.storeKey);
@@ -851,6 +855,11 @@ class SyncEngine extends SyncController {
       final nextA11y = applyAccessibilityChanges(a11y, changes);
       if (nextA11y != a11y) {
         ref.read(accessibilityProvider.notifier).update((_) => nextA11y);
+      }
+      final menu = ref.read(drawerMenuProvider);
+      final nextMenu = applyDrawerChanges(menu, changes);
+      if (!identical(nextMenu, menu)) {
+        ref.read(drawerMenuProvider.notifier).replace(nextMenu);
       }
     }
     // Settings first, stamps after: both land in the same store write.

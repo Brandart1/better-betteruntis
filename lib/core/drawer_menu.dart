@@ -1,5 +1,5 @@
-/// Which side-menu entries are shown directly and in which order (per
-/// device). The entries themselves live in `lib/ui/shell/drawer_items.dart`;
+/// Which side-menu entries are shown directly and in which order (app-wide;
+/// the optional sync carries it along, lib/sync/synced_settings.dart). The entries themselves live in `lib/ui/shell/drawer_items.dart`;
 /// this only knows their stable ids.
 library;
 
@@ -125,4 +125,7 @@ class DrawerMenuNotifier extends Notifier<DrawerMenuPrefs> {
 
   /// Back to the defaults.
   void reset() => _set(const DrawerMenuPrefs());
+
+  /// Takes [prefs] as they are (from sync).
+  void replace(DrawerMenuPrefs prefs) => _set(prefs);
 }

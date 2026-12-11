@@ -12,7 +12,10 @@
 ///
 /// Names: `timetable.<field>`, `timetable.subjectColor.<SUBJECT>` (one
 /// record per subject, so colours of different subjects merge) and
-/// `accessibility.<field>`. Values are canonical JSON (integral numbers as
+/// `accessibility.<field>`; the side menu as `drawer.order` (the ids in
+/// order, one record) and `drawer.visible.<id>` (shown directly or under
+/// "More", one record per entry the user toggled, so choices made on
+/// different devices merge). Values are canonical JSON (integral numbers as
 /// int), so every platform compares them the same way.
 ///
 /// [SettingStamp]s (value + updatedAt per name, tombstones included) are
@@ -23,6 +26,7 @@ library;
 import 'dart:convert';
 
 import '../core/accessibility.dart';
+import '../core/drawer_menu.dart';
 import '../core/notifications.dart';
 import '../core/settings.dart';
 
@@ -176,6 +180,82 @@ AccessibilitySettings applyAccessibilityChanges(
   return touched ? AccessibilitySettings.fromJson(j) : accessibility;
 }
 
+// ------------------------------------------------------------ side menu
+
+const String _drawerOrder = 'drawer.order';
+const String _drawerVisible = 'drawer.visible.';
+
+/// Side-menu entry ids (lib/ui/shell/drawer_items.dart): lower-case words
+/// joined by dashes. Unknown ids (newer app, other branch) are kept: the
+/// menu ignores them.
+final _drawerId = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
+
+bool _isDrawerId(String id) => id.length <= 40 && _drawerId.hasMatch(id);
+
+bool _isDrawerSetting(String name) =>
+    name == _drawerOrder ||
+    (name.startsWith(_drawerVisible) &&
+        _isDrawerId(name.substring(_drawerVisible.length)));
+
+/// The side-menu choices as synced settings (nothing at the defaults).
+Map<String, Object> drawerSettingsOf(DrawerMenuPrefs prefs) => {
+  if (prefs.order.isNotEmpty) _drawerOrder: [...prefs.order],
+  for (final e in prefs.visible.entries)
+    if (_isDrawerId(e.key)) '$_drawerVisible${e.key}': e.value,
+};
+
+/// [prefs] with synced [changes] applied (value null = the default); other
+/// names are ignored.
+DrawerMenuPrefs applyDrawerChanges(
+  DrawerMenuPrefs prefs,
+  Map<String, Object?> changes,
+) {
+  var order = prefs.order;
+  final visible = {...prefs.visible};
+  var touched = false;
+  for (final e in changes.entries) {
+    if (e.key == _drawerOrder) {
+      final v = e.value;
+      order = v is List ? [for (final id in v) id as String] : const [];
+      touched = true;
+    } else if (_isDrawerSetting(e.key)) {
+      final id = e.key.substring(_drawerVisible.length);
+      final v = e.value;
+      if (v is bool) {
+        visible[id] = v;
+      } else {
+        visible.remove(id);
+      }
+      touched = true;
+    }
+  }
+  return touched ? DrawerMenuPrefs(order: order, visible: visible) : prefs;
+}
+
+/// Reads a remote side-menu setting: the order must be a list of distinct
+/// entry ids, a visibility a bool.
+RemoteSettingValue _readDrawerSetting(String name, String text, bool deleted) {
+  if (deleted) return const SettingValue(null);
+  final Object? raw;
+  try {
+    raw = jsonDecode(text);
+  } on FormatException {
+    return const InvalidSetting();
+  }
+  if (name == _drawerOrder) {
+    if (raw is! List || raw.length > 100) return const InvalidSetting();
+    final ids = <String>[];
+    for (final id in raw) {
+      if (id is! String || !_isDrawerId(id) || ids.contains(id)) {
+        return const InvalidSetting();
+      }
+      ids.add(id);
+    }
+    return SettingValue(ids.isEmpty ? null : ids);
+  }
+  return raw is bool ? SettingValue(raw) : const InvalidSetting();
+}
+
 /// Result of reading a remote setting.
 sealed class RemoteSettingValue {
   const RemoteSettingValue();
@@ -291,6 +371,7 @@ Map<String, Object> favouriteSettingsOf(Map<String, Set<String>> favourites) =>
 
 /// Whether this app version syncs a setting called [name].
 bool isKnownSetting(String name) {
+  if (name.startsWith('drawer.')) return _isDrawerSetting(name);
   if (name.startsWith(favouritePrefix)) return isFavouriteSetting(name);
   if (name.startsWith(notificationPrefix)) return isNotificationSetting(name);
   if (name.startsWith(_subjectColor)) return true;
@@ -312,6 +393,7 @@ RemoteSettingValue readRemoteSetting(
   bool deleted = false,
 }) {
   if (!isKnownSetting(name)) return const UnknownSetting();
+  if (_isDrawerSetting(name)) return _readDrawerSetting(name, text, deleted);
   if (isFavouriteSetting(name)) {
     if (deleted) return const SettingValue(null);
     try {

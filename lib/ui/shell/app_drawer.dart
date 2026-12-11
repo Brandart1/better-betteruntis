@@ -13,7 +13,8 @@ export 'drawer_items.dart' show isWebProvider;
 
 /// The side menu: account switcher, the entries of [drawerItems] the
 /// account offers — the ones the user chose directly, the others under
-/// "More" — and, behind the pencil, an edit mode to choose and reorder them.
+/// "More" — and, behind the pencil next to "More", an edit mode to choose
+/// and reorder them.
 class AppDrawer extends ConsumerStatefulWidget {
   const AppDrawer({super.key, this.onHome = true});
 
@@ -66,28 +67,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     final prefs = ref.watch(drawerMenuProvider);
     final items = _arranged(prefs);
 
-    final header = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
-      child: Row(
-        children: [
-          const Expanded(child: AccountSwitcher()),
-          const SizedBox(width: 4),
-          if (_editing)
-            IconButton.filledTonal(
-              key: const ValueKey('drawer-edit-done'),
-              tooltip: 'Done',
-              icon: const Icon(Icons.check),
-              onPressed: () => setState(() => _editing = false),
-            )
-          else
-            IconButton(
-              key: const ValueKey('drawer-edit'),
-              tooltip: 'Edit menu',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => setState(() => _editing = true),
-            ),
-        ],
-      ),
+    const header = Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: AccountSwitcher(),
     );
 
     return Drawer(
@@ -144,17 +126,35 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         ChildSwitcher(onSelected: () => Navigator.of(context).pop()),
         const Divider(indent: 28, endIndent: 28),
         for (final i in shown) tile(i),
-        if (more.isNotEmpty) ...[
+        if (more.isEmpty)
+          ListTile(
+            key: const ValueKey('drawer-edit'),
+            leading: const Icon(Icons.edit_outlined),
+            title: const Text('Edit menu'),
+            onTap: () => setState(() => _editing = true),
+          )
+        else ...[
           Semantics(
             expanded: _moreOpen,
             child: ListTile(
               key: const ValueKey('drawer-more'),
               leading: const Icon(Icons.more_horiz),
               title: const Text('More'),
-              trailing: AnimatedRotation(
-                turns: _moreOpen ? 0.5 : 0,
-                duration: const Duration(milliseconds: 200),
-                child: const Icon(Icons.expand_more),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    key: const ValueKey('drawer-edit'),
+                    tooltip: 'Edit menu',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => setState(() => _editing = true),
+                  ),
+                  AnimatedRotation(
+                    turns: _moreOpen ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: const Icon(Icons.expand_more),
+                  ),
+                ],
               ),
               onTap: () => setState(() => _moreOpen = !_moreOpen),
             ),
@@ -205,21 +205,33 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       buildDefaultDragHandles: false,
       header: Padding(
         padding: const EdgeInsets.fromLTRB(28, 4, 16, 8),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Text(
-                'Choose what the menu shows. The others are under "More". '
-                'Drag to reorder.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+            Text(
+              'Choose what the menu shows. The others are under "More". '
+              'Drag to reorder.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            TextButton(
-              key: const ValueKey('drawer-edit-reset'),
-              onPressed: menu.reset,
-              child: const Text('Reset'),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              children: [
+                TextButton(
+                  key: const ValueKey('drawer-edit-reset'),
+                  onPressed: menu.reset,
+                  child: const Text('Reset'),
+                ),
+                FilledButton.tonalIcon(
+                  key: const ValueKey('drawer-edit-done'),
+                  onPressed: () => setState(() => _editing = false),
+                  icon: const Icon(Icons.check),
+                  label: const Text('Done'),
+                ),
+              ],
             ),
           ],
         ),
