@@ -218,7 +218,11 @@ Map<String, WantedEvent> wantedEvents(
   Iterable<ExportLesson> lessons,
   Map<LessonStatus, String> calendars, {
   bool showClasses = false,
+  AppLocalizations? l10n,
 }) {
+  // Event titles and descriptions in the phone's language (English when
+  // none is passed and the system language isn't supported).
+  final t = l10n ?? systemL10n();
   final out = <String, WantedEvent>{};
   final date = DateFormat('yyyy-MM-dd');
   for (final l in lessons) {
@@ -235,10 +239,10 @@ Map<String, WantedEvent> wantedEvents(
       cal,
       l.date,
       CalendarEventData(
-        title: lessonEventTitle(l, showClasses: showClasses),
+        title: lessonEventTitle(l, showClasses: showClasses, l10n: t),
         start: _at(l.date, l.start),
         end: _at(l.date, l.end),
-        description: lessonEventDescription(l),
+        description: lessonEventDescription(l, l10n: t),
         location: l.rooms.join(', '),
         free: l.status == LessonStatus.cancelled,
       ),

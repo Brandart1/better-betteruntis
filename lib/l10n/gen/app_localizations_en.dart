@@ -10,6 +10,103 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get accessibilityContrastDark => 'White on black';
+
+  @override
+  String get accessibilityContrastDarkSubtitle =>
+      'The whole app in white and black';
+
+  @override
+  String get accessibilityContrastLight => 'Black on white';
+
+  @override
+  String get accessibilityContrastLightSubtitle =>
+      'The whole app in black and white';
+
+  @override
+  String get accessibilityContrastOff => 'Off';
+
+  @override
+  String get accessibilityContrastOffSubtitle => 'Normal colors';
+
+  @override
+  String get accessibilityDayView => 'Open on the day view';
+
+  @override
+  String get accessibilityDayViewSubtitle =>
+      'Show today\'s lessons instead of the whole week';
+
+  @override
+  String get accessibilityDeviceLanguage => 'Device language';
+
+  @override
+  String get accessibilityHighContrast => 'High contrast';
+
+  @override
+  String get accessibilityLargeHeaders => 'Larger day headers';
+
+  @override
+  String get accessibilityLargeHeadersSubtitle =>
+      'Bigger weekday and date; the day view spells them out';
+
+  @override
+  String get accessibilityReadAloud => 'Read aloud';
+
+  @override
+  String get accessibilitySpeakButton => 'Loudspeaker button';
+
+  @override
+  String get accessibilitySpeakButtonSubtitle =>
+      'Reads the day\'s lessons with your device\'s voice';
+
+  @override
+  String get accessibilityTestVoice => 'Test the voice';
+
+  @override
+  String get accessibilityTestVoiceSample =>
+      'First lesson: Maths with Ms Müller in room 101.';
+
+  @override
+  String get accessibilityTextSample =>
+      'First lesson: Maths with Anna Müller in room R101';
+
+  @override
+  String get accessibilityTextSize => 'Text size';
+
+  @override
+  String get accessibilityTextSizeDefault => 'Default';
+
+  @override
+  String get accessibilityTextSizeLarge => 'Large';
+
+  @override
+  String get accessibilityTextSizeLarger => 'Larger';
+
+  @override
+  String get accessibilityTextSizeLargest => 'Largest';
+
+  @override
+  String get accessibilityTextSizeSmall => 'Small';
+
+  @override
+  String get accessibilityTimetable => 'Timetable';
+
+  @override
+  String get accessibilityTitle => 'Accessibility';
+
+  @override
+  String get accessibilityVoiceLanguage => 'Voice language';
+
+  @override
+  String get accessibilityVoiceLanguageSubtitle =>
+      'Independent of the app language';
+
+  @override
+  String accessibilityVoiceSpeed(String percent) {
+    return 'Voice speed · $percent';
+  }
+
+  @override
   String get accountsActive => 'Active';
 
   @override
@@ -344,6 +441,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClear => 'Clear';
 
   @override
   String get commonClose => 'Close';
@@ -2781,4 +2881,295 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncWithRecoveryTitle => 'Create a recovery code (recommended)';
+
+  @override
+  String get timetableAbsenceDeleted => 'Absence deleted';
+
+  @override
+  String get timetableAbsenceExcused => 'Excused';
+
+  @override
+  String timetableAbsenceStripExcused(String label) {
+    return '$label, excused';
+  }
+
+  @override
+  String timetableAbsenceStripUnexcused(String label) {
+    return '$label, unexcused';
+  }
+
+  @override
+  String get timetableAbsenceUnexcused => 'Unexcused';
+
+  @override
+  String get timetableAbsent => 'Absent';
+
+  @override
+  String timetableAbsentWithReason(String reason) {
+    return 'Absent · $reason';
+  }
+
+  @override
+  String get timetableAddDetails => 'Add details';
+
+  @override
+  String get timetableAddFavourite => 'Add to favourites';
+
+  @override
+  String get timetableAddHomework => 'Add homework';
+
+  @override
+  String get timetableAddLessonDetails => 'Add lesson details';
+
+  @override
+  String get timetableBackToWeek => 'Back to week overview';
+
+  @override
+  String get timetableCheckConnection =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get timetableChipCancelled => 'Cancelled';
+
+  @override
+  String get timetableChipCustomExam => 'Custom exam';
+
+  @override
+  String get timetableChipExam => 'Exam';
+
+  @override
+  String get timetableChipSubstitution => 'Substitution';
+
+  @override
+  String get timetableDetailsClasses => 'Classes';
+
+  @override
+  String timetableDetailsDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get timetableDetailsHomework => 'Homework';
+
+  @override
+  String get timetableDetailsJoinOnline => 'Join online lesson';
+
+  @override
+  String get timetableDetailsLesson => 'Lesson';
+
+  @override
+  String timetableDetailsLessonNumbers(String numbers) {
+    return 'Lesson $numbers';
+  }
+
+  @override
+  String get timetableDetailsOnline => 'Online lesson';
+
+  @override
+  String get timetableDetailsRooms => 'Rooms';
+
+  @override
+  String get timetableDetailsTeachers => 'Teachers';
+
+  @override
+  String get timetableDismiss => 'Dismiss';
+
+  @override
+  String get timetableEditDetails => 'Edit details';
+
+  @override
+  String get timetableEditHomework => 'Edit homework';
+
+  @override
+  String get timetableEditLessonDetails => 'Edit lesson details';
+
+  @override
+  String get timetableErrorOffline => 'No connection. Showing saved timetable.';
+
+  @override
+  String get timetableErrorTimeout =>
+      'Server didn\'t respond. Showing saved timetable.';
+
+  @override
+  String timetableErrorUnknown(String error) {
+    return 'Something went wrong: $error';
+  }
+
+  @override
+  String get timetableExamDetails => 'Exam details';
+
+  @override
+  String get timetableExport => 'Export';
+
+  @override
+  String get timetableHomeworkHint => 'e.g. p. 12, exercises 3–5';
+
+  @override
+  String get timetableHomeworkMark => 'Homework';
+
+  @override
+  String get timetableJumpToDate => 'Jump to date';
+
+  @override
+  String get timetableLoadFailed => 'Could not load the timetable';
+
+  @override
+  String get timetableMarkAsExam => 'Mark as exam';
+
+  @override
+  String get timetableNextDay => 'Next day (→)';
+
+  @override
+  String get timetableNextWeek => 'Next week (→)';
+
+  @override
+  String get timetableNoAccount => 'No account selected';
+
+  @override
+  String get timetableNoConnection => 'No connection';
+
+  @override
+  String get timetableNoLessons => 'No lessons';
+
+  @override
+  String get timetableNoPersonalBody =>
+      'This account doesn\'t have a timetable of its own, and no children are linked to it. Parent accounts: if you added this account before, remove it and log in again to load your children.\n\nYou can still open any class, teacher or room.';
+
+  @override
+  String get timetableNoPersonalTitle => 'No personal timetable';
+
+  @override
+  String get timetableNotUpdatedYet => 'Not updated yet';
+
+  @override
+  String get timetableNoteHint => 'e.g. mündliche Wiederholung, topics, pages';
+
+  @override
+  String get timetableNotePrivate => 'Only for you, not sent to the school.';
+
+  @override
+  String get timetablePreviousDay => 'Previous day (←)';
+
+  @override
+  String get timetablePreviousWeek => 'Previous week (←)';
+
+  @override
+  String get timetableReadAloud => 'Read this day aloud';
+
+  @override
+  String get timetableRemoveCustomExam => 'Remove custom exam';
+
+  @override
+  String get timetableRemoveDetails => 'Remove details';
+
+  @override
+  String get timetableRemoveFavourite => 'Remove from favourites';
+
+  @override
+  String get timetableRemoveHomework => 'Remove homework';
+
+  @override
+  String get timetableRetry => 'Retry';
+
+  @override
+  String get timetableSave => 'Save';
+
+  @override
+  String get timetableSkip => 'Skip';
+
+  @override
+  String get timetableSlowFirstLoad =>
+      'The first load of a teacher or room timetable might take a while.';
+
+  @override
+  String get timetableSpeechCancelled => 'cancelled';
+
+  @override
+  String timetableSpeechDate(String weekday, int day, String month) {
+    return '$weekday, $day $month.';
+  }
+
+  @override
+  String get timetableSpeechExam => 'exam';
+
+  @override
+  String timetableSpeechHoliday(String name) {
+    return 'Holiday: $name.';
+  }
+
+  @override
+  String get timetableSpeechHomework => 'homework';
+
+  @override
+  String timetableSpeechInRooms(String what, String rooms) {
+    return '$what in room $rooms';
+  }
+
+  @override
+  String timetableSpeechLesson(String ordinal) {
+    return '$ordinal lesson';
+  }
+
+  @override
+  String timetableSpeechLessonsRange(int from, int to) {
+    return 'lessons $from to $to';
+  }
+
+  @override
+  String timetableSpeechList(String rest, String last) {
+    return '$rest and $last';
+  }
+
+  @override
+  String get timetableSpeechNoLessons => 'No lessons.';
+
+  @override
+  String get timetableSpeechOrdinals =>
+      'first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth';
+
+  @override
+  String timetableSpeechSentence(String when, String details) {
+    return '$when: $details.';
+  }
+
+  @override
+  String get timetableSpeechSubstitution => 'substitution';
+
+  @override
+  String timetableSpeechWithTeachers(String what, String teachers) {
+    return '$what with $teachers';
+  }
+
+  @override
+  String get timetableStopReading => 'Stop reading';
+
+  @override
+  String get timetableTitle => 'Timetable';
+
+  @override
+  String get timetableToday => 'Today (T)';
+
+  @override
+  String timetableUpdatedHoursAgo(int hours) {
+    return 'Updated $hours h ago';
+  }
+
+  @override
+  String get timetableUpdatedJustNow => 'Updated just now';
+
+  @override
+  String timetableUpdatedMinutesAgo(int minutes) {
+    return 'Updated $minutes min ago';
+  }
+
+  @override
+  String timetableUpdatedOn(String date) {
+    return 'Updated on $date';
+  }
+
+  @override
+  String get timetableYourDetails => 'Your details';
+
+  @override
+  String get timetableYourHomework => 'Your homework';
 }

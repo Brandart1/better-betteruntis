@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'timetable_providers.dart';
 import 'timetable_utils.dart';
 
@@ -95,7 +96,7 @@ class _WeekDataViewState extends ConsumerState<WeekDataView> {
       children: [
         if (bannerError != null)
           _ErrorBanner(
-            message: describeError(bannerError),
+            message: describeError(bannerError, context.l10n),
             onRetry: _refresh,
             onDismiss: () => setState(() => _refreshError = null),
           ),
@@ -132,8 +133,7 @@ class _LoadingState extends StatelessWidget {
             if (slowFirstLoad) ...[
               const SizedBox(height: 16),
               Text(
-                'The first load of a teacher or room timetable might take a '
-                'while.',
+                context.l10n.timetableSlowFirstLoad,
                 key: const ValueKey('slow-first-load-note'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -148,13 +148,15 @@ class _LoadingState extends StatelessWidget {
   }
 }
 
-/// User-facing text for an error.
-String describeError(Object e) {
+/// User-facing text for an error (in [l], English by default). Server
+/// messages stay as the server sent them.
+String describeError(Object e, [AppLocalizations? l]) {
+  l ??= englishL10n;
   if (e is UntisException) {
-    if (e.isTimeout) return "Server didn't respond. Showing saved timetable.";
-    return e.isNetwork ? 'No connection. Showing saved timetable.' : e.message;
+    if (e.isTimeout) return l.timetableErrorTimeout;
+    return e.isNetwork ? l.timetableErrorOffline : e.message;
   }
-  return 'Something went wrong: $e';
+  return l.timetableErrorUnknown('$e');
 }
 
 class _ErrorBanner extends StatelessWidget {
@@ -187,9 +189,12 @@ class _ErrorBanner extends StatelessWidget {
                 style: TextStyle(color: cs.onErrorContainer),
               ),
             ),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.timetableRetry),
+            ),
             IconButton(
-              tooltip: 'Dismiss',
+              tooltip: context.l10n.timetableDismiss,
               onPressed: onDismiss,
               icon: Icon(Icons.close, size: 18, color: cs.onErrorContainer),
             ),
@@ -229,15 +234,17 @@ class TimetableErrorState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              network ? 'No connection' : 'Could not load the timetable',
+              network
+                  ? context.l10n.timetableNoConnection
+                  : context.l10n.timetableLoadFailed,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               network
-                  ? 'Check your internet connection and try again.'
-                  : describeError(error),
+                  ? context.l10n.timetableCheckConnection
+                  : describeError(error, context.l10n),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
@@ -245,7 +252,7 @@ class TimetableErrorState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.l10n.timetableRetry),
             ),
           ],
         ),

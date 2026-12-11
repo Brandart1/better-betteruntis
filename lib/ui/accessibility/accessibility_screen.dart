@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibility.dart';
+import '../../l10n/l10n.dart';
 import '../timetable/day_speech.dart';
 import '../common/large_text.dart';
 
@@ -15,6 +16,7 @@ class AccessibilityScreen extends ConsumerWidget {
     final a = ref.watch(accessibilityProvider);
     final notifier = ref.read(accessibilityProvider.notifier);
     final theme = Theme.of(context);
+    final l = context.l10n;
     Widget section(String title) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
       child: Text(
@@ -25,70 +27,64 @@ class AccessibilityScreen extends ConsumerWidget {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Accessibility')),
+      appBar: AppBar(title: Text(l.accessibilityTitle)),
       body: ListView(
         children: [
-          section('High contrast'),
+          section(l.accessibilityHighContrast),
           RadioGroup<ContrastMode>(
             groupValue: a.contrast,
             onChanged: (v) => notifier.update((s) => s.copyWith(contrast: v)),
-            child: const Column(
+            child: Column(
               children: [
-                RadioListTile(
-                  key: ValueKey('contrast-off'),
+                RadioListTile<ContrastMode>(
+                  key: const ValueKey('contrast-off'),
                   value: ContrastMode.off,
-                  title: Text('Off'),
-                  subtitle: Text('Normal colors'),
+                  title: Text(l.accessibilityContrastOff),
+                  subtitle: Text(l.accessibilityContrastOffSubtitle),
                 ),
-                RadioListTile(
-                  key: ValueKey('contrast-light'),
+                RadioListTile<ContrastMode>(
+                  key: const ValueKey('contrast-light'),
                   value: ContrastMode.light,
-                  title: Text('Black on white'),
-                  subtitle: Text('The whole app in black and white'),
+                  title: Text(l.accessibilityContrastLight),
+                  subtitle: Text(l.accessibilityContrastLightSubtitle),
                 ),
-                RadioListTile(
-                  key: ValueKey('contrast-dark'),
+                RadioListTile<ContrastMode>(
+                  key: const ValueKey('contrast-dark'),
                   value: ContrastMode.dark,
-                  title: Text('White on black'),
-                  subtitle: Text('The whole app in white and black'),
+                  title: Text(l.accessibilityContrastDark),
+                  subtitle: Text(l.accessibilityContrastDarkSubtitle),
                 ),
               ],
             ),
           ),
-          section('Text size'),
+          section(l.accessibilityTextSize),
           _TextSizeTile(
             value: a.textScale,
             onChanged: (v) => notifier.update((s) => s.copyWith(textScale: v)),
           ),
-          section('Timetable'),
+          section(l.accessibilityTimetable),
           AdaptiveSwitchTile(
             key: const ValueKey('a11y-day-view'),
-            title: const Text('Open on the day view'),
-            subtitle: const Text(
-              "Show today's lessons instead of the whole week",
-            ),
+            title: Text(l.accessibilityDayView),
+            subtitle: Text(l.accessibilityDayViewSubtitle),
             value: a.dayViewByDefault,
             onChanged: (v) =>
                 notifier.update((s) => s.copyWith(dayViewByDefault: v)),
           ),
           AdaptiveSwitchTile(
             key: const ValueKey('a11y-large-headers'),
-            title: const Text('Larger day headers'),
-            subtitle: const Text(
-              'Bigger weekday and date; the day view spells them out',
-            ),
+            title: Text(l.accessibilityLargeHeaders),
+            subtitle: Text(l.accessibilityLargeHeadersSubtitle),
             value: a.largeDayHeaders,
             onChanged: (v) =>
                 notifier.update((s) => s.copyWith(largeDayHeaders: v)),
           ),
-          section('Read aloud'),
+          section(l.accessibilityReadAloud),
           AdaptiveSwitchTile(
             key: const ValueKey('a11y-speak'),
             secondary: const Icon(Icons.volume_up),
-            title: const Text('Loudspeaker button'),
-            subtitle: const Text(
-              "Reads the day's lessons with your device's voice",
-            ),
+            title: Text(l.accessibilitySpeakButton),
+            subtitle: Text(l.accessibilitySpeakButtonSubtitle),
             value: a.speakButton,
             onChanged: (v) =>
                 notifier.update((s) => s.copyWith(speakButton: v)),
@@ -112,21 +108,16 @@ class AccessibilityScreen extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   key: const ValueKey('a11y-test-voice'),
                   icon: const Icon(Icons.record_voice_over_outlined),
-                  label: const Text('Test the voice'),
+                  label: Text(l.accessibilityTestVoice),
                   onPressed: () {
-                    final lang = a.speechLanguage.resolve(
-                      WidgetsBinding
-                          .instance
-                          .platformDispatcher
-                          .locale
-                          .languageCode,
+                    final lang = resolveSpeechLanguage(
+                      context,
+                      a.speechLanguage,
                     );
                     ref
                         .read(speakerProvider)
                         .speak(
-                          lang == SpeechLanguage.de
-                              ? 'Erste Stunde: Mathematik bei Frau Müller in Raum 101.'
-                              : 'First lesson: Maths with Ms Müller in room 101.',
+                          speechL10n(lang).accessibilityTestVoiceSample,
                           lang,
                           rate: a.speechRate,
                         );
@@ -147,11 +138,18 @@ class _TextSizeTile extends StatelessWidget {
   final double value;
   final ValueChanged<double> onChanged;
 
-  static const _labels = ['Small', 'Default', 'Large', 'Larger', 'Largest'];
+  static List<String> _labelsOf(AppLocalizations l) => [
+    l.accessibilityTextSizeSmall,
+    l.accessibilityTextSizeDefault,
+    l.accessibilityTextSizeLarge,
+    l.accessibilityTextSizeLarger,
+    l.accessibilityTextSizeLargest,
+  ];
 
   @override
   Widget build(BuildContext context) {
     const steps = AccessibilitySettings.textScales;
+    final labels = _labelsOf(context.l10n);
     var i = steps.indexOf(value);
     if (i < 0) i = steps.indexOf(1.0);
     return Padding(
@@ -168,8 +166,8 @@ class _TextSizeTile extends StatelessWidget {
                   value: i.toDouble(),
                   max: steps.length - 1.0,
                   divisions: steps.length - 1,
-                  label: _labels[i],
-                  semanticFormatterCallback: (v) => _labels[v.round()],
+                  label: labels[i],
+                  semanticFormatterCallback: (v) => labels[v.round()],
                   onChanged: (v) => onChanged(steps[v.round()]),
                 ),
               ),
@@ -177,12 +175,12 @@ class _TextSizeTile extends StatelessWidget {
             ],
           ),
           Text(
-            '${_labels[i]} · ${(steps[i] * 100).round()} %',
+            '${labels[i]} · ${(steps[i] * 100).round()} %',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 4),
           Text(
-            'First lesson: Maths with Anna Müller in room R101',
+            context.l10n.accessibilityTextSample,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
         ],
@@ -211,7 +209,7 @@ class _SpeedTile extends StatelessWidget {
     String pct(double r) => '${(r * 100).round()} %';
     return ListTile(
       enabled: enabled,
-      title: Text('Voice speed · ${pct(steps[i])}'),
+      title: Text(context.l10n.accessibilityVoiceSpeed(pct(steps[i]))),
       subtitle: Row(
         children: [
           const Icon(Icons.slow_motion_video, size: 20),
@@ -258,20 +256,26 @@ class _SpeechLanguageTile extends StatelessWidget {
           : (v) {
               if (v != null) onChanged(v);
             },
-      items: const [
+      items: [
         DropdownMenuItem(
           value: SpeechLanguage.system,
-          child: Text('Device language'),
+          child: Text(context.l10n.accessibilityDeviceLanguage),
         ),
-        DropdownMenuItem(value: SpeechLanguage.en, child: Text('English')),
-        DropdownMenuItem(value: SpeechLanguage.de, child: Text('Deutsch')),
+        const DropdownMenuItem(
+          value: SpeechLanguage.en,
+          child: Text('English'),
+        ),
+        const DropdownMenuItem(
+          value: SpeechLanguage.de,
+          child: Text('Deutsch'),
+        ),
       ],
     );
-    const subtitle = Text('Independent of the app language');
+    final subtitle = Text(context.l10n.accessibilityVoiceLanguageSubtitle);
     return ListTile(
       key: const ValueKey('a11y-speech-language'),
       enabled: enabled,
-      title: const Text('Voice language'),
+      title: Text(context.l10n.accessibilityVoiceLanguage),
       subtitle: stacked
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,

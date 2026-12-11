@@ -30,9 +30,6 @@ const templateLocale = 'en';
 
 final _partName = RegExp(r'^([a-z][a-z0-9]*)_([a-z]{2})\.arb$');
 
-/// A placeholder use in an ICU message: `{name}` or `{name, plural, …}`.
-final _placeholder = RegExp(r'\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*[,}]');
-
 class L10nError implements Exception {
   L10nError(this.problems);
   final List<String> problems;
@@ -40,10 +37,103 @@ class L10nError implements Exception {
   String toString() => problems.join('\n');
 }
 
-/// Placeholder names used in [message].
-Set<String> placeholdersIn(String message) => {
-  for (final m in _placeholder.allMatches(message)) m.group(1)!,
-};
+/// Placeholder names used in [message]: `{name}` and the argument of
+/// `{name, plural|select|…, …}`. The branch bodies of plural/select
+/// (`one{…}`, `teacher{Lehrkraft}`) are messages themselves and are
+/// searched for placeholders, but their selectors and plain words are not
+/// placeholders.
+Set<String> placeholdersIn(String message) => (_Icu(message)..run()).found;
+
+class _Icu {
+  _Icu(this.m);
+  final String m;
+  final found = <String>{};
+  var i = 0;
+  static final _ident = RegExp(r'[A-Za-z_][A-Za-z0-9_]*');
+
+  int get n => m.length;
+
+  void run() {
+    while (i < n) {
+      text();
+      if (i < n) i++; // stray '}'
+    }
+  }
+
+  void skipSpace() {
+    while (i < n && m[i].trim().isEmpty) {
+      i++;
+    }
+  }
+
+  /// Text up to an unmatched '}' (or the end); stops at that '}'.
+  void text() {
+    while (i < n) {
+      final c = m[i];
+      if (c == "'" && i + 1 < n && (m[i + 1] == '{' || m[i + 1] == '}')) {
+        // ICU quoting: '{…}' is literal text.
+        final end = m.indexOf("'", i + 1);
+        i = end < 0 ? n : end + 1;
+      } else if (c == '{') {
+        i++;
+        argument();
+      } else if (c == '}') {
+        return;
+      } else {
+        i++;
+      }
+    }
+  }
+
+  /// After '{': `name}`, `name, type…}` or `name, plural|select, branches}`.
+  void argument() {
+    skipSpace();
+    final id = _ident.matchAsPrefix(m, i);
+    if (id == null) {
+      text();
+      if (i < n) i++;
+      return;
+    }
+    found.add(id.group(0)!);
+    i = id.end;
+    skipSpace();
+    if (i < n && m[i] == '}') {
+      i++;
+      return;
+    }
+    if (i < n && m[i] == ',') i++;
+    skipSpace();
+    final type = _ident.matchAsPrefix(m, i);
+    final kind = type?.group(0) ?? '';
+    if (type != null) i = type.end;
+    skipSpace();
+    if (kind == 'plural' || kind == 'select' || kind == 'selectordinal') {
+      if (i < n && m[i] == ',') i++;
+      // Branches: a selector (=0, one, teacher, other, offset:1), then {body}.
+      while (i < n && m[i] != '}') {
+        if (m[i] == '{') {
+          i++;
+          text();
+          if (i < n) i++; // the body's '}'
+        } else {
+          i++;
+        }
+      }
+      if (i < n) i++;
+      return;
+    }
+    // Other typed arguments ({n, number}, {d, date, …}): skip the rest.
+    var depth = 0;
+    while (i < n) {
+      final c = m[i++];
+      if (c == '{') depth++;
+      if (c == '}') {
+        if (depth == 0) return;
+        depth--;
+      }
+    }
+  }
+}
 
 /// The merged ARB file contents (locale → JSON text) built from the
 /// fragments in [parts]. Throws [L10nError] listing every problem.

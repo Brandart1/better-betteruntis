@@ -1,0 +1,54 @@
+{
+  "accessibilityTitle": "Accessibility",
+  "accessibilityHighContrast": "High contrast",
+  "accessibilityContrastOff": "Off",
+  "accessibilityContrastOffSubtitle": "Normal colors",
+  "accessibilityContrastLight": "Black on white",
+  "accessibilityContrastLightSubtitle": "The whole app in black and white",
+  "accessibilityContrastDark": "White on black",
+  "accessibilityContrastDarkSubtitle": "The whole app in white and black",
+  "accessibilityTextSize": "Text size",
+  "accessibilityTextSizeSmall": "Small",
+  "accessibilityTextSizeDefault": "Default",
+  "accessibilityTextSizeLarge": "Large",
+  "accessibilityTextSizeLarger": "Larger",
+  "accessibilityTextSizeLargest": "Largest",
+  "accessibilityTextSample": "First lesson: Maths with Anna Müller in room R101",
+  "@accessibilityTextSample": {
+    "description": "Sample text below the text size slider."
+  },
+  "accessibilityTimetable": "Timetable",
+  "@accessibilityTimetable": {
+    "description": "Section heading."
+  },
+  "accessibilityDayView": "Open on the day view",
+  "accessibilityDayViewSubtitle": "Show today's lessons instead of the whole week",
+  "accessibilityLargeHeaders": "Larger day headers",
+  "accessibilityLargeHeadersSubtitle": "Bigger weekday and date; the day view spells them out",
+  "accessibilityReadAloud": "Read aloud",
+  "@accessibilityReadAloud": {
+    "description": "Section heading."
+  },
+  "accessibilitySpeakButton": "Loudspeaker button",
+  "accessibilitySpeakButtonSubtitle": "Reads the day's lessons with your device's voice",
+  "accessibilityVoiceLanguage": "Voice language",
+  "accessibilityVoiceLanguageSubtitle": "Independent of the app language",
+  "accessibilityDeviceLanguage": "Device language",
+  "@accessibilityDeviceLanguage": {
+    "description": "Voice language choice: follow the app's/device's language."
+  },
+  "accessibilityVoiceSpeed": "Voice speed · {percent}",
+  "@accessibilityVoiceSpeed": {
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "100 %"
+      }
+    }
+  },
+  "accessibilityTestVoice": "Test the voice",
+  "accessibilityTestVoiceSample": "First lesson: Maths with Ms Müller in room 101.",
+  "@accessibilityTestVoiceSample": {
+    "description": "Spoken by the \"Test the voice\" button, in the voice language (not the app language)."
+  }
+}

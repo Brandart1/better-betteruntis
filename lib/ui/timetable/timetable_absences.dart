@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/info.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 import '../infocenter/absences_tab.dart' show schoolYearEnd, schoolYearStart;
 import '../infocenter/info_common.dart' show successColors;
 import '../infocenter/info_providers.dart';
@@ -116,9 +117,12 @@ List<AbsenceItem> absencesDuring(
 ];
 
 /// "Absent · Illness" (the reason, when the school gave one).
-String absenceLabel(AbsenceItem a) {
+String absenceLabel(AbsenceItem a, [AppLocalizations? l]) {
+  l ??= englishL10n;
   final reason = a.reason.trim();
-  return reason.isEmpty ? 'Absent' : 'Absent · $reason';
+  return reason.isEmpty
+      ? l.timetableAbsent
+      : l.timetableAbsentWithReason(reason);
 }
 
 /// Background and text colours of an absence mark: the success colours when
@@ -151,11 +155,13 @@ class AbsenceStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = absenceColors(context, absence);
-    final status = absence.excused ? 'excused' : 'unexcused';
-    final label = absenceLabel(absence);
+    final l = context.l10n;
+    final label = absenceLabel(absence, l);
     return Semantics(
       button: onTap != null,
-      label: '$label, $status',
+      label: absence.excused
+          ? l.timetableAbsenceStripExcused(label)
+          : l.timetableAbsenceStripUnexcused(label),
       excludeSemantics: true,
       child: Material(
         color: colors.bg,

@@ -12,6 +12,7 @@ import '../../core/lesson_notes.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
+import '../../l10n/l10n.dart';
 import '../export/export_sheet.dart';
 import '../infocenter/absences_tab.dart' show showAbsenceDetails;
 import '../infocenter/info_providers.dart';
@@ -350,9 +351,8 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
       return;
     }
     final a11y = ref.read(accessibilityProvider);
-    final lang = a11y.speechLanguage.resolve(
-      WidgetsBinding.instance.platformDispatcher.locale.languageCode,
-    );
+    if (!mounted) return;
+    final lang = resolveSpeechLanguage(context, a11y.speechLanguage);
     await speaker.speak(
       daySpeech(
         date: date,
@@ -437,6 +437,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   /// Opens the Info center's details of [a] (tapped absence strip).
   Future<void> _showAbsence(Account account, AbsenceItem a) async {
     final messenger = ScaffoldMessenger.of(context);
+    final deletedText = context.l10n.timetableAbsenceDeleted;
     final deleted = await showAbsenceDetails(
       context,
       account,
@@ -446,7 +447,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     );
     if (deleted) {
       ref.invalidate(absencesProvider);
-      messenger.showSnackBar(const SnackBar(content: Text('Absence deleted')));
+      messenger.showSnackBar(SnackBar(content: Text(deletedText)));
     }
     _refocus();
   }
@@ -539,11 +540,11 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
 
     if (account == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Timetable')),
+        appBar: AppBar(title: Text(context.l10n.timetableTitle)),
         body: Center(
           child: accountAsync.isLoading
               ? const CircularProgressIndicator()
-              : const Text('No account selected'),
+              : Text(context.l10n.timetableNoAccount),
         ),
       );
     }
@@ -551,7 +552,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
     if (target == null) {
       return Scaffold(
         drawer: widget.drawer,
-        appBar: AppBar(title: const Text('Timetable')),
+        appBar: AppBar(title: Text(context.l10n.timetableTitle)),
         body: const NoPersonalTimetable(),
       );
     }
@@ -585,7 +586,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
       atToday = _dayPageFor(day) == _dayPageFor(clock.now());
       title = Semantics(
         button: true,
-        hint: 'Back to week overview',
+        hint: context.l10n.timetableBackToWeek,
         child: InkWell(
           key: const ValueKey('day-title'),
           onTap: _exitDay,
@@ -819,8 +820,8 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                   IconButton(
                     key: const ValueKey('timetable-prev'),
                     tooltip: day != null
-                        ? 'Previous day (←)'
-                        : 'Previous week (←)',
+                        ? context.l10n.timetablePreviousDay
+                        : context.l10n.timetablePreviousWeek,
                     onPressed: () {
                       _step(-1);
                       _refocus();
@@ -831,14 +832,16 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                     when canBeFavourite(t.type) && !account.anonymous)
                   _FavouriteButton(account: account, target: t),
                 IconButton(
-                  tooltip: 'Today (T)',
+                  tooltip: context.l10n.timetableToday,
                   onPressed: atToday ? null : _goToToday,
                   icon: const Icon(Icons.today),
                 ),
                 if (ref.watch(isWebProvider))
                   IconButton(
                     key: const ValueKey('timetable-next'),
-                    tooltip: day != null ? 'Next day (→)' : 'Next week (→)',
+                    tooltip: day != null
+                        ? context.l10n.timetableNextDay
+                        : context.l10n.timetableNextWeek,
                     onPressed: () {
                       _step(1);
                       _refocus();
@@ -846,13 +849,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                     icon: const Icon(Icons.chevron_right),
                   ),
                 IconButton(
-                  tooltip: 'Jump to date',
+                  tooltip: context.l10n.timetableJumpToDate,
                   onPressed: _pickDate,
                   icon: const Icon(Icons.calendar_month),
                 ),
                 IconButton(
                   key: const ValueKey('export-action'),
-                  tooltip: 'Export',
+                  tooltip: context.l10n.timetableExport,
                   onPressed: () async {
                     await showExportSheet(
                       context,
@@ -929,16 +932,13 @@ class NoPersonalTimetable extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No personal timetable',
+              context.l10n.timetableNoPersonalTitle,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              "This account doesn't have a timetable of its own, and no "
-              'children are linked to it. Parent accounts: if you added this '
-              'account before, remove it and log in again to load your '
-              'children.\n\nYou can still open any class, teacher or room.',
+              context.l10n.timetableNoPersonalBody,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -949,7 +949,7 @@ class NoPersonalTimetable extends StatelessWidget {
               key: const ValueKey('browse-timetables'),
               onPressed: () => GoRouter.maybeOf(context)?.push('/browse'),
               icon: const Icon(Icons.search),
-              label: const Text('Browse timetables'),
+              label: Text(context.l10n.shellBrowseTimetables),
             ),
           ],
         ),
@@ -970,7 +970,9 @@ class _SpeakButton extends ConsumerWidget {
       valueListenable: speaker.speaking,
       builder: (context, speaking, _) => IconButton(
         key: const ValueKey('speak-day'),
-        tooltip: speaking ? 'Stop reading' : 'Read this day aloud',
+        tooltip: speaking
+            ? context.l10n.timetableStopReading
+            : context.l10n.timetableReadAloud,
         onPressed: onSpeak,
         icon: Icon(speaking ? Icons.stop_circle_outlined : Icons.volume_up),
       ),
@@ -1039,7 +1041,9 @@ class _FavouriteButton extends ConsumerWidget {
     );
     return IconButton(
       key: const ValueKey('timetable-favourite'),
-      tooltip: on ? 'Remove from favourites' : 'Add to favourites',
+      tooltip: on
+          ? context.l10n.timetableRemoveFavourite
+          : context.l10n.timetableAddFavourite,
       isSelected: on,
       icon: const Icon(Icons.star_border),
       selectedIcon: const Icon(Icons.star),

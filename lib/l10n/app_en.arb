@@ -1,5 +1,57 @@
 {
   "@@locale": "en",
+  "accessibilityContrastDark": "White on black",
+  "accessibilityContrastDarkSubtitle": "The whole app in white and black",
+  "accessibilityContrastLight": "Black on white",
+  "accessibilityContrastLightSubtitle": "The whole app in black and white",
+  "accessibilityContrastOff": "Off",
+  "accessibilityContrastOffSubtitle": "Normal colors",
+  "accessibilityDayView": "Open on the day view",
+  "accessibilityDayViewSubtitle": "Show today's lessons instead of the whole week",
+  "accessibilityDeviceLanguage": "Device language",
+  "@accessibilityDeviceLanguage": {
+    "description": "Voice language choice: follow the app's/device's language."
+  },
+  "accessibilityHighContrast": "High contrast",
+  "accessibilityLargeHeaders": "Larger day headers",
+  "accessibilityLargeHeadersSubtitle": "Bigger weekday and date; the day view spells them out",
+  "accessibilityReadAloud": "Read aloud",
+  "@accessibilityReadAloud": {
+    "description": "Section heading."
+  },
+  "accessibilitySpeakButton": "Loudspeaker button",
+  "accessibilitySpeakButtonSubtitle": "Reads the day's lessons with your device's voice",
+  "accessibilityTestVoice": "Test the voice",
+  "accessibilityTestVoiceSample": "First lesson: Maths with Ms Müller in room 101.",
+  "@accessibilityTestVoiceSample": {
+    "description": "Spoken by the \"Test the voice\" button, in the voice language (not the app language)."
+  },
+  "accessibilityTextSample": "First lesson: Maths with Anna Müller in room R101",
+  "@accessibilityTextSample": {
+    "description": "Sample text below the text size slider."
+  },
+  "accessibilityTextSize": "Text size",
+  "accessibilityTextSizeDefault": "Default",
+  "accessibilityTextSizeLarge": "Large",
+  "accessibilityTextSizeLarger": "Larger",
+  "accessibilityTextSizeLargest": "Largest",
+  "accessibilityTextSizeSmall": "Small",
+  "accessibilityTimetable": "Timetable",
+  "@accessibilityTimetable": {
+    "description": "Section heading."
+  },
+  "accessibilityTitle": "Accessibility",
+  "accessibilityVoiceLanguage": "Voice language",
+  "accessibilityVoiceLanguageSubtitle": "Independent of the app language",
+  "accessibilityVoiceSpeed": "Voice speed · {percent}",
+  "@accessibilityVoiceSpeed": {
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "100 %"
+      }
+    }
+  },
   "accountsActive": "Active",
   "@accountsActive": {
     "description": "Screen-reader label of the check mark at the active account."
@@ -279,6 +331,7 @@
   },
   "calendarWeeksAhead": "Weeks ahead",
   "commonCancel": "Cancel",
+  "commonClear": "Clear",
   "commonClose": "Close",
   "commonContinue": "Continue",
   "commonDone": "Done",
@@ -2075,5 +2128,295 @@
   "syncUseRecoveryCode": "Use a recovery code instead",
   "syncWebSingleAccountBody": "The web version of BetterBetterUntis only supports one synced account. To sync more accounts, use the Android or iOS app.",
   "syncWithRecoverySubtitle": "Unlocks sync if you forget the passphrase.",
-  "syncWithRecoveryTitle": "Create a recovery code (recommended)"
+  "syncWithRecoveryTitle": "Create a recovery code (recommended)",
+  "timetableAbsenceDeleted": "Absence deleted",
+  "timetableAbsenceExcused": "Excused",
+  "timetableAbsenceStripExcused": "{label}, excused",
+  "@timetableAbsenceStripExcused": {
+    "description": "Screen reader label of an absence strip beside the lessons.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Absent · Illness"
+      }
+    }
+  },
+  "timetableAbsenceStripUnexcused": "{label}, unexcused",
+  "@timetableAbsenceStripUnexcused": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Absent · Illness"
+      }
+    }
+  },
+  "timetableAbsenceUnexcused": "Unexcused",
+  "timetableAbsent": "Absent",
+  "timetableAbsentWithReason": "Absent · {reason}",
+  "@timetableAbsentWithReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Illness"
+      }
+    }
+  },
+  "timetableAddDetails": "Add details",
+  "timetableAddFavourite": "Add to favourites",
+  "timetableAddHomework": "Add homework",
+  "timetableAddLessonDetails": "Add lesson details",
+  "timetableBackToWeek": "Back to week overview",
+  "@timetableBackToWeek": {
+    "description": "Screen reader hint of the day title in the day view (tapping it goes back to the week)."
+  },
+  "timetableCheckConnection": "Check your internet connection and try again.",
+  "timetableChipCancelled": "Cancelled",
+  "@timetableChipCancelled": {
+    "description": "Status chip in the lesson details."
+  },
+  "timetableChipCustomExam": "Custom exam",
+  "@timetableChipCustomExam": {
+    "description": "Status chip: the user marked this lesson as an exam themselves."
+  },
+  "timetableChipExam": "Exam",
+  "timetableChipSubstitution": "Substitution",
+  "timetableDetailsClasses": "Classes",
+  "timetableDetailsDue": "Due {date}",
+  "@timetableDetailsDue": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Mon 9 Nov"
+      }
+    }
+  },
+  "timetableDetailsHomework": "Homework",
+  "@timetableDetailsHomework": {
+    "description": "Lesson details: heading of the school's homework list."
+  },
+  "timetableDetailsJoinOnline": "Join online lesson",
+  "timetableDetailsLesson": "Lesson",
+  "@timetableDetailsLesson": {
+    "description": "Lesson details: title of a lesson without a subject."
+  },
+  "timetableDetailsLessonNumbers": "Lesson {numbers}",
+  "@timetableDetailsLessonNumbers": {
+    "description": "Lesson details: the lesson number(s) of the school day.",
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "3 or 1–2"
+      }
+    }
+  },
+  "timetableDetailsOnline": "Online lesson",
+  "timetableDetailsRooms": "Rooms",
+  "timetableDetailsTeachers": "Teachers",
+  "timetableDismiss": "Dismiss",
+  "timetableEditDetails": "Edit details",
+  "timetableEditHomework": "Edit homework",
+  "timetableEditLessonDetails": "Edit lesson details",
+  "timetableErrorOffline": "No connection. Showing saved timetable.",
+  "timetableErrorTimeout": "Server didn't respond. Showing saved timetable.",
+  "timetableErrorUnknown": "Something went wrong: {error}",
+  "@timetableErrorUnknown": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "FormatException"
+      }
+    }
+  },
+  "timetableExamDetails": "Exam details",
+  "timetableExport": "Export",
+  "@timetableExport": {
+    "description": "Tooltip of the app bar button that opens the export sheet (verb)."
+  },
+  "timetableHomeworkHint": "e.g. p. 12, exercises 3–5",
+  "timetableHomeworkMark": "Homework",
+  "@timetableHomeworkMark": {
+    "description": "Screen reader label of the small homework icon on a lesson card (one homework)."
+  },
+  "timetableJumpToDate": "Jump to date",
+  "timetableLoadFailed": "Could not load the timetable",
+  "timetableMarkAsExam": "Mark as exam",
+  "timetableNextDay": "Next day (→)",
+  "timetableNextWeek": "Next week (→)",
+  "timetableNoAccount": "No account selected",
+  "timetableNoConnection": "No connection",
+  "timetableNoLessons": "No lessons",
+  "@timetableNoLessons": {
+    "description": "Day view: a day without lessons."
+  },
+  "timetableNoPersonalBody": "This account doesn't have a timetable of its own, and no children are linked to it. Parent accounts: if you added this account before, remove it and log in again to load your children.\n\nYou can still open any class, teacher or room.",
+  "timetableNoPersonalTitle": "No personal timetable",
+  "timetableNotUpdatedYet": "Not updated yet",
+  "timetableNoteHint": "e.g. mündliche Wiederholung, topics, pages",
+  "@timetableNoteHint": {
+    "description": "Hint of the lesson details text field (the user's own notes on a lesson). \"mündliche Wiederholung\" is an example from German-speaking schools."
+  },
+  "timetableNotePrivate": "Only for you, not sent to the school.",
+  "timetablePreviousDay": "Previous day (←)",
+  "@timetablePreviousDay": {
+    "description": "Tooltip; (←) is the keyboard shortcut."
+  },
+  "timetablePreviousWeek": "Previous week (←)",
+  "timetableReadAloud": "Read this day aloud",
+  "timetableRemoveCustomExam": "Remove custom exam",
+  "timetableRemoveDetails": "Remove details",
+  "timetableRemoveFavourite": "Remove from favourites",
+  "timetableRemoveHomework": "Remove homework",
+  "timetableRetry": "Retry",
+  "timetableSave": "Save",
+  "timetableSkip": "Skip",
+  "timetableSlowFirstLoad": "The first load of a teacher or room timetable might take a while.",
+  "timetableSpeechCancelled": "cancelled",
+  "timetableSpeechDate": "{weekday}, {day} {month}.",
+  "@timetableSpeechDate": {
+    "description": "Read aloud (in the speech language): first sentence, the date.",
+    "placeholders": {
+      "weekday": {
+        "type": "String",
+        "example": "Monday"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String",
+        "example": "November"
+      }
+    }
+  },
+  "timetableSpeechExam": "exam",
+  "timetableSpeechHoliday": "Holiday: {name}.",
+  "@timetableSpeechHoliday": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Autumn holidays"
+      }
+    }
+  },
+  "timetableSpeechHomework": "homework",
+  "timetableSpeechInRooms": "{what} in room {rooms}",
+  "@timetableSpeechInRooms": {
+    "placeholders": {
+      "what": {
+        "type": "String",
+        "example": "Maths with Anna Müller"
+      },
+      "rooms": {
+        "type": "String",
+        "example": "R101"
+      }
+    }
+  },
+  "timetableSpeechLesson": "{ordinal} lesson",
+  "@timetableSpeechLesson": {
+    "description": "Read aloud: \"first lesson\", \"first and second lesson\" (the first letter is capitalised by the app).",
+    "placeholders": {
+      "ordinal": {
+        "type": "String",
+        "example": "first"
+      }
+    }
+  },
+  "timetableSpeechLessonsRange": "lessons {from} to {to}",
+  "@timetableSpeechLessonsRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableSpeechList": "{rest} and {last}",
+  "@timetableSpeechList": {
+    "description": "Read aloud: the end of a list (\"Maths, English and German\").",
+    "placeholders": {
+      "rest": {
+        "type": "String",
+        "example": "Maths, English"
+      },
+      "last": {
+        "type": "String",
+        "example": "German"
+      }
+    }
+  },
+  "timetableSpeechNoLessons": "No lessons.",
+  "timetableSpeechOrdinals": "first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth",
+  "@timetableSpeechOrdinals": {
+    "description": "Read aloud: the ordinals 1 to 15, lower case, separated by \", \" (in the form used before \"lesson\")."
+  },
+  "timetableSpeechSentence": "{when}: {details}.",
+  "@timetableSpeechSentence": {
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "First lesson"
+      },
+      "details": {
+        "type": "String",
+        "example": "Maths with Anna Müller in room R101, cancelled"
+      }
+    }
+  },
+  "timetableSpeechSubstitution": "substitution",
+  "timetableSpeechWithTeachers": "{what} with {teachers}",
+  "@timetableSpeechWithTeachers": {
+    "placeholders": {
+      "what": {
+        "type": "String",
+        "example": "Maths"
+      },
+      "teachers": {
+        "type": "String",
+        "example": "Anna Müller"
+      }
+    }
+  },
+  "timetableStopReading": "Stop reading",
+  "timetableTitle": "Timetable",
+  "@timetableTitle": {
+    "description": "App bar title of the timetable screen when no date can be shown yet."
+  },
+  "timetableToday": "Today (T)",
+  "@timetableToday": {
+    "description": "Tooltip; T is the keyboard shortcut and stays T in every language."
+  },
+  "timetableUpdatedHoursAgo": "Updated {hours} h ago",
+  "@timetableUpdatedHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableUpdatedJustNow": "Updated just now",
+  "timetableUpdatedMinutesAgo": "Updated {minutes} min ago",
+  "@timetableUpdatedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableUpdatedOn": "Updated on {date}",
+  "@timetableUpdatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "9 Nov"
+      }
+    }
+  },
+  "timetableYourDetails": "Your details",
+  "@timetableYourDetails": {
+    "description": "Lesson details: subtitle of the user's own note on the lesson."
+  },
+  "timetableYourHomework": "Your homework"
 }

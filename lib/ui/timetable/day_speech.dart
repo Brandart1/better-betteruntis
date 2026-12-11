@@ -1,165 +1,37 @@
 /// Read-aloud text for one day of a timetable ("First lesson: Maths with
-/// Anna Müller in room R101. …"), in English or German independent of the
-/// app's language, plus the text-to-speech engine wrapper.
+/// Anna Müller in room R101. …"), in the speech language (English or
+/// German, independent of the app's language), plus the text-to-speech
+/// engine wrapper.
 library;
 
+import 'dart:ui' show Locale, PlatformDispatcher;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show BuildContext, Localizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../core/accessibility.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 import 'lesson_layout.dart';
 import 'timetable_utils.dart';
 
-class _Words {
-  const _Words({
-    required this.weekdays,
-    required this.months,
-    required this.ordinals,
-    required this.lesson,
-    required this.lessonsRange,
-    required this.and,
-    required this.withTeacher,
-    required this.inRoom,
-    required this.cancelled,
-    required this.substitution,
-    required this.exam,
-    required this.homework,
-    required this.noLessons,
-    required this.holiday,
-    required this.date,
-  });
-
-  final List<String> weekdays;
-  final List<String> months;
-  final List<String> ordinals;
-
-  /// "{ordinal} lesson" / "{ordinal} Stunde".
-  final String Function(String ordinal) lesson;
-  final String Function(int from, int to) lessonsRange;
-  final String and;
-  final String withTeacher;
-  final String inRoom;
-  final String cancelled;
-  final String substitution;
-  final String exam;
-  final String homework;
-  final String noLessons;
-  final String holiday;
-  final String Function(String weekday, int day, String month) date;
-}
-
-final _en = _Words(
-  weekdays: const [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ],
-  months: const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ],
-  ordinals: const [
-    'first',
-    'second',
-    'third',
-    'fourth',
-    'fifth',
-    'sixth',
-    'seventh',
-    'eighth',
-    'ninth',
-    'tenth',
-    'eleventh',
-    'twelfth',
-    'thirteenth',
-    'fourteenth',
-    'fifteenth',
-  ],
-  lesson: (o) => '$o lesson',
-  lessonsRange: (a, b) => 'lessons $a to $b',
-  and: 'and',
-  withTeacher: 'with',
-  inRoom: 'in room',
-  cancelled: 'cancelled',
-  substitution: 'substitution',
-  exam: 'exam',
-  homework: 'homework',
-  noLessons: 'No lessons.',
-  holiday: 'Holiday',
-  date: (w, d, m) => '$w, $d $m.',
+/// [language] resolved against the app's language at [context]: "system"
+/// follows the UI language (which follows the device), so the voice speaks
+/// the language the app shows.
+SpeechLanguage resolveSpeechLanguage(
+  BuildContext context,
+  SpeechLanguage language,
+) => language.resolve(
+  (Localizations.maybeLocaleOf(context) ?? PlatformDispatcher.instance.locale)
+      .languageCode,
 );
 
-final _de = _Words(
-  weekdays: const [
-    'Montag',
-    'Dienstag',
-    'Mittwoch',
-    'Donnerstag',
-    'Freitag',
-    'Samstag',
-    'Sonntag',
-  ],
-  months: const [
-    'Januar',
-    'Februar',
-    'März',
-    'April',
-    'Mai',
-    'Juni',
-    'Juli',
-    'August',
-    'September',
-    'Oktober',
-    'November',
-    'Dezember',
-  ],
-  ordinals: const [
-    'erste',
-    'zweite',
-    'dritte',
-    'vierte',
-    'fünfte',
-    'sechste',
-    'siebte',
-    'achte',
-    'neunte',
-    'zehnte',
-    'elfte',
-    'zwölfte',
-    'dreizehnte',
-    'vierzehnte',
-    'fünfzehnte',
-  ],
-  lesson: (o) => '$o Stunde',
-  lessonsRange: (a, b) => 'Stunden $a bis $b',
-  and: 'und',
-  withTeacher: 'bei',
-  inRoom: 'in Raum',
-  cancelled: 'entfällt',
-  substitution: 'Vertretung',
-  exam: 'Prüfung',
-  homework: 'Hausübung',
-  noLessons: 'Keine Stunden.',
-  holiday: 'Frei',
-  date: (w, d, m) => '$w, $d. $m.',
-);
+/// The strings of the (resolved) speech [language].
+AppLocalizations speechL10n(SpeechLanguage language) =>
+    l10nFor([Locale(language.resolve('en').name)]);
 
 String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
@@ -169,11 +41,16 @@ bool _usable(String n) {
   return t.isNotEmpty && t != '?' && !RegExp(r'^#-?\d+$').hasMatch(t);
 }
 
-String _joinAnd(List<String> parts, String and) => switch (parts.length) {
-  0 => '',
-  1 => parts.first,
-  _ => '${parts.sublist(0, parts.length - 1).join(', ')} $and ${parts.last}',
-};
+/// "a", "a and b", "a, b and c".
+String _joinAnd(List<String> parts, AppLocalizations l) =>
+    switch (parts.length) {
+      0 => '',
+      1 => parts.first,
+      _ => l.timetableSpeechList(
+        parts.sublist(0, parts.length - 1).join(', '),
+        parts.last,
+      ),
+    };
 
 /// Lesson numbers of [b] (one per period, e.g. 2 and 3 for a double
 /// lesson). From the school's time grid when every period starts in one of
@@ -218,20 +95,24 @@ List<int> lessonNumbersOf(
 }
 
 /// "First lesson", "First and second lesson", "Lessons 3 to 5".
-String _when(_Words w, List<int> nums) {
+String _when(AppLocalizations l, List<int> nums) {
   final first = nums.first, last = nums.last;
-  String ord(int n) => n <= w.ordinals.length ? w.ordinals[n - 1] : '$n.';
-  if (nums.length == 1) return _cap(w.lesson(ord(first)));
+  final ordinals = l.timetableSpeechOrdinals.split(',');
+  String ord(int n) => n <= ordinals.length ? ordinals[n - 1].trim() : '$n.';
+  if (nums.length == 1) return _cap(l.timetableSpeechLesson(ord(first)));
   if (nums.length == 2) {
-    return _cap(w.lesson('${ord(first)} ${w.and} ${ord(last)}'));
+    return _cap(
+      l.timetableSpeechLesson(l.timetableSpeechList(ord(first), ord(last))),
+    );
   }
-  return _cap(w.lessonsRange(first, last));
+  return _cap(l.timetableSpeechLessonsRange(first, last));
 }
 
-/// The text read aloud for [date]: the date, then one sentence per lesson
-/// (subjects, teachers, rooms; cancelled / substitution / exam / the
-/// user's own homework), or
-/// "No lessons" / the holiday.
+/// The text read aloud for [date] in [language] (a resolved one, en or de;
+/// [SpeechLanguage.system] reads English): the date, then one sentence per
+/// lesson (subjects, teachers, rooms; cancelled / substitution / exam / the
+/// user's own homework), or "No lessons" / the holiday. Weekday and month
+/// names come from intl's date symbols of that language.
 String daySpeech({
   required DateTime date,
   required List<Period> periods,
@@ -239,9 +120,13 @@ String daySpeech({
   required SpeechLanguage language,
   bool showCancelled = true,
 }) {
-  final w = language == SpeechLanguage.de ? _de : _en;
+  final l = speechL10n(language);
   final out = <String>[
-    w.date(w.weekdays[date.weekday - 1], date.day, w.months[date.month - 1]),
+    l.timetableSpeechDate(
+      localeDateFormat('EEEE', l.localeName).format(date),
+      date.day,
+      localeDateFormat('MMMM', l.localeName).format(date),
+    ),
   ];
   final holiday = holidayOn(names.holidays, date);
   // Numbering counts every lesson of the day, also hidden cancelled ones.
@@ -252,8 +137,10 @@ String daySpeech({
   if (blocks.isEmpty) {
     out.add(
       holiday != null
-          ? '${w.holiday}: ${holiday.longName.isNotEmpty ? holiday.longName : holiday.name}.'
-          : w.noLessons,
+          ? l.timetableSpeechHoliday(
+              holiday.longName.isNotEmpty ? holiday.longName : holiday.name,
+            )
+          : l.timetableSpeechNoLessons,
     );
     return out.join(' ');
   }
@@ -271,26 +158,27 @@ String daySpeech({
       subjects.isNotEmpty
           ? subjects
           : [if (_usable(p.lessonText)) p.lessonText],
-      w.and,
+      l,
     );
     if (teachers.isNotEmpty) {
-      what = '$what ${w.withTeacher} ${_joinAnd(teachers, w.and)}'.trim();
+      what = l.timetableSpeechWithTeachers(what, _joinAnd(teachers, l)).trim();
     }
     if (rooms.isNotEmpty) {
-      what = '$what ${w.inRoom} ${_joinAnd(rooms, w.and)}'.trim();
+      what = l.timetableSpeechInRooms(what, _joinAnd(rooms, l)).trim();
     }
     final notes = [
       if (b.isCancelled)
-        w.cancelled
+        l.timetableSpeechCancelled
       else ...[
-        if (b.isExam) w.exam,
-        if (b.isIrregular) w.substitution,
+        if (b.isExam) l.timetableSpeechExam,
+        if (b.isIrregular) l.timetableSpeechSubstitution,
       ],
-      if (b.periods.any((q) => q.userHomework.isNotEmpty)) w.homework,
+      if (b.periods.any((q) => q.userHomework.isNotEmpty))
+        l.timetableSpeechHomework,
     ];
     final sentence = [if (what.isNotEmpty) what, ...notes].join(', ');
     final nums = lessonNumbersOf(names.timeGrid, b, dayPeriods);
-    out.add('${_when(w, nums)}: $sentence.');
+    out.add(l.timetableSpeechSentence(_when(l, nums), sentence));
   }
   return out.join(' ');
 }

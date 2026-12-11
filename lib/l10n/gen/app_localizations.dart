@@ -98,6 +98,180 @@ abstract class AppLocalizations {
     Locale('de'),
   ];
 
+  /// No description provided for @accessibilityContrastDark.
+  ///
+  /// In en, this message translates to:
+  /// **'White on black'**
+  String get accessibilityContrastDark;
+
+  /// No description provided for @accessibilityContrastDarkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole app in white and black'**
+  String get accessibilityContrastDarkSubtitle;
+
+  /// No description provided for @accessibilityContrastLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Black on white'**
+  String get accessibilityContrastLight;
+
+  /// No description provided for @accessibilityContrastLightSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole app in black and white'**
+  String get accessibilityContrastLightSubtitle;
+
+  /// No description provided for @accessibilityContrastOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get accessibilityContrastOff;
+
+  /// No description provided for @accessibilityContrastOffSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal colors'**
+  String get accessibilityContrastOffSubtitle;
+
+  /// No description provided for @accessibilityDayView.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the day view'**
+  String get accessibilityDayView;
+
+  /// No description provided for @accessibilityDayViewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show today\'s lessons instead of the whole week'**
+  String get accessibilityDayViewSubtitle;
+
+  /// Voice language choice: follow the app's/device's language.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get accessibilityDeviceLanguage;
+
+  /// No description provided for @accessibilityHighContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get accessibilityHighContrast;
+
+  /// No description provided for @accessibilityLargeHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger day headers'**
+  String get accessibilityLargeHeaders;
+
+  /// No description provided for @accessibilityLargeHeadersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger weekday and date; the day view spells them out'**
+  String get accessibilityLargeHeadersSubtitle;
+
+  /// Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get accessibilityReadAloud;
+
+  /// No description provided for @accessibilitySpeakButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Loudspeaker button'**
+  String get accessibilitySpeakButton;
+
+  /// No description provided for @accessibilitySpeakButtonSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads the day\'s lessons with your device\'s voice'**
+  String get accessibilitySpeakButtonSubtitle;
+
+  /// No description provided for @accessibilityTestVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the voice'**
+  String get accessibilityTestVoice;
+
+  /// Spoken by the "Test the voice" button, in the voice language (not the app language).
+  ///
+  /// In en, this message translates to:
+  /// **'First lesson: Maths with Ms Müller in room 101.'**
+  String get accessibilityTestVoiceSample;
+
+  /// Sample text below the text size slider.
+  ///
+  /// In en, this message translates to:
+  /// **'First lesson: Maths with Anna Müller in room R101'**
+  String get accessibilityTextSample;
+
+  /// No description provided for @accessibilityTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get accessibilityTextSize;
+
+  /// No description provided for @accessibilityTextSizeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get accessibilityTextSizeDefault;
+
+  /// No description provided for @accessibilityTextSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get accessibilityTextSizeLarge;
+
+  /// No description provided for @accessibilityTextSizeLarger.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger'**
+  String get accessibilityTextSizeLarger;
+
+  /// No description provided for @accessibilityTextSizeLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get accessibilityTextSizeLargest;
+
+  /// No description provided for @accessibilityTextSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get accessibilityTextSizeSmall;
+
+  /// Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get accessibilityTimetable;
+
+  /// No description provided for @accessibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get accessibilityTitle;
+
+  /// No description provided for @accessibilityVoiceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice language'**
+  String get accessibilityVoiceLanguage;
+
+  /// No description provided for @accessibilityVoiceLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent of the app language'**
+  String get accessibilityVoiceLanguageSubtitle;
+
+  /// No description provided for @accessibilityVoiceSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice speed · {percent}'**
+  String accessibilityVoiceSpeed(String percent);
+
   /// Screen-reader label of the check mark at the active account.
   ///
   /// In en, this message translates to:
@@ -619,6 +793,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get commonCancel;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
 
   /// No description provided for @commonClose.
   ///
@@ -4639,6 +4819,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create a recovery code (recommended)'**
   String get syncWithRecoveryTitle;
+
+  /// No description provided for @timetableAbsenceDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence deleted'**
+  String get timetableAbsenceDeleted;
+
+  /// No description provided for @timetableAbsenceExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get timetableAbsenceExcused;
+
+  /// Screen reader label of an absence strip beside the lessons.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, excused'**
+  String timetableAbsenceStripExcused(String label);
+
+  /// No description provided for @timetableAbsenceStripUnexcused.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, unexcused'**
+  String timetableAbsenceStripUnexcused(String label);
+
+  /// No description provided for @timetableAbsenceUnexcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexcused'**
+  String get timetableAbsenceUnexcused;
+
+  /// No description provided for @timetableAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get timetableAbsent;
+
+  /// No description provided for @timetableAbsentWithReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent · {reason}'**
+  String timetableAbsentWithReason(String reason);
+
+  /// No description provided for @timetableAddDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add details'**
+  String get timetableAddDetails;
+
+  /// No description provided for @timetableAddFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get timetableAddFavourite;
+
+  /// No description provided for @timetableAddHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Add homework'**
+  String get timetableAddHomework;
+
+  /// No description provided for @timetableAddLessonDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lesson details'**
+  String get timetableAddLessonDetails;
+
+  /// Screen reader hint of the day title in the day view (tapping it goes back to the week).
+  ///
+  /// In en, this message translates to:
+  /// **'Back to week overview'**
+  String get timetableBackToWeek;
+
+  /// No description provided for @timetableCheckConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get timetableCheckConnection;
+
+  /// Status chip in the lesson details.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get timetableChipCancelled;
+
+  /// Status chip: the user marked this lesson as an exam themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom exam'**
+  String get timetableChipCustomExam;
+
+  /// No description provided for @timetableChipExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get timetableChipExam;
+
+  /// No description provided for @timetableChipSubstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitution'**
+  String get timetableChipSubstitution;
+
+  /// No description provided for @timetableDetailsClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get timetableDetailsClasses;
+
+  /// No description provided for @timetableDetailsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String timetableDetailsDue(String date);
+
+  /// Lesson details: heading of the school's homework list.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get timetableDetailsHomework;
+
+  /// No description provided for @timetableDetailsJoinOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Join online lesson'**
+  String get timetableDetailsJoinOnline;
+
+  /// Lesson details: title of a lesson without a subject.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get timetableDetailsLesson;
+
+  /// Lesson details: the lesson number(s) of the school day.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {numbers}'**
+  String timetableDetailsLessonNumbers(String numbers);
+
+  /// No description provided for @timetableDetailsOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online lesson'**
+  String get timetableDetailsOnline;
+
+  /// No description provided for @timetableDetailsRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get timetableDetailsRooms;
+
+  /// No description provided for @timetableDetailsTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers'**
+  String get timetableDetailsTeachers;
+
+  /// No description provided for @timetableDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get timetableDismiss;
+
+  /// No description provided for @timetableEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get timetableEditDetails;
+
+  /// No description provided for @timetableEditHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit homework'**
+  String get timetableEditHomework;
+
+  /// No description provided for @timetableEditLessonDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lesson details'**
+  String get timetableEditLessonDetails;
+
+  /// No description provided for @timetableErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Showing saved timetable.'**
+  String get timetableErrorOffline;
+
+  /// No description provided for @timetableErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Server didn\'t respond. Showing saved timetable.'**
+  String get timetableErrorTimeout;
+
+  /// No description provided for @timetableErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {error}'**
+  String timetableErrorUnknown(String error);
+
+  /// No description provided for @timetableExamDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam details'**
+  String get timetableExamDetails;
+
+  /// Tooltip of the app bar button that opens the export sheet (verb).
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get timetableExport;
+
+  /// No description provided for @timetableHomeworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. p. 12, exercises 3–5'**
+  String get timetableHomeworkHint;
+
+  /// Screen reader label of the small homework icon on a lesson card (one homework).
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get timetableHomeworkMark;
+
+  /// No description provided for @timetableJumpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to date'**
+  String get timetableJumpToDate;
+
+  /// No description provided for @timetableLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the timetable'**
+  String get timetableLoadFailed;
+
+  /// No description provided for @timetableMarkAsExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as exam'**
+  String get timetableMarkAsExam;
+
+  /// No description provided for @timetableNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day (→)'**
+  String get timetableNextDay;
+
+  /// No description provided for @timetableNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week (→)'**
+  String get timetableNextWeek;
+
+  /// No description provided for @timetableNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account selected'**
+  String get timetableNoAccount;
+
+  /// No description provided for @timetableNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get timetableNoConnection;
+
+  /// Day view: a day without lessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons'**
+  String get timetableNoLessons;
+
+  /// No description provided for @timetableNoPersonalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account doesn\'t have a timetable of its own, and no children are linked to it. Parent accounts: if you added this account before, remove it and log in again to load your children.\n\nYou can still open any class, teacher or room.'**
+  String get timetableNoPersonalBody;
+
+  /// No description provided for @timetableNoPersonalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No personal timetable'**
+  String get timetableNoPersonalTitle;
+
+  /// No description provided for @timetableNotUpdatedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not updated yet'**
+  String get timetableNotUpdatedYet;
+
+  /// Hint of the lesson details text field (the user's own notes on a lesson). "mündliche Wiederholung" is an example from German-speaking schools.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. mündliche Wiederholung, topics, pages'**
+  String get timetableNoteHint;
+
+  /// No description provided for @timetableNotePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for you, not sent to the school.'**
+  String get timetableNotePrivate;
+
+  /// Tooltip; (←) is the keyboard shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day (←)'**
+  String get timetablePreviousDay;
+
+  /// No description provided for @timetablePreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week (←)'**
+  String get timetablePreviousWeek;
+
+  /// No description provided for @timetableReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this day aloud'**
+  String get timetableReadAloud;
+
+  /// No description provided for @timetableRemoveCustomExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove custom exam'**
+  String get timetableRemoveCustomExam;
+
+  /// No description provided for @timetableRemoveDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove details'**
+  String get timetableRemoveDetails;
+
+  /// No description provided for @timetableRemoveFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get timetableRemoveFavourite;
+
+  /// No description provided for @timetableRemoveHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove homework'**
+  String get timetableRemoveHomework;
+
+  /// No description provided for @timetableRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get timetableRetry;
+
+  /// No description provided for @timetableSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get timetableSave;
+
+  /// No description provided for @timetableSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get timetableSkip;
+
+  /// No description provided for @timetableSlowFirstLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'The first load of a teacher or room timetable might take a while.'**
+  String get timetableSlowFirstLoad;
+
+  /// No description provided for @timetableSpeechCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get timetableSpeechCancelled;
+
+  /// Read aloud (in the speech language): first sentence, the date.
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday}, {day} {month}.'**
+  String timetableSpeechDate(String weekday, int day, String month);
+
+  /// No description provided for @timetableSpeechExam.
+  ///
+  /// In en, this message translates to:
+  /// **'exam'**
+  String get timetableSpeechExam;
+
+  /// No description provided for @timetableSpeechHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday: {name}.'**
+  String timetableSpeechHoliday(String name);
+
+  /// No description provided for @timetableSpeechHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'homework'**
+  String get timetableSpeechHomework;
+
+  /// No description provided for @timetableSpeechInRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} in room {rooms}'**
+  String timetableSpeechInRooms(String what, String rooms);
+
+  /// Read aloud: "first lesson", "first and second lesson" (the first letter is capitalised by the app).
+  ///
+  /// In en, this message translates to:
+  /// **'{ordinal} lesson'**
+  String timetableSpeechLesson(String ordinal);
+
+  /// No description provided for @timetableSpeechLessonsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'lessons {from} to {to}'**
+  String timetableSpeechLessonsRange(int from, int to);
+
+  /// Read aloud: the end of a list ("Maths, English and German").
+  ///
+  /// In en, this message translates to:
+  /// **'{rest} and {last}'**
+  String timetableSpeechList(String rest, String last);
+
+  /// No description provided for @timetableSpeechNoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons.'**
+  String get timetableSpeechNoLessons;
+
+  /// Read aloud: the ordinals 1 to 15, lower case, separated by ", " (in the form used before "lesson").
+  ///
+  /// In en, this message translates to:
+  /// **'first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth'**
+  String get timetableSpeechOrdinals;
+
+  /// No description provided for @timetableSpeechSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}: {details}.'**
+  String timetableSpeechSentence(String when, String details);
+
+  /// No description provided for @timetableSpeechSubstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'substitution'**
+  String get timetableSpeechSubstitution;
+
+  /// No description provided for @timetableSpeechWithTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} with {teachers}'**
+  String timetableSpeechWithTeachers(String what, String teachers);
+
+  /// No description provided for @timetableStopReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get timetableStopReading;
+
+  /// App bar title of the timetable screen when no date can be shown yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get timetableTitle;
+
+  /// Tooltip; T is the keyboard shortcut and stays T in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Today (T)'**
+  String get timetableToday;
+
+  /// No description provided for @timetableUpdatedHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {hours} h ago'**
+  String timetableUpdatedHoursAgo(int hours);
+
+  /// No description provided for @timetableUpdatedJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated just now'**
+  String get timetableUpdatedJustNow;
+
+  /// No description provided for @timetableUpdatedMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {minutes} min ago'**
+  String timetableUpdatedMinutesAgo(int minutes);
+
+  /// No description provided for @timetableUpdatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated on {date}'**
+  String timetableUpdatedOn(String date);
+
+  /// Lesson details: subtitle of the user's own note on the lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get timetableYourDetails;
+
+  /// No description provided for @timetableYourHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Your homework'**
+  String get timetableYourHomework;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,103 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get accessibilityContrastDark => 'Weiß auf Schwarz';
+
+  @override
+  String get accessibilityContrastDarkSubtitle =>
+      'Die ganze App in Weiß und Schwarz';
+
+  @override
+  String get accessibilityContrastLight => 'Schwarz auf Weiß';
+
+  @override
+  String get accessibilityContrastLightSubtitle =>
+      'Die ganze App in Schwarz und Weiß';
+
+  @override
+  String get accessibilityContrastOff => 'Aus';
+
+  @override
+  String get accessibilityContrastOffSubtitle => 'Normale Farben';
+
+  @override
+  String get accessibilityDayView => 'In der Tagesansicht öffnen';
+
+  @override
+  String get accessibilityDayViewSubtitle =>
+      'Die heutigen Stunden statt der ganzen Woche zeigen';
+
+  @override
+  String get accessibilityDeviceLanguage => 'Gerätesprache';
+
+  @override
+  String get accessibilityHighContrast => 'Hoher Kontrast';
+
+  @override
+  String get accessibilityLargeHeaders => 'Größere Tagesüberschriften';
+
+  @override
+  String get accessibilityLargeHeadersSubtitle =>
+      'Wochentag und Datum größer; die Tagesansicht schreibt sie aus';
+
+  @override
+  String get accessibilityReadAloud => 'Vorlesen';
+
+  @override
+  String get accessibilitySpeakButton => 'Lautsprecher-Taste';
+
+  @override
+  String get accessibilitySpeakButtonSubtitle =>
+      'Liest die Stunden des Tages mit der Stimme des Geräts vor';
+
+  @override
+  String get accessibilityTestVoice => 'Stimme testen';
+
+  @override
+  String get accessibilityTestVoiceSample =>
+      'Erste Stunde: Mathematik bei Frau Müller in Raum 101.';
+
+  @override
+  String get accessibilityTextSample =>
+      'Erste Stunde: Mathematik bei Anna Müller in Raum R101';
+
+  @override
+  String get accessibilityTextSize => 'Textgröße';
+
+  @override
+  String get accessibilityTextSizeDefault => 'Standard';
+
+  @override
+  String get accessibilityTextSizeLarge => 'Groß';
+
+  @override
+  String get accessibilityTextSizeLarger => 'Größer';
+
+  @override
+  String get accessibilityTextSizeLargest => 'Am größten';
+
+  @override
+  String get accessibilityTextSizeSmall => 'Klein';
+
+  @override
+  String get accessibilityTimetable => 'Stundenplan';
+
+  @override
+  String get accessibilityTitle => 'Barrierefreiheit';
+
+  @override
+  String get accessibilityVoiceLanguage => 'Sprache der Stimme';
+
+  @override
+  String get accessibilityVoiceLanguageSubtitle =>
+      'Unabhängig von der App-Sprache';
+
+  @override
+  String accessibilityVoiceSpeed(String percent) {
+    return 'Sprechtempo · $percent';
+  }
+
+  @override
   String get accountsActive => 'Aktiv';
 
   @override
@@ -346,6 +443,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commonCancel => 'Abbrechen';
+
+  @override
+  String get commonClear => 'Leeren';
 
   @override
   String get commonClose => 'Schließen';
@@ -2824,4 +2924,298 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncWithRecoveryTitle =>
       'Wiederherstellungscode erstellen (empfohlen)';
+
+  @override
+  String get timetableAbsenceDeleted => 'Abwesenheit gelöscht';
+
+  @override
+  String get timetableAbsenceExcused => 'Entschuldigt';
+
+  @override
+  String timetableAbsenceStripExcused(String label) {
+    return '$label, entschuldigt';
+  }
+
+  @override
+  String timetableAbsenceStripUnexcused(String label) {
+    return '$label, nicht entschuldigt';
+  }
+
+  @override
+  String get timetableAbsenceUnexcused => 'Nicht entschuldigt';
+
+  @override
+  String get timetableAbsent => 'Abwesend';
+
+  @override
+  String timetableAbsentWithReason(String reason) {
+    return 'Abwesend · $reason';
+  }
+
+  @override
+  String get timetableAddDetails => 'Details hinzufügen';
+
+  @override
+  String get timetableAddFavourite => 'Zu Favoriten hinzufügen';
+
+  @override
+  String get timetableAddHomework => 'Hausaufgabe hinzufügen';
+
+  @override
+  String get timetableAddLessonDetails => 'Details zur Stunde hinzufügen';
+
+  @override
+  String get timetableBackToWeek => 'Zurück zur Wochenansicht';
+
+  @override
+  String get timetableCheckConnection =>
+      'Internetverbindung prüfen und erneut versuchen.';
+
+  @override
+  String get timetableChipCancelled => 'Entfällt';
+
+  @override
+  String get timetableChipCustomExam => 'Eigene Prüfung';
+
+  @override
+  String get timetableChipExam => 'Prüfung';
+
+  @override
+  String get timetableChipSubstitution => 'Vertretung';
+
+  @override
+  String get timetableDetailsClasses => 'Klassen';
+
+  @override
+  String timetableDetailsDue(String date) {
+    return 'Fällig am $date';
+  }
+
+  @override
+  String get timetableDetailsHomework => 'Hausaufgaben';
+
+  @override
+  String get timetableDetailsJoinOnline => 'Online-Stunde beitreten';
+
+  @override
+  String get timetableDetailsLesson => 'Stunde';
+
+  @override
+  String timetableDetailsLessonNumbers(String numbers) {
+    return '$numbers. Stunde';
+  }
+
+  @override
+  String get timetableDetailsOnline => 'Online-Stunde';
+
+  @override
+  String get timetableDetailsRooms => 'Räume';
+
+  @override
+  String get timetableDetailsTeachers => 'Lehrkräfte';
+
+  @override
+  String get timetableDismiss => 'Ausblenden';
+
+  @override
+  String get timetableEditDetails => 'Details bearbeiten';
+
+  @override
+  String get timetableEditHomework => 'Hausaufgabe bearbeiten';
+
+  @override
+  String get timetableEditLessonDetails => 'Details zur Stunde bearbeiten';
+
+  @override
+  String get timetableErrorOffline =>
+      'Keine Verbindung. Gespeicherter Stundenplan wird angezeigt.';
+
+  @override
+  String get timetableErrorTimeout =>
+      'Der Server antwortet nicht. Gespeicherter Stundenplan wird angezeigt.';
+
+  @override
+  String timetableErrorUnknown(String error) {
+    return 'Etwas ist schiefgelaufen: $error';
+  }
+
+  @override
+  String get timetableExamDetails => 'Details zur Prüfung';
+
+  @override
+  String get timetableExport => 'Exportieren';
+
+  @override
+  String get timetableHomeworkHint => 'z. B. S. 12, Aufgaben 3–5';
+
+  @override
+  String get timetableHomeworkMark => 'Hausaufgabe';
+
+  @override
+  String get timetableJumpToDate => 'Zu Datum springen';
+
+  @override
+  String get timetableLoadFailed => 'Stundenplan konnte nicht geladen werden';
+
+  @override
+  String get timetableMarkAsExam => 'Als Prüfung markieren';
+
+  @override
+  String get timetableNextDay => 'Nächster Tag (→)';
+
+  @override
+  String get timetableNextWeek => 'Nächste Woche (→)';
+
+  @override
+  String get timetableNoAccount => 'Kein Konto ausgewählt';
+
+  @override
+  String get timetableNoConnection => 'Keine Verbindung';
+
+  @override
+  String get timetableNoLessons => 'Keine Stunden';
+
+  @override
+  String get timetableNoPersonalBody =>
+      'Dieses Konto hat keinen eigenen Stundenplan, und es sind keine Kinder damit verknüpft. Eltern-Konten: Wurde dieses Konto früher hinzugefügt, es entfernen und erneut anmelden, um die Kinder zu laden.\n\nJede Klasse, Lehrkraft und jeder Raum lässt sich trotzdem öffnen.';
+
+  @override
+  String get timetableNoPersonalTitle => 'Kein eigener Stundenplan';
+
+  @override
+  String get timetableNotUpdatedYet => 'Noch nicht aktualisiert';
+
+  @override
+  String get timetableNoteHint =>
+      'z. B. mündliche Wiederholung, Themen, Seiten';
+
+  @override
+  String get timetableNotePrivate =>
+      'Nur für dich, wird nicht an die Schule gesendet.';
+
+  @override
+  String get timetablePreviousDay => 'Vorheriger Tag (←)';
+
+  @override
+  String get timetablePreviousWeek => 'Vorherige Woche (←)';
+
+  @override
+  String get timetableReadAloud => 'Diesen Tag vorlesen';
+
+  @override
+  String get timetableRemoveCustomExam => 'Eigene Prüfung entfernen';
+
+  @override
+  String get timetableRemoveDetails => 'Details entfernen';
+
+  @override
+  String get timetableRemoveFavourite => 'Aus Favoriten entfernen';
+
+  @override
+  String get timetableRemoveHomework => 'Hausaufgabe entfernen';
+
+  @override
+  String get timetableRetry => 'Erneut versuchen';
+
+  @override
+  String get timetableSave => 'Speichern';
+
+  @override
+  String get timetableSkip => 'Überspringen';
+
+  @override
+  String get timetableSlowFirstLoad =>
+      'Das erste Laden des Stundenplans einer Lehrkraft oder eines Raums kann etwas dauern.';
+
+  @override
+  String get timetableSpeechCancelled => 'entfällt';
+
+  @override
+  String timetableSpeechDate(String weekday, int day, String month) {
+    return '$weekday, $day. $month.';
+  }
+
+  @override
+  String get timetableSpeechExam => 'Prüfung';
+
+  @override
+  String timetableSpeechHoliday(String name) {
+    return 'Frei: $name.';
+  }
+
+  @override
+  String get timetableSpeechHomework => 'Hausaufgabe';
+
+  @override
+  String timetableSpeechInRooms(String what, String rooms) {
+    return '$what in Raum $rooms';
+  }
+
+  @override
+  String timetableSpeechLesson(String ordinal) {
+    return '$ordinal Stunde';
+  }
+
+  @override
+  String timetableSpeechLessonsRange(int from, int to) {
+    return 'Stunden $from bis $to';
+  }
+
+  @override
+  String timetableSpeechList(String rest, String last) {
+    return '$rest und $last';
+  }
+
+  @override
+  String get timetableSpeechNoLessons => 'Keine Stunden.';
+
+  @override
+  String get timetableSpeechOrdinals =>
+      'erste, zweite, dritte, vierte, fünfte, sechste, siebte, achte, neunte, zehnte, elfte, zwölfte, dreizehnte, vierzehnte, fünfzehnte';
+
+  @override
+  String timetableSpeechSentence(String when, String details) {
+    return '$when: $details.';
+  }
+
+  @override
+  String get timetableSpeechSubstitution => 'Vertretung';
+
+  @override
+  String timetableSpeechWithTeachers(String what, String teachers) {
+    return '$what bei $teachers';
+  }
+
+  @override
+  String get timetableStopReading => 'Vorlesen beenden';
+
+  @override
+  String get timetableTitle => 'Stundenplan';
+
+  @override
+  String get timetableToday => 'Heute (T)';
+
+  @override
+  String timetableUpdatedHoursAgo(int hours) {
+    return 'Vor $hours Std. aktualisiert';
+  }
+
+  @override
+  String get timetableUpdatedJustNow => 'Gerade aktualisiert';
+
+  @override
+  String timetableUpdatedMinutesAgo(int minutes) {
+    return 'Vor $minutes Min. aktualisiert';
+  }
+
+  @override
+  String timetableUpdatedOn(String date) {
+    return 'Aktualisiert am $date';
+  }
+
+  @override
+  String get timetableYourDetails => 'Eigene Details';
+
+  @override
+  String get timetableYourHomework => 'Eigene Hausaufgabe';
 }

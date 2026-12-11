@@ -66,6 +66,24 @@ void main() {
     });
   });
 
+  group('placeholdersIn', () {
+    test('finds arguments, not words inside plural/select branches', () {
+      expect(merge.placeholdersIn('Hi {name}!'), {'name'});
+      expect(
+        merge.placeholdersIn(
+          '{kind, select, teacher{Lehrkraft} room{Raum {room}} other{Klasse}}',
+        ),
+        {'kind', 'room'},
+      );
+      expect(
+        merge.placeholdersIn('{n, plural, =0{Aus} one{1 Tag} other{{n} Tage}}'),
+        {'n'},
+      );
+      expect(merge.placeholdersIn("Literal '{x}' here"), isEmpty);
+      expect(merge.placeholdersIn('{count, number} items'), {'count'});
+    });
+  });
+
   group('lookup', () {
     test('picks German for any German locale, else English', () {
       expect(

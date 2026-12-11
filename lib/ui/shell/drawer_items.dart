@@ -106,13 +106,7 @@ bool infoTabOffered(WidgetRef ref, Account? a, InfoTab tab) {
 }
 
 /// The info screen's title (the infocenter area's keys).
-String infoTabTitle(AppLocalizations l, InfoTab tab) => switch (tab) {
-  InfoTab.messages => l.infocenterTabMessages,
-  InfoTab.homework => l.infocenterTabHomework,
-  InfoTab.exams => l.infocenterTabExams,
-  InfoTab.absences => l.infocenterTabAbsences,
-  InfoTab.officeHours => l.infocenterTabOfficeHours,
-};
+String infoTabTitle(AppLocalizations l, InfoTab tab) => tab.labelOf(l);
 
 DrawerItem _info(InfoTab tab) => DrawerItem(
   id: 'info-${tab.slug}',
