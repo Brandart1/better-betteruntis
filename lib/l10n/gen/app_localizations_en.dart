@@ -1876,7 +1876,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotifHowIos =>
-      'The app checks when you open it, every 15 minutes while it is open, and in the background when iOS lets it: at most every 15 minutes, usually less often (iOS decides, depending on how often you use the app). Background checks need Background App Refresh, don\'t run after you swipe the app away, and only work while the phone is unlocked.';
+      'The app checks when you open it, every 15 minutes while it is open, and in the background when iOS lets it: at most every 15 minutes, usually less often (iOS decides, depending on how often you use the app). Background checks need Background App Refresh, don\'t run after you swipe the app away, and only start once the phone has been unlocked after turning it on.';
 
   @override
   String get settingsNotifHowWeb =>

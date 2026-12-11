@@ -1901,7 +1901,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsNotifHowIos =>
-      'Die App sucht beim Öffnen nach Änderungen, alle 15 Minuten, solange sie geöffnet ist, und im Hintergrund, wenn iOS es zulässt: höchstens alle 15 Minuten, meist seltener (iOS entscheidet, je nachdem, wie oft du die App nutzt). Die Suche im Hintergrund braucht die „Hintergrundaktualisierung“, läuft nicht mehr, nachdem die App weggewischt wurde, und funktioniert nur, solange das iPhone entsperrt ist.';
+      'Die App sucht beim Öffnen nach Änderungen, alle 15 Minuten, solange sie geöffnet ist, und im Hintergrund, wenn iOS es zulässt: höchstens alle 15 Minuten, meist seltener (iOS entscheidet, je nachdem, wie oft du die App nutzt). Die Suche im Hintergrund braucht die „Hintergrundaktualisierung“, läuft nicht mehr, nachdem die App weggewischt wurde, und erst, nachdem das iPhone nach dem Einschalten einmal entsperrt wurde.';
 
   @override
   String get settingsNotifHowWeb =>
