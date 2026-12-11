@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
 import 'accounts_list.dart';
 
 /// Bottom sheet listing all accounts grouped by school, with switch, rename,
@@ -20,6 +21,7 @@ class AccountsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final router = GoRouter.maybeOf(context);
     void openRoute(String location) {
       Navigator.pop(context);
@@ -37,13 +39,13 @@ class AccountsSheet extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text('Accounts', style: theme.textTheme.titleLarge),
+            child: Text(l.accountsTitle, style: theme.textTheme.titleLarge),
           ),
           AccountsList(
             onSelected: (_) => Navigator.pop(context),
-            empty: const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('No accounts yet.', textAlign: TextAlign.center),
+            empty: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(l.accountsSheetEmpty, textAlign: TextAlign.center),
             ),
           ),
           const Divider(height: 24),
@@ -55,8 +57,8 @@ class AccountsSheet extends StatelessWidget {
               backgroundColor: theme.colorScheme.surfaceContainerHighest,
               child: const Icon(Icons.person_add_alt_1_outlined),
             ),
-            title: const Text('Add account'),
-            subtitle: const Text('Another person or another school'),
+            title: Text(l.accountsAdd),
+            subtitle: Text(l.accountsAddSubtitle),
             onTap: () => openRoute('/login/add'),
           ),
           ListTile(
@@ -67,7 +69,7 @@ class AccountsSheet extends StatelessWidget {
               width: 40,
               child: Icon(Icons.manage_accounts_outlined),
             ),
-            title: const Text('Manage accounts'),
+            title: Text(l.accountsManage),
             onTap: () => openRoute('/accounts'),
           ),
         ],

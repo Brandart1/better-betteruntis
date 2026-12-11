@@ -1,5 +1,64 @@
 {
   "@@locale": "en",
+  "accountsActive": "Active",
+  "@accountsActive": {
+    "description": "Screen-reader label of the check mark at the active account."
+  },
+  "accountsAdd": "Add account",
+  "@accountsAdd": {
+    "description": "Button/list entry and screen title: add another login (account)."
+  },
+  "accountsAddFirst": "Add your first account",
+  "accountsAddSubtitle": "Another person or another school",
+  "accountsChildLabel": "My timetable shows",
+  "@accountsChildLabel": {
+    "description": "Side menu of a parent account with several children: label above the chips with the children's names."
+  },
+  "accountsLoadFailed": "Couldn't load accounts.",
+  "accountsManage": "Manage accounts",
+  "accountsManageEmpty": "No accounts yet",
+  "accountsManageIntro": "Add accounts from as many schools as you like. Tap one to switch to it.",
+  "accountsNoAccount": "No account",
+  "accountsOptions": "Account options",
+  "accountsProfileName": "Profile name",
+  "accountsPublicTimetable": "Public timetable",
+  "@accountsPublicTimetable": {
+    "description": "Name/subtitle of an anonymous account that shows the school's public timetable."
+  },
+  "accountsRemove": "Remove",
+  "accountsRemoveBody": "{account} at {school} will be removed from this device, including its offline timetable. You can add it again anytime.",
+  "@accountsRemoveBody": {
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "Max Mustermann"
+      },
+      "school": {
+        "type": "String",
+        "example": "Gymnasium Musterstadt"
+      }
+    }
+  },
+  "accountsRemoveSyncNote": "Your synced notes stay on the sync server. To delete them there, turn off sync for this account first.",
+  "accountsRemoveTitle": "Remove account?",
+  "accountsRename": "Rename",
+  "accountsRenameHelper": "Leave empty to use \"{name}\"",
+  "@accountsRenameHelper": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Max Mustermann"
+      }
+    }
+  },
+  "accountsRenameTitle": "Rename profile",
+  "accountsSave": "Save",
+  "accountsSheetEmpty": "No accounts yet.",
+  "accountsTapToAdd": "Tap to add one",
+  "accountsTitle": "Accounts",
+  "@accountsTitle": {
+    "description": "Title of the accounts sheet and screen; tooltip of the account button without an account."
+  },
   "commonCancel": "Cancel",
   "commonClose": "Close",
   "commonContinue": "Continue",
@@ -26,6 +85,183 @@
   "infocenterTabOfficeHours": "Office hours",
   "@infocenterTabOfficeHours": {
     "description": "Title of the teachers' office hours screen and its side-menu entry."
+  },
+  "loginAccountNotSaved": "Logged in, but the account couldn't be saved on this device. Please try again.",
+  "loginAddAnotherBody": "Same school or a different one — switch between them anytime.",
+  "loginAddAnotherTitle": "Add another account",
+  "loginAdvanced": "Advanced",
+  "@loginAdvanced": {
+    "description": "Expandable section of the login form with the server field."
+  },
+  "loginAlreadyAddedBody": "{account} at {school} is already on this device.",
+  "@loginAlreadyAddedBody": {
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "Max Mustermann"
+      },
+      "school": {
+        "type": "String",
+        "example": "Gymnasium Musterstadt"
+      }
+    }
+  },
+  "loginAlreadyAddedTitle": "Already added",
+  "loginAnonymous": "Log in anonymously",
+  "loginAnonymousBody": "View the school's public timetable without an account (if your school allows it).",
+  "loginChangeSchool": "Change",
+  "@loginChangeSchool": {
+    "description": "Button on the school card of the login form: go back and pick another school."
+  },
+  "loginClearSearch": "Clear",
+  "@loginClearSearch": {
+    "description": "Tooltip of the button that clears the school search field."
+  },
+  "loginDemoUnavailable": "The demo isn't available right now. {message}",
+  "@loginDemoUnavailable": {
+    "description": "Snack bar when the demo login failed; message is the login error.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "loginDisclaimer": "BetterBetterUntis is an independent app. It is not affiliated with, endorsed by or connected to Untis GmbH in any way. WebUntis is a trademark of Untis GmbH.",
+  "loginEnterManually": "Enter details manually",
+  "loginErrorClientTime": "Your device clock seems off. Turn on automatic date & time in your device settings, then try again.",
+  "loginErrorGeneric": "Something went wrong. Please try again.",
+  "loginErrorLocked": "This account is temporarily locked after too many attempts. Wait a bit, then try again.",
+  "loginErrorNetwork": "Couldn't reach the server. Check your internet connection and try again.",
+  "loginErrorNoPublicAccess": "This school doesn't offer a public timetable. Log in with your own account instead.",
+  "loginErrorNoRight": "Your account isn't allowed to use the mobile app. Ask your school's WebUntis admin.",
+  "loginErrorOther": "Login failed ({code}). {message}",
+  "@loginErrorOther": {
+    "description": "Unknown login error: Untis error code and the server's (untranslated) message.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "-8998"
+      },
+      "message": {
+        "type": "String",
+        "example": "Unknown error"
+      }
+    }
+  },
+  "loginErrorPassword": "That username and password don't match. Check them and try again.",
+  "loginErrorSchool": "We couldn't find that school on the server. Check the school name.",
+  "loginErrorTimeout": "The server didn't answer in time. If you just mistyped your password, Untis may be slowing down repeated attempts. Wait a minute, check your password, and try again.",
+  "loginErrorTooManyResults": "Too many schools match. Be more specific.",
+  "loginErrorTwoFactor": "This account needs a two-factor code.",
+  "loginFindSchoolBody": "Type its name or city, e.g. \"Goethe Gymnasium Berlin\". Add as many schools and accounts as you like.",
+  "loginFindSchoolTitle": "Find your school",
+  "loginFormManualTitle": "Enter details",
+  "loginHidePassword": "Hide password",
+  "loginIdAustriaIntro": "Untis apps can't log in with ID Austria directly. Instead, log in once on the web and scan the code WebUntis shows you.",
+  "loginIdAustriaIntroNote": "Easiest on a computer or a second device, so you can scan the screen with this phone.",
+  "loginIdAustriaOpenPortal": "Open bildung.gv.at",
+  "loginIdAustriaRequired": "My school requires parents' accounts to log in with ID Austria",
+  "loginIdAustriaStep1Body": "Open bildung.gv.at in a browser, choose \"Login\" and sign in with ID Austria.",
+  "loginIdAustriaStep1Title": "Log in to bildung.gv.at with ID Austria",
+  "loginIdAustriaStep2Body": "In the portal, open your child's school's WebUntis (the WebUntis tile or link).",
+  "loginIdAustriaStep2Title": "Open WebUntis",
+  "loginIdAustriaStep3Body": "In WebUntis, click your name / profile picture to open your profile, then the tab \"Freigaben\" (Sharing). Next to \"Zugriff über Untis Mobile\" (Access via Untis Mobile) click \"Anzeigen\" (Display).",
+  "loginIdAustriaStep3Title": "Show the QR code",
+  "loginIdAustriaStep4Body": "Tap the button below and point the camera at the code. If WebUntis is open on this phone, use \"Paste link instead\" on the scanner screen.",
+  "loginIdAustriaStep4Title": "Scan it with this app",
+  "loginIdAustriaTitle": "Log in with ID Austria",
+  "loginLogIn": "Log in",
+  "@loginLogIn": {
+    "description": "Title of the credentials form and its submit button."
+  },
+  "loginNoSchoolsBody": "Nothing matches \"{query}\". Check the spelling, try the city, or scan the QR code from your WebUntis profile.",
+  "@loginNoSchoolsBody": {
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "Goethe"
+      }
+    }
+  },
+  "loginNoSchoolsTitle": "No schools found",
+  "loginNotListed": "Not listed? Enter details manually",
+  "loginOk": "OK",
+  "loginOr": "or",
+  "@loginOr": {
+    "description": "Divider between the school search and the other ways to log in."
+  },
+  "loginPassword": "Password",
+  "loginPasswordEmpty": "Enter your password",
+  "loginPasswordNote": "Your password is only used to sign in and is never stored. The app keeps a secure key on this device.",
+  "loginProfileName": "Profile name (optional)",
+  "loginProfileNameHelper": "Shown in the account switcher, e.g. \"Me\" or \"Little sister\"",
+  "loginQrCameraDenied": "Camera access is off. Allow it in Settings, or paste the link instead.",
+  "loginQrCameraFailed": "The camera couldn't start. You can paste the link instead.",
+  "loginQrFlashlight": "Flashlight",
+  "loginQrInstructions": "Open WebUntis in a browser, go to your profile → \"Data access\" and point the camera at the QR code.",
+  "loginQrInvalid": "That's not a WebUntis login code. In WebUntis, open your profile → \"Data access\" to show the right one.",
+  "loginQrPasteLink": "Paste link instead",
+  "loginQrPasteTitle": "Paste login link",
+  "loginQrSchoolNotFound": "The school \"{school}\" from this code couldn't be found.",
+  "@loginQrSchoolNotFound": {
+    "placeholders": {
+      "school": {
+        "type": "String",
+        "example": "gym-musterstadt"
+      }
+    }
+  },
+  "loginQrSigningIn": "Signing in…",
+  "loginQrTip": "Tip: in WebUntis on the web, open your profile → \"Freigaben\" (Sharing) to show a login QR code.",
+  "loginQrUseLink": "Use link",
+  "loginRetry": "Retry",
+  "loginScanQr": "Scan QR code",
+  "loginSchoolField": "School name or ID",
+  "loginSchoolFieldEmpty": "Enter your school",
+  "loginSchoolFieldHelper": "As shown on your WebUntis login page, e.g. \"gym-musterstadt\"",
+  "loginSchoolNotFound": "We couldn't find a school called \"{name}\". Use the exact school name from the WebUntis login page, or set the server under Advanced.",
+  "@loginSchoolNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "gym-musterstadt"
+      }
+    }
+  },
+  "loginSearchFailed": "Couldn't search",
+  "loginSearchHint": "School name or city",
+  "loginSearching": "Searching schools…",
+  "loginServer": "Server",
+  "loginServerHelper": "Only change this if your school uses its own server.",
+  "loginServerHelperManual": "Optional. Skips the school lookup.",
+  "loginServerInvalid": "That doesn't look like a server address",
+  "loginShowPassword": "Show password",
+  "loginSignedInAs": "Signed in as {name}",
+  "@loginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Max Mustermann"
+      }
+    }
+  },
+  "loginSwitchToIt": "Switch to it",
+  "@loginSwitchToIt": {
+    "description": "Dialog button: switch to the account that is already on this device."
+  },
+  "loginTagline": "Your timetable — fast, clear and available offline.",
+  "loginTooManyBody": "Lots of schools match. Add the city or more of the name, e.g. \"Humboldt Köln\".",
+  "loginTooManyTitle": "Too many results — be more specific",
+  "loginTryDemo": "Try the demo",
+  "loginTwoFactorBody": "Your account is protected with two-factor authentication. Enter the 6-digit code from your authenticator app.",
+  "loginTwoFactorTitle": "Two-factor code",
+  "loginTwoFactorVerify": "Verify",
+  "loginTwoFactorWrongCode": "That code didn't work. Codes change every 30 seconds — try the current one.",
+  "loginUsername": "Username",
+  "loginUsernameEmpty": "Enter your username",
+  "loginWelcomeTo": "Welcome to",
+  "@loginWelcomeTo": {
+    "description": "Welcome screen, line above the app name \"BetterBetterUntis\"."
   },
   "shellAccessibility": "Accessibility",
   "shellBrowseAddFavourite": "Add to favourites",

@@ -10,6 +10,84 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get accountsActive => 'Active';
+
+  @override
+  String get accountsAdd => 'Add account';
+
+  @override
+  String get accountsAddFirst => 'Add your first account';
+
+  @override
+  String get accountsAddSubtitle => 'Another person or another school';
+
+  @override
+  String get accountsChildLabel => 'My timetable shows';
+
+  @override
+  String get accountsLoadFailed => 'Couldn\'t load accounts.';
+
+  @override
+  String get accountsManage => 'Manage accounts';
+
+  @override
+  String get accountsManageEmpty => 'No accounts yet';
+
+  @override
+  String get accountsManageIntro =>
+      'Add accounts from as many schools as you like. Tap one to switch to it.';
+
+  @override
+  String get accountsNoAccount => 'No account';
+
+  @override
+  String get accountsOptions => 'Account options';
+
+  @override
+  String get accountsProfileName => 'Profile name';
+
+  @override
+  String get accountsPublicTimetable => 'Public timetable';
+
+  @override
+  String get accountsRemove => 'Remove';
+
+  @override
+  String accountsRemoveBody(String account, String school) {
+    return '$account at $school will be removed from this device, including its offline timetable. You can add it again anytime.';
+  }
+
+  @override
+  String get accountsRemoveSyncNote =>
+      'Your synced notes stay on the sync server. To delete them there, turn off sync for this account first.';
+
+  @override
+  String get accountsRemoveTitle => 'Remove account?';
+
+  @override
+  String get accountsRename => 'Rename';
+
+  @override
+  String accountsRenameHelper(String name) {
+    return 'Leave empty to use \"$name\"';
+  }
+
+  @override
+  String get accountsRenameTitle => 'Rename profile';
+
+  @override
+  String get accountsSave => 'Save';
+
+  @override
+  String get accountsSheetEmpty => 'No accounts yet.';
+
+  @override
+  String get accountsTapToAdd => 'Tap to add one';
+
+  @override
+  String get accountsTitle => 'Accounts';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -44,6 +122,328 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get infocenterTabOfficeHours => 'Office hours';
+
+  @override
+  String get loginAccountNotSaved =>
+      'Logged in, but the account couldn\'t be saved on this device. Please try again.';
+
+  @override
+  String get loginAddAnotherBody =>
+      'Same school or a different one — switch between them anytime.';
+
+  @override
+  String get loginAddAnotherTitle => 'Add another account';
+
+  @override
+  String get loginAdvanced => 'Advanced';
+
+  @override
+  String loginAlreadyAddedBody(String account, String school) {
+    return '$account at $school is already on this device.';
+  }
+
+  @override
+  String get loginAlreadyAddedTitle => 'Already added';
+
+  @override
+  String get loginAnonymous => 'Log in anonymously';
+
+  @override
+  String get loginAnonymousBody =>
+      'View the school\'s public timetable without an account (if your school allows it).';
+
+  @override
+  String get loginChangeSchool => 'Change';
+
+  @override
+  String get loginClearSearch => 'Clear';
+
+  @override
+  String loginDemoUnavailable(String message) {
+    return 'The demo isn\'t available right now. $message';
+  }
+
+  @override
+  String get loginDisclaimer =>
+      'BetterBetterUntis is an independent app. It is not affiliated with, endorsed by or connected to Untis GmbH in any way. WebUntis is a trademark of Untis GmbH.';
+
+  @override
+  String get loginEnterManually => 'Enter details manually';
+
+  @override
+  String get loginErrorClientTime =>
+      'Your device clock seems off. Turn on automatic date & time in your device settings, then try again.';
+
+  @override
+  String get loginErrorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get loginErrorLocked =>
+      'This account is temporarily locked after too many attempts. Wait a bit, then try again.';
+
+  @override
+  String get loginErrorNetwork =>
+      'Couldn\'t reach the server. Check your internet connection and try again.';
+
+  @override
+  String get loginErrorNoPublicAccess =>
+      'This school doesn\'t offer a public timetable. Log in with your own account instead.';
+
+  @override
+  String get loginErrorNoRight =>
+      'Your account isn\'t allowed to use the mobile app. Ask your school\'s WebUntis admin.';
+
+  @override
+  String loginErrorOther(String code, String message) {
+    return 'Login failed ($code). $message';
+  }
+
+  @override
+  String get loginErrorPassword =>
+      'That username and password don\'t match. Check them and try again.';
+
+  @override
+  String get loginErrorSchool =>
+      'We couldn\'t find that school on the server. Check the school name.';
+
+  @override
+  String get loginErrorTimeout =>
+      'The server didn\'t answer in time. If you just mistyped your password, Untis may be slowing down repeated attempts. Wait a minute, check your password, and try again.';
+
+  @override
+  String get loginErrorTooManyResults =>
+      'Too many schools match. Be more specific.';
+
+  @override
+  String get loginErrorTwoFactor => 'This account needs a two-factor code.';
+
+  @override
+  String get loginFindSchoolBody =>
+      'Type its name or city, e.g. \"Goethe Gymnasium Berlin\". Add as many schools and accounts as you like.';
+
+  @override
+  String get loginFindSchoolTitle => 'Find your school';
+
+  @override
+  String get loginFormManualTitle => 'Enter details';
+
+  @override
+  String get loginHidePassword => 'Hide password';
+
+  @override
+  String get loginIdAustriaIntro =>
+      'Untis apps can\'t log in with ID Austria directly. Instead, log in once on the web and scan the code WebUntis shows you.';
+
+  @override
+  String get loginIdAustriaIntroNote =>
+      'Easiest on a computer or a second device, so you can scan the screen with this phone.';
+
+  @override
+  String get loginIdAustriaOpenPortal => 'Open bildung.gv.at';
+
+  @override
+  String get loginIdAustriaRequired =>
+      'My school requires parents\' accounts to log in with ID Austria';
+
+  @override
+  String get loginIdAustriaStep1Body =>
+      'Open bildung.gv.at in a browser, choose \"Login\" and sign in with ID Austria.';
+
+  @override
+  String get loginIdAustriaStep1Title =>
+      'Log in to bildung.gv.at with ID Austria';
+
+  @override
+  String get loginIdAustriaStep2Body =>
+      'In the portal, open your child\'s school\'s WebUntis (the WebUntis tile or link).';
+
+  @override
+  String get loginIdAustriaStep2Title => 'Open WebUntis';
+
+  @override
+  String get loginIdAustriaStep3Body =>
+      'In WebUntis, click your name / profile picture to open your profile, then the tab \"Freigaben\" (Sharing). Next to \"Zugriff über Untis Mobile\" (Access via Untis Mobile) click \"Anzeigen\" (Display).';
+
+  @override
+  String get loginIdAustriaStep3Title => 'Show the QR code';
+
+  @override
+  String get loginIdAustriaStep4Body =>
+      'Tap the button below and point the camera at the code. If WebUntis is open on this phone, use \"Paste link instead\" on the scanner screen.';
+
+  @override
+  String get loginIdAustriaStep4Title => 'Scan it with this app';
+
+  @override
+  String get loginIdAustriaTitle => 'Log in with ID Austria';
+
+  @override
+  String get loginLogIn => 'Log in';
+
+  @override
+  String loginNoSchoolsBody(String query) {
+    return 'Nothing matches \"$query\". Check the spelling, try the city, or scan the QR code from your WebUntis profile.';
+  }
+
+  @override
+  String get loginNoSchoolsTitle => 'No schools found';
+
+  @override
+  String get loginNotListed => 'Not listed? Enter details manually';
+
+  @override
+  String get loginOk => 'OK';
+
+  @override
+  String get loginOr => 'or';
+
+  @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginPasswordEmpty => 'Enter your password';
+
+  @override
+  String get loginPasswordNote =>
+      'Your password is only used to sign in and is never stored. The app keeps a secure key on this device.';
+
+  @override
+  String get loginProfileName => 'Profile name (optional)';
+
+  @override
+  String get loginProfileNameHelper =>
+      'Shown in the account switcher, e.g. \"Me\" or \"Little sister\"';
+
+  @override
+  String get loginQrCameraDenied =>
+      'Camera access is off. Allow it in Settings, or paste the link instead.';
+
+  @override
+  String get loginQrCameraFailed =>
+      'The camera couldn\'t start. You can paste the link instead.';
+
+  @override
+  String get loginQrFlashlight => 'Flashlight';
+
+  @override
+  String get loginQrInstructions =>
+      'Open WebUntis in a browser, go to your profile → \"Data access\" and point the camera at the QR code.';
+
+  @override
+  String get loginQrInvalid =>
+      'That\'s not a WebUntis login code. In WebUntis, open your profile → \"Data access\" to show the right one.';
+
+  @override
+  String get loginQrPasteLink => 'Paste link instead';
+
+  @override
+  String get loginQrPasteTitle => 'Paste login link';
+
+  @override
+  String loginQrSchoolNotFound(String school) {
+    return 'The school \"$school\" from this code couldn\'t be found.';
+  }
+
+  @override
+  String get loginQrSigningIn => 'Signing in…';
+
+  @override
+  String get loginQrTip =>
+      'Tip: in WebUntis on the web, open your profile → \"Freigaben\" (Sharing) to show a login QR code.';
+
+  @override
+  String get loginQrUseLink => 'Use link';
+
+  @override
+  String get loginRetry => 'Retry';
+
+  @override
+  String get loginScanQr => 'Scan QR code';
+
+  @override
+  String get loginSchoolField => 'School name or ID';
+
+  @override
+  String get loginSchoolFieldEmpty => 'Enter your school';
+
+  @override
+  String get loginSchoolFieldHelper =>
+      'As shown on your WebUntis login page, e.g. \"gym-musterstadt\"';
+
+  @override
+  String loginSchoolNotFound(String name) {
+    return 'We couldn\'t find a school called \"$name\". Use the exact school name from the WebUntis login page, or set the server under Advanced.';
+  }
+
+  @override
+  String get loginSearchFailed => 'Couldn\'t search';
+
+  @override
+  String get loginSearchHint => 'School name or city';
+
+  @override
+  String get loginSearching => 'Searching schools…';
+
+  @override
+  String get loginServer => 'Server';
+
+  @override
+  String get loginServerHelper =>
+      'Only change this if your school uses its own server.';
+
+  @override
+  String get loginServerHelperManual => 'Optional. Skips the school lookup.';
+
+  @override
+  String get loginServerInvalid => 'That doesn\'t look like a server address';
+
+  @override
+  String get loginShowPassword => 'Show password';
+
+  @override
+  String loginSignedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get loginSwitchToIt => 'Switch to it';
+
+  @override
+  String get loginTagline =>
+      'Your timetable — fast, clear and available offline.';
+
+  @override
+  String get loginTooManyBody =>
+      'Lots of schools match. Add the city or more of the name, e.g. \"Humboldt Köln\".';
+
+  @override
+  String get loginTooManyTitle => 'Too many results — be more specific';
+
+  @override
+  String get loginTryDemo => 'Try the demo';
+
+  @override
+  String get loginTwoFactorBody =>
+      'Your account is protected with two-factor authentication. Enter the 6-digit code from your authenticator app.';
+
+  @override
+  String get loginTwoFactorTitle => 'Two-factor code';
+
+  @override
+  String get loginTwoFactorVerify => 'Verify';
+
+  @override
+  String get loginTwoFactorWrongCode =>
+      'That code didn\'t work. Codes change every 30 seconds — try the current one.';
+
+  @override
+  String get loginUsername => 'Username';
+
+  @override
+  String get loginUsernameEmpty => 'Enter your username';
+
+  @override
+  String get loginWelcomeTo => 'Welcome to';
 
   @override
   String get shellAccessibility => 'Accessibility';

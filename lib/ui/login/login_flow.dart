@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'two_factor_dialog.dart';
 
 /// Everything needed for one login attempt.
@@ -63,41 +64,25 @@ class LoginCancelled extends LoginOutcome {
 /// Username used for anonymous (public timetable) logins.
 const anonymousUsername = '#anonymous#';
 
-/// Maps API / transport errors to a sentence a student understands.
-String friendlyLoginError(Object error) {
-  if (error is! UntisException) {
-    return 'Something went wrong. Please try again.';
-  }
-  if (error.isTimeout) {
-    return "The server didn't answer in time. If you just mistyped your "
-        'password, Untis may be slowing down repeated attempts. Wait a '
-        'minute, check your password, and try again.';
-  }
-  if (error.isNetwork) {
-    return "Couldn't reach the server. Check your internet connection "
-        'and try again.';
-  }
+/// Maps API / transport errors to a sentence a student understands, in the
+/// language of [l] (English when omitted). The exception itself keeps its
+/// English/server text for the logs; only unknown codes show the server's
+/// message.
+String friendlyLoginError(Object error, [AppLocalizations? l]) {
+  l ??= englishL10n;
+  if (error is! UntisException) return l.loginErrorGeneric;
+  if (error.isTimeout) return l.loginErrorTimeout;
+  if (error.isNetwork) return l.loginErrorNetwork;
   return switch (error.code) {
-    UntisException.invalidPassword =>
-      "That username and password don't match. Check them and try again.",
-    UntisException.invalidSchool =>
-      "We couldn't find that school on the server. Check the school name.",
-    UntisException.locked =>
-      'This account is temporarily locked after too many attempts. '
-          'Wait a bit, then try again.',
-    UntisException.noPublicAccess =>
-      "This school doesn't offer a public timetable. Log in with your "
-          'own account instead.',
-    UntisException.invalidClientTime =>
-      'Your device clock seems off. Turn on automatic date & time in your '
-          'device settings, then try again.',
-    UntisException.noRight =>
-      "Your account isn't allowed to use the mobile app. Ask your school's "
-          'WebUntis admin.',
-    UntisException.tooManyResults =>
-      'Too many schools match. Be more specific.',
-    UntisException.twoFactorRequired => 'This account needs a two-factor code.',
-    _ => 'Login failed (${error.code}). ${error.message}',
+    UntisException.invalidPassword => l.loginErrorPassword,
+    UntisException.invalidSchool => l.loginErrorSchool,
+    UntisException.locked => l.loginErrorLocked,
+    UntisException.noPublicAccess => l.loginErrorNoPublicAccess,
+    UntisException.invalidClientTime => l.loginErrorClientTime,
+    UntisException.noRight => l.loginErrorNoRight,
+    UntisException.tooManyResults => l.loginErrorTooManyResults,
+    UntisException.twoFactorRequired => l.loginErrorTwoFactor,
+    _ => l.loginErrorOther('${error.code}', error.message),
   };
 }
 
@@ -155,6 +140,8 @@ Future<LoginOutcome> performLogin(
 ) async {
   final api = ref.read(untisApiProvider);
   final repo = ref.read(accountRepositoryProvider);
+  // Read while mounted: the texts below are built after awaits.
+  final l = context.l10n;
 
   try {
     final existing = await repo.watchAccounts().first.timeout(
@@ -184,19 +171,16 @@ Future<LoginOutcome> performLogin(
       break;
     } on UntisException catch (e) {
       if (e.code != UntisException.twoFactorRequired) {
-        return LoginFailed(friendlyLoginError(e));
+        return LoginFailed(friendlyLoginError(e, l));
       }
       if (!context.mounted) return const LoginCancelled();
       token = await showTwoFactorDialog(
         context,
-        errorText: token == null
-            ? null
-            : "That code didn't work. Codes change every 30 seconds — "
-                  'try the current one.',
+        errorText: token == null ? null : l.loginTwoFactorWrongCode,
       );
       if (token == null) return const LoginCancelled();
     } catch (e) {
-      return LoginFailed(friendlyLoginError(e));
+      return LoginFailed(friendlyLoginError(e, l));
     }
   }
 
@@ -207,7 +191,7 @@ Future<LoginOutcome> performLogin(
     username: username,
     anonymous: r.anonymous,
     displayName: result.displayName.trim().isEmpty
-        ? (r.anonymous ? 'Public timetable' : username)
+        ? (r.anonymous ? l.accountsPublicTimetable : username)
         : result.displayName,
     profileName: (profile?.isEmpty ?? true) ? null : profile,
     elementType: result.elementType,
@@ -222,10 +206,7 @@ Future<LoginOutcome> performLogin(
     final stored = await repo.add(account, result.secret, result.masterData);
     return LoginSucceeded(stored);
   } catch (e) {
-    return const LoginFailed(
-      "Logged in, but the account couldn't be saved on this device. "
-      'Please try again.',
-    );
+    return LoginFailed(l.loginAccountNotSaved);
   }
 }
 
@@ -245,10 +226,9 @@ Future<String?> handleLoginOutcome(
     case LoginSucceeded(:final account):
       if (!context.mounted) return null;
       final messenger = ScaffoldMessenger.maybeOf(context);
+      final signedIn = context.l10n.loginSignedInAs(account.label);
       goSafely(context, '/');
-      messenger?.showSnackBar(
-        SnackBar(content: Text('Signed in as ${account.label}')),
-      );
+      messenger?.showSnackBar(SnackBar(content: Text(signedIn)));
       return null;
     case LoginFailed(:final message):
       return message;
@@ -258,24 +238,29 @@ Future<String?> handleLoginOutcome(
       if (!context.mounted) return null;
       final switchTo = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(Icons.people_alt_outlined),
-          title: const Text('Already added'),
-          content: Text(
-            '${existing.label} at ${existing.school.displayName} is already '
-            'on this device.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('OK'),
+        builder: (context) {
+          final l = context.l10n;
+          return AlertDialog(
+            icon: const Icon(Icons.people_alt_outlined),
+            title: Text(l.loginAlreadyAddedTitle),
+            content: Text(
+              l.loginAlreadyAddedBody(
+                existing.label,
+                existing.school.displayName,
+              ),
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Switch to it'),
-            ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l.loginOk),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l.loginSwitchToIt),
+              ),
+            ],
+          );
+        },
       );
       if (switchTo == true) {
         await ref.read(accountRepositoryProvider).setActive(existing.id);

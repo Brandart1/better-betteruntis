@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 
 /// Makes [child] the active parent account's "My timetable" (persisted on
 /// the account).
@@ -34,7 +35,7 @@ class ChildSwitcher extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'My timetable shows',
+            context.l10n.accountsChildLabel,
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

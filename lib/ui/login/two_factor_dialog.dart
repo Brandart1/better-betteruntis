@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Asks for a 2FA (TOTP) code. Returns the trimmed code, or null if cancelled.
 Future<String?> showTwoFactorDialog(
   BuildContext context, {
@@ -37,18 +39,15 @@ class _TwoFactorDialogState extends State<TwoFactorDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return AlertDialog(
       icon: const Icon(Icons.shield_outlined),
-      title: const Text('Two-factor code'),
+      title: Text(l.loginTwoFactorTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Your account is protected with two-factor authentication. '
-            'Enter the 6-digit code from your authenticator app.',
-            style: theme.textTheme.bodyMedium,
-          ),
+          Text(l.loginTwoFactorBody, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
           TextField(
             key: const ValueKey('twoFactorField'),
@@ -77,11 +76,11 @@ class _TwoFactorDialogState extends State<TwoFactorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
         FilledButton(
           onPressed: _valid ? _submit : null,
-          child: const Text('Verify'),
+          child: Text(l.loginTwoFactorVerify),
         ),
       ],
     );
