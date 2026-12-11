@@ -46,4 +46,10 @@ AppLocalizations l10nFor(Iterable<Locale> locales) {
 /// per-app language. If the engine has no locales (yet), the result is
 /// English. Cheap: call it where the text is built, don't cache it across a
 /// language change.
-AppLocalizations systemL10n() => l10nFor(PlatformDispatcher.instance.locales);
+AppLocalizations systemL10n() =>
+    l10nFor([?appLocaleOverride, ...PlatformDispatcher.instance.locales]);
+
+/// The language the user picked in the web version (Settings → Language),
+/// else null; set by the app (lib/ui/shell/app.dart) so [systemL10n] follows
+/// the choice like the UI does. Always null on Android/iOS.
+Locale? appLocaleOverride;

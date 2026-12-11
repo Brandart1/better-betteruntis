@@ -1807,6 +1807,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKindSubstitution => 'Substitution';
 
   @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageBrowser => 'Browser language';
+
+  @override
+  String get settingsLanguageSynced =>
+      'With sync on, your other web versions use it too.';
+
+  @override
   String get settingsModeBorder => 'Border';
 
   @override

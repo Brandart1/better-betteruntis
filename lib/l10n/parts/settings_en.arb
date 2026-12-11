@@ -218,5 +218,17 @@
   "@settingsNotifExactTimeHint": {
     "description": "“Alarms & reminders” is the name of the Android permission in the system settings."
   },
-  "settingsNotifPrivacy": "Everything stays on this device: the app asks WebUntis itself with your login, nothing goes through another server. Each change is notified once; the first check only remembers what is there already. With sync on, these options (not the switch at the top) reach your other devices."
+  "settingsNotifPrivacy": "Everything stays on this device: the app asks WebUntis itself with your login, nothing goes through another server. Each change is notified once; the first check only remembers what is there already. With sync on, these options (not the switch at the top) reach your other devices.",
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings entry (web version only) to pick the app's language."
+  },
+  "settingsLanguageBrowser": "Browser language",
+  "@settingsLanguageBrowser": {
+    "description": "Language option: follow the web browser's language (default)."
+  },
+  "settingsLanguageSynced": "With sync on, your other web versions use it too.",
+  "@settingsLanguageSynced": {
+    "description": "Note in the language dialog: the choice is synced to other web versions (not to the Android/iOS app)."
+  }
 }

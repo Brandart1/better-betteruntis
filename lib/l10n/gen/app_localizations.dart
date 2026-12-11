@@ -3020,6 +3020,24 @@ abstract class AppLocalizations {
   /// **'Substitution'**
   String get settingsKindSubstitution;
 
+  /// Settings entry (web version only) to pick the app's language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// Language option: follow the web browser's language (default).
+  ///
+  /// In en, this message translates to:
+  /// **'Browser language'**
+  String get settingsLanguageBrowser;
+
+  /// Note in the language dialog: the choice is synced to other web versions (not to the Android/iOS app).
+  ///
+  /// In en, this message translates to:
+  /// **'With sync on, your other web versions use it too.'**
+  String get settingsLanguageSynced;
+
   /// Segmented button: colour only the lesson card's border.
   ///
   /// In en, this message translates to:

@@ -7,6 +7,7 @@ import 'package:better_betteruntis/core/models.dart';
 import 'package:better_betteruntis/core/notifications.dart';
 import 'package:better_betteruntis/core/providers.dart';
 import 'package:better_betteruntis/core/settings.dart';
+import 'package:better_betteruntis/core/web_language.dart';
 import 'package:better_betteruntis/data/data_providers.dart';
 import 'package:better_betteruntis/data/secret_store.dart';
 import 'package:better_betteruntis/dev/fake_accounts.dart';
@@ -2214,6 +2215,115 @@ void main() {
           isA<UnknownSetting>(),
         );
         expect(readRemoteSetting('drawer.foo', 'true'), isA<UnknownSetting>());
+      });
+    });
+
+    group('web language', () {
+      String? lang(Device d) => d.c.read(webLanguageProvider);
+      void setLang(Device d, String? code) =>
+          d.c.read(webLanguageProvider.notifier).set(code);
+      Map<String, Object?>? record() => records()['settings|web.language'];
+      Set<String> stampNames(Device d) =>
+          ((d.store.values[SyncedSettingStamps.storeKey] as Map?) ?? {}).keys
+              .cast<String>()
+              .toSet();
+
+      test('converges between web versions; reset to the browser language '
+          'is a tombstone', () async {
+        final a = Device(server, web: true);
+        final b = Device(server, web: true);
+        addTearDown(a.dispose);
+        addTearDown(b.dispose);
+        await a.enable();
+        await b.enable();
+        tick();
+        setLang(a, 'de');
+        await a.sync();
+        expect(record()!['text'], '"de"');
+        await b.sync();
+        expect(lang(b), 'de');
+
+        tick();
+        setLang(b, 'en');
+        await b.sync();
+        await a.sync();
+        expect(lang(a), 'en');
+
+        tick();
+        setLang(a, null);
+        await a.sync();
+        expect(record()!['deleted'], true);
+        await b.sync();
+        expect(lang(b), isNull);
+      });
+
+      test('Android/iOS neither apply nor stamp nor tombstone it; a web '
+          'version still gets it later', () async {
+        final w = Device(server, web: true);
+        final n = Device(server);
+        addTearDown(w.dispose);
+        addTearDown(n.dispose);
+        await w.enable();
+        tick();
+        setLang(w, 'de');
+        await w.sync();
+        final before = {...record()!};
+
+        // A stray local value on the native device (never shown there).
+        setLang(n, 'en');
+        await n.enable();
+        tick();
+        n.c
+            .read(timetableSettingsProvider.notifier)
+            .update((s) => s.copyWith(examColor: 0xFF00AA00));
+        await n.sync();
+        expect(lang(n), 'en');
+        expect(stampNames(n), isNot(contains('web.language')));
+        expect(stampNames(n), contains('timetable.examColor'));
+        expect(record(), before);
+        expect(n.state.error, isNull);
+
+        await w.sync();
+        expect(lang(w), 'de');
+        expect(w.c.read(timetableSettingsProvider).examColor, 0xFF00AA00);
+        final w2 = Device(server, web: true);
+        addTearDown(w2.dispose);
+        await w2.enable();
+        expect(lang(w2), 'de');
+      });
+
+      test('remote values are checked; unknown on Android/iOS', () {
+        Matcher isVal(Object? v) =>
+            isA<SettingValue>().having((s) => s.value, 'value', v);
+        expect(isKnownSetting('web.language', web: true), isTrue);
+        expect(isKnownSetting('web.language'), isFalse);
+        expect(isKnownSetting('web.other', web: true), isFalse);
+        expect(
+          readRemoteSetting('web.language', '"de"', web: true),
+          isVal('de'),
+        );
+        expect(
+          readRemoteSetting('web.language', '', deleted: true, web: true),
+          isVal(null),
+        );
+        for (final t in ['"fr"', '"DE"', '1', 'null', 'nope']) {
+          expect(
+            readRemoteSetting('web.language', t, web: true),
+            isA<InvalidSetting>(),
+            reason: t,
+          );
+        }
+        expect(
+          readRemoteSetting('web.language', '"de"'),
+          isA<UnknownSetting>(),
+        );
+        expect(
+          readRemoteSetting('web.language', '', deleted: true),
+          isA<UnknownSetting>(),
+        );
+        expect(webSettingsOf('de', web: false), isEmpty);
+        expect(webSettingsOf('de', web: true), {'web.language': 'de'});
+        expect(webSettingsOf(null, web: true), isEmpty);
       });
     });
 

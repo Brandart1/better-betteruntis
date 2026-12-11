@@ -1832,6 +1832,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsKindSubstitution => 'Vertretung';
 
   @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get settingsLanguageBrowser => 'Browsersprache';
+
+  @override
+  String get settingsLanguageSynced =>
+      'Mit eingeschaltetem Sync gilt sie auch in deinen anderen Webversionen.';
+
+  @override
   String get settingsModeBorder => 'Rahmen';
 
   @override

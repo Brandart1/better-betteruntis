@@ -9,8 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/accessibility.dart';
+import '../../core/web_language.dart';
 import '../../l10n/l10n.dart';
 import 'notification_service.dart';
+import 'drawer_items.dart' show isWebProvider;
 import 'router.dart';
 import 'update_check.dart';
 import 'whats_new.dart';
@@ -108,6 +110,12 @@ class BetterUntisApp extends ConsumerWidget {
     }
 
     final router = ref.watch(routerProvider);
+    // Web: the language picked in Settings (null: the browser's).
+    final code = ref.watch(isWebProvider)
+        ? ref.watch(webLanguageProvider)
+        : null;
+    final locale = code == null ? null : Locale(code);
+    appLocaleOverride = locale;
     return MaterialApp.router(
       title: 'BetterBetterUntis',
       debugShowCheckedModeBanner: false,
@@ -119,6 +127,7 @@ class BetterUntisApp extends ConsumerWidget {
         ContrastMode.dark => ThemeMode.dark,
       },
       routerConfig: router,
+      locale: locale,
       scaffoldMessengerKey: appScaffoldMessengerKey,
       builder: (context, child) {
         syncIntlLocale(Localizations.maybeLocaleOf(context));
@@ -147,7 +156,8 @@ class BetterUntisApp extends ConsumerWidget {
         );
       },
       // The phone's language (incl. the per-app language of Android 13+ and
-      // iOS) picks one of these, English when none matches.
+      // iOS) or, on the web, the chosen or the browser's language picks one
+      // of these, English when none matches.
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,

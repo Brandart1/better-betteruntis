@@ -1442,6 +1442,18 @@
     "description": "Preview label: a lesson in the colour the school set for its subject."
   },
   "settingsKindSubstitution": "Substitution",
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings entry (web version only) to pick the app's language."
+  },
+  "settingsLanguageBrowser": "Browser language",
+  "@settingsLanguageBrowser": {
+    "description": "Language option: follow the web browser's language (default)."
+  },
+  "settingsLanguageSynced": "With sync on, your other web versions use it too.",
+  "@settingsLanguageSynced": {
+    "description": "Note in the language dialog: the choice is synced to other web versions (not to the Android/iOS app)."
+  },
   "settingsModeBorder": "Border",
   "@settingsModeBorder": {
     "description": "Segmented button: colour only the lesson card's border."

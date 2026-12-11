@@ -60,6 +60,7 @@ import '../core/providers.dart';
 import '../core/favourites.dart';
 import '../core/notifications.dart';
 import '../core/settings.dart';
+import '../core/web_language.dart';
 import '../data/data_providers.dart';
 import '../data/secret_store.dart';
 import 'e2e_crypto.dart' as e2e;
@@ -241,6 +242,7 @@ class SyncEngine extends SyncController {
     ref.listen(favouritesProvider, (_, _) => _onSettingsChanged());
     ref.listen(notificationPrefsProvider, (_, _) => _onSettingsChanged());
     ref.listen(drawerMenuProvider, (_, _) => _onSettingsChanged());
+    if (web) ref.listen(webLanguageProvider, (_, _) => _onSettingsChanged());
     ref.onDispose(() => _debounceTimer?.cancel());
     _settingsLoading = _loadSettings();
     final store = ref.read(settingsStoreProvider);
@@ -742,6 +744,8 @@ class SyncEngine extends SyncController {
     ...favouriteSettingsOf(ref.read(favouritesProvider)),
     ...notificationSettingsOf(ref.read(notificationPrefsProvider)),
     ...drawerSettingsOf(ref.read(drawerMenuProvider)),
+    // Web only: native apps never stamp (so never write or tombstone) it.
+    if (web) ...webSettingsOf(ref.read(webLanguageProvider), web: web),
   };
 
   Future<void> _loadSettings() async {
@@ -751,6 +755,7 @@ class SyncEngine extends SyncController {
       await ref.read(favouritesProvider.notifier).ready;
       await ref.read(notificationPrefsProvider.notifier).ready;
       await ref.read(drawerMenuProvider.notifier).ready;
+      if (web) await ref.read(webLanguageProvider.notifier).ready;
       final raw = await ref
           .read(settingsStoreProvider)
           .read(SyncedSettingStamps.storeKey);
@@ -808,7 +813,12 @@ class SyncEngine extends SyncController {
           ? accountSettingKey(accountId, e.key)
           : e.key;
       acked[name] = r.updatedAt;
-      final read = readRemoteSetting(e.key, r.text, deleted: r.deleted);
+      final read = readRemoteSetting(
+        e.key,
+        r.text,
+        deleted: r.deleted,
+        web: web,
+      );
       final Object? value;
       switch (read) {
         case UnknownSetting():
@@ -860,6 +870,13 @@ class SyncEngine extends SyncController {
       final nextMenu = applyDrawerChanges(menu, changes);
       if (!identical(nextMenu, menu)) {
         ref.read(drawerMenuProvider.notifier).replace(nextMenu);
+      }
+      if (web) {
+        final lang = ref.read(webLanguageProvider);
+        final nextLang = applyWebLanguageChange(lang, changes, web: web);
+        if (nextLang != lang) {
+          ref.read(webLanguageProvider.notifier).set(nextLang);
+        }
       }
     }
     // Settings first, stamps after: both land in the same store write.
@@ -1452,6 +1469,8 @@ class SyncEngine extends SyncController {
       // to its own server.
       final own = splitAccountSetting(e.key);
       if (own != null && own.$1 != accountId) continue;
+      // Never a setting this platform doesn't know (web.* on Android/iOS).
+      if (!isKnownSetting(own?.$2 ?? e.key, web: web)) continue;
       final have = meta.settingsAcked[e.key];
       if (have != null && have >= st.at) continue;
       // Never on the server and at the default: nothing to tell.

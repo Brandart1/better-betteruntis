@@ -71,5 +71,8 @@
   "settingsNotifHomework": "Hausaufgaben",
   "settingsNotifExactTime": "Genaue Uhrzeit erlauben",
   "settingsNotifExactTimeHint": "Ohne „Wecker und Erinnerungen“ zeigt Android die täglichen Benachrichtigungen einige Minuten zu spät an.",
-  "settingsNotifPrivacy": "Alles bleibt auf diesem Gerät: Die App fragt WebUntis selbst mit deinen Anmeldedaten ab, nichts läuft über einen anderen Server. Jede Änderung wird einmal gemeldet; die erste Abfrage merkt sich nur, was schon da ist. Mit eingeschaltetem Sync kommen diese Optionen (nicht der Schalter oben) auf deine anderen Geräte."
+  "settingsNotifPrivacy": "Alles bleibt auf diesem Gerät: Die App fragt WebUntis selbst mit deinen Anmeldedaten ab, nichts läuft über einen anderen Server. Jede Änderung wird einmal gemeldet; die erste Abfrage merkt sich nur, was schon da ist. Mit eingeschaltetem Sync kommen diese Optionen (nicht der Schalter oben) auf deine anderen Geräte.",
+  "settingsLanguage": "Sprache",
+  "settingsLanguageBrowser": "Browsersprache",
+  "settingsLanguageSynced": "Mit eingeschaltetem Sync gilt sie auch in deinen anderen Webversionen."
 }

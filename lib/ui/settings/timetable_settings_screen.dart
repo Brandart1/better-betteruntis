@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/notifications.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
+import '../../core/web_language.dart';
 import '../../l10n/l10n.dart';
 import 'color_picker_sheet.dart';
 import 'lesson_preview.dart';
 import 'notification_settings_screen.dart';
 import 'subject_colors_screen.dart';
 import '../common/large_text.dart';
+import '../shell/drawer_items.dart' show isWebProvider;
 
 /// Lesson states with a configurable color.
 enum LessonColorKind { regular, irregular, cancelled, exam }
@@ -155,6 +157,7 @@ class TimetableSettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (ref.watch(isWebProvider)) const _WebLanguageTile(),
                 _Section(l.settingsSectionLessonColors),
                 for (final kind in LessonColorKind.values)
                   _ColorTile(
@@ -238,6 +241,59 @@ class TimetableSettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Names of the languages the web version offers, each in itself.
+const Map<String, String> _languageNames = {'en': 'English', 'de': 'Deutsch'};
+
+/// Web only: the app's language (the browser's, or one picked here).
+class _WebLanguageTile extends ConsumerWidget {
+  const _WebLanguageTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final code = ref.watch(webLanguageProvider);
+    return ListTile(
+      key: const ValueKey('web-language'),
+      leading: const Icon(Icons.language),
+      title: Text(l.settingsLanguage),
+      subtitle: Text(_languageNames[code] ?? l.settingsLanguageBrowser),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final picked = await showDialog<(String?,)>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(l.settingsLanguage),
+            children: [
+              for (final option in [null, ...webLanguageCodes])
+                ListTile(
+                  key: ValueKey('web-language-${option ?? 'browser'}'),
+                  leading: Icon(
+                    option == code
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(
+                    _languageNames[option] ?? l.settingsLanguageBrowser,
+                  ),
+                  onTap: () => Navigator.of(context).pop((option,)),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Text(
+                  l.settingsLanguageSynced,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        );
+        if (picked == null || !context.mounted) return;
+        ref.read(webLanguageProvider.notifier).set(picked.$1);
+      },
     );
   }
 }
