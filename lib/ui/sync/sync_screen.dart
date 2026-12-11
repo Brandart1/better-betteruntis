@@ -32,7 +32,7 @@ class SyncScreen extends ConsumerWidget {
               padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Text(
                 'Keep your custom exams, homework, lesson details and settings '
-                '(colours, text, accessibility) the same on all your devices '
+                '(colours, text, accessibility, side menu) the same on all your devices '
                 '(also the web version).',
               ),
             ),
@@ -400,7 +400,7 @@ class _SyncAccountSectionState extends ConsumerState<SyncAccountSection> {
     const SizedBox(height: 8),
     const Text(
       'Your notes are only stored on this device. With sync, they and your '
-      'settings (colours, text, accessibility) are also stored on the '
+      'settings (colours, text, accessibility, side menu) are also stored on the '
       'BetterBetterUntis server, optionally end-to-end encrypted.',
     ),
     _buttons([

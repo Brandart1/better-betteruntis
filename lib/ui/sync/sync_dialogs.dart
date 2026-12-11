@@ -352,7 +352,7 @@ class SyncDisclaimerDialog extends StatelessWidget {
             const Text(
               'Your custom exams, homework and lesson details, and your '
               'settings '
-              '(lesson and subject colours, text, accessibility), are then '
+              '(lesson and subject colours, text, accessibility, side menu), are then '
               'stored on the BetterBetterUntis server (hosted by Cloudflare), '
               'under your WebUntis school and user id. That is how your other '
               'devices find them. Accounts, passwords and calendar sync are '
