@@ -235,6 +235,7 @@ void main() {
     Future<void> pumpCanvas(
       WidgetTester tester, {
       ValueChanged<AbsenceItem>? onTap,
+      List<Period>? monday,
     }) async {
       setViewport(tester, const Size(800, 1200));
       final tue = addDays(mon, 1);
@@ -249,7 +250,7 @@ void main() {
                 days: [
                   DayColumnData(
                     mon,
-                    layoutDay([_period(1, mon)]),
+                    layoutDay(monday ?? [_period(1, mon)]),
                     null,
                     absences: absenceSpansOn([absence], mon),
                   ),
@@ -293,6 +294,21 @@ void main() {
 
       await tester.tap(strip);
       expect(tapped?.id, 5);
+    });
+
+    testWidgets('parallel lessons beside the strip share the rest evenly', (
+      tester,
+    ) async {
+      await pumpCanvas(tester, monday: [_period(1, mon), _period(3, mon)]);
+      final strip = tester.getRect(
+        find.byKey(const ValueKey('absence-strip-5-1')),
+      );
+      final a = tester.getRect(find.byKey(const ValueKey('lesson-1')));
+      final b = tester.getRect(find.byKey(const ValueKey('lesson-3')));
+      expect(a.width, closeTo(b.width, 0.01));
+      final (left, right) = a.left < b.left ? (a, b) : (b, a);
+      expect(left.left, greaterThanOrEqualTo(strip.right - 0.01));
+      expect(right.left, greaterThan(left.right));
     });
   });
 

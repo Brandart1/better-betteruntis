@@ -230,18 +230,24 @@ class _TimetableCanvasState extends State<TimetableCanvas> {
         );
       }
       for (final b in day.blocks) {
-        final subW = colW / b.columns;
         final top = scale.yOf(b.start);
         final bottom = sameDay(b.start, b.end) ? scale.yOf(b.end) : height;
+        // The strip takes its width off the whole column first, so
+        // parallel lessons beside it still share the rest evenly. The
+        // whole overlap group moves, so the columns stay aligned.
         final inset =
-            b.column == 0 && day.absences.any((s) => s.covers(b.start, b.end))
+            overlappingBlocks(
+              day.blocks,
+              b,
+            ).any((o) => day.absences.any((s) => s.covers(o.start, o.end)))
             ? stripW - gap
             : 0.0;
+        final subW = (colW - inset) / b.columns;
         children.add(
           Positioned(
             key: ValueKey('lesson-${b.first.id}'),
-            left: x + b.column * subW + gap + inset,
-            width: math.max(0, subW - 2 * gap - inset),
+            left: x + inset + b.column * subW + gap,
+            width: math.max(0, subW - 2 * gap),
             top: top + gap,
             height: math.max(4, bottom - top - 2 * gap),
             child: LessonCard(
