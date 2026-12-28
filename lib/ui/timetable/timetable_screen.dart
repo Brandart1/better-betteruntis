@@ -418,6 +418,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
   }
 
   Future<void> _showDetails(
+    Account account,
     List<LessonBlock> blocks,
     int index,
     NameResolver names, [
@@ -430,6 +431,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
       names: names,
       onOpenElement: _openElement,
       absences: absences,
+      onOpenAbsence: (a) => _showAbsence(account, a),
     );
     _refocus();
   }
@@ -673,7 +675,7 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                 names: names,
                 onDayTap: (date) => _enterDay(date, model.weekdays),
                 onLessonTap: (blocks, index) =>
-                    _showDetails(blocks, index, names, absences),
+                    _showDetails(account, blocks, index, names, absences),
                 onAbsenceTap: (a) => _showAbsence(account, a),
               );
             },
@@ -715,8 +717,13 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
                         showCancelled: showCancelled,
                         absences: absences,
                         onHeaderTap: _exitDay,
-                        onLessonTap: (blocks, index) =>
-                            _showDetails(blocks, index, names, absences),
+                        onLessonTap: (blocks, index) => _showDetails(
+                          account,
+                          blocks,
+                          index,
+                          names,
+                          absences,
+                        ),
                         onAbsenceTap: (a) => _showAbsence(account, a),
                       );
                     },

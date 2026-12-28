@@ -27,6 +27,7 @@ Future<void> showLessonDetails(
   required NameResolver names,
   ValueChanged<TimetableTarget>? onOpenElement,
   List<AbsenceItem> absences = const [],
+  ValueChanged<AbsenceItem>? onOpenAbsence,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -38,6 +39,12 @@ Future<void> showLessonDetails(
       initialIndex: index,
       names: names,
       absences: absences,
+      onOpenAbsence: onOpenAbsence == null
+          ? null
+          : (a) {
+              Navigator.of(sheetContext).pop();
+              onOpenAbsence(a);
+            },
       onOpenElement: onOpenElement == null
           ? null
           : (t) {
@@ -57,6 +64,7 @@ class LessonDetailsSheet extends StatefulWidget {
     this.initialIndex = 0,
     this.onOpenElement,
     this.absences = const [],
+    this.onOpenAbsence,
   });
 
   final List<LessonBlock> blocks;
@@ -66,6 +74,9 @@ class LessonDetailsSheet extends StatefulWidget {
   /// The viewer's own absences; those during a lesson are listed with it.
   final List<AbsenceItem> absences;
   final ValueChanged<TimetableTarget>? onOpenElement;
+
+  /// Tapping an absence banner opens that absence (as its timetable strip).
+  final ValueChanged<AbsenceItem>? onOpenAbsence;
 
   @override
   State<LessonDetailsSheet> createState() => _LessonDetailsSheetState();
@@ -91,6 +102,7 @@ class _LessonDetailsSheetState extends State<LessonDetailsSheet> {
           names: widget.names,
           onOpenElement: widget.onOpenElement,
           absences: absencesDuring(widget.absences, b.start, b.end),
+          onOpenAbsence: widget.onOpenAbsence,
         ),
     ];
     if (pages.length == 1) {
@@ -128,6 +140,7 @@ class LessonDetailsPage extends ConsumerWidget {
     required this.names,
     this.onOpenElement,
     this.absences = const [],
+    this.onOpenAbsence,
   });
 
   final LessonBlock block;
@@ -136,6 +149,9 @@ class LessonDetailsPage extends ConsumerWidget {
 
   /// The viewer's own absences during this lesson.
   final List<AbsenceItem> absences;
+
+  /// Tapping an absence banner opens that absence.
+  final ValueChanged<AbsenceItem>? onOpenAbsence;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,7 +249,11 @@ class LessonDetailsPage extends ConsumerWidget {
           ),
         ),
         _StatusChips(block: block, settings: settings),
-        for (final a in absences) _AbsenceNote(absence: a),
+        for (final a in absences)
+          _AbsenceNote(
+            absence: a,
+            onTap: onOpenAbsence == null ? null : () => onOpenAbsence!(a),
+          ),
         if (noteKeys.isNotEmpty)
           _UserNoteSection(block: block, noteKeys: noteKeys),
         _ElementSection(
@@ -317,10 +337,12 @@ class LessonDetailsPage extends ConsumerWidget {
   }
 }
 
-/// "Absent · reason" with the excuse state and the absence's own text.
+/// "Absent · reason" with the excuse state and the absence's own text;
+/// with [onTap] a button that opens the absence.
 class _AbsenceNote extends StatelessWidget {
-  const _AbsenceNote({required this.absence});
+  const _AbsenceNote({required this.absence, this.onTap});
   final AbsenceItem absence;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -344,33 +366,39 @@ class _AbsenceNote extends StatelessWidget {
         key: ValueKey('details-absence-${a.id}'),
         color: colors.bg,
         borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.person_off_outlined, size: 20, color: colors.fg),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      absenceLabel(a, context.l10n),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: colors.fg,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.person_off_outlined, size: 20, color: colors.fg),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        absenceLabel(a, context.l10n),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: colors.fg,
+                        ),
                       ),
-                    ),
-                    Text(
-                      sub,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.fg,
+                      Text(
+                        sub,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.fg,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                if (onTap != null)
+                  Icon(Icons.chevron_right, size: 20, color: colors.fg),
+              ],
+            ),
           ),
         ),
       ),

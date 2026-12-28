@@ -6,8 +6,11 @@ import 'package:better_betteruntis/calendar/device_calendar.dart';
 import 'package:better_betteruntis/dev/fake_accounts.dart';
 import 'package:better_betteruntis/dev/fake_info.dart';
 import 'package:better_betteruntis/dev/fake_timetable.dart';
+import 'package:better_betteruntis/ui/infocenter/absences_tab.dart'
+    show AbsenceDetailsSheet;
 import 'package:better_betteruntis/ui/infocenter/info_providers.dart';
 import 'package:better_betteruntis/ui/shell/app.dart' show monochromeScheme;
+import 'package:better_betteruntis/ui/timetable/lesson_card.dart';
 import 'package:better_betteruntis/ui/timetable/lesson_details_sheet.dart';
 import 'package:better_betteruntis/ui/timetable/lesson_layout.dart';
 import 'package:better_betteruntis/ui/timetable/timetable_absences.dart';
@@ -315,7 +318,11 @@ void main() {
   group('details sheet', () {
     final p = _period(1, mon);
 
-    Future<void> pumpSheet(WidgetTester tester, List<AbsenceItem> a) async {
+    Future<void> pumpSheet(
+      WidgetTester tester,
+      List<AbsenceItem> a, {
+      ValueChanged<AbsenceItem>? onOpenAbsence,
+    }) async {
       setViewport(tester, const Size(800, 1600));
       await tester.pumpWidget(
         ProviderScope(
@@ -331,6 +338,7 @@ void main() {
                 ],
                 names: FakeNameResolver(),
                 absences: a,
+                onOpenAbsence: onOpenAbsence,
               ),
             ),
           ),
@@ -357,6 +365,15 @@ void main() {
       );
       expect(find.textContaining('Unexcused'), findsOneWidget);
       expect(find.textContaining('Flu'), findsOneWidget);
+    });
+
+    testWidgets('tapping the absence opens it', (tester) async {
+      AbsenceItem? opened;
+      await pumpSheet(tester, [
+        _abs(7, DateTime(2026, 11, 16, 7, 45), DateTime(2026, 11, 16, 9)),
+      ], onOpenAbsence: (a) => opened = a);
+      await tester.tap(find.byKey(const ValueKey('details-absence-7')));
+      expect(opened?.id, 7);
     });
 
     testWidgets('absence at another time is not', (tester) async {
@@ -407,6 +424,30 @@ void main() {
         find.byKey(ValueKey('absence-strip-9-${weekStart.weekday}')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the banner in the lesson sheet opens the absence', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      final strip = tester.getRect(
+        find.byKey(ValueKey('absence-strip-9-${weekStart.weekday}')),
+      );
+      final lesson = find.byType(LessonCard).evaluate().firstWhere((e) {
+        final r = tester.getRect(find.byWidget(e.widget));
+        return r.left >= strip.right - 0.01 &&
+            r.left < strip.right + 20 &&
+            r.top < strip.bottom &&
+            r.bottom > strip.top;
+      });
+      await tester.tap(find.byWidget(lesson.widget));
+      await tester.pumpAndSettle();
+      final banner = find.byKey(const ValueKey('details-absence-9'));
+      expect(banner, findsOneWidget);
+      await tester.tap(banner);
+      await tester.pumpAndSettle();
+      expect(find.byType(LessonDetailsSheet), findsNothing);
+      expect(find.byType(AbsenceDetailsSheet), findsOneWidget);
     });
 
     testWidgets('browsed timetable shows none', (tester) async {
