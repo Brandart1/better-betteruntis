@@ -625,12 +625,19 @@ class _TimetableScreenState extends ConsumerState<TimetableScreen>
       atToday = _page == _pageOf(_thisWeek());
       final first = addDays(ws, weekdays.first - 1);
       final last = addDays(ws, weekdays.last - 1);
-      title = _FittingLabel(
-        textKey: const ValueKey('week-label'),
-        candidates: [
+      // The month(s) only: the day numbers are in the columns and the
+      // week number in the grid's corner. Screen readers get the range.
+      title = Semantics(
+        key: const ValueKey('week-range'),
+        label: context.l10n.timetableWeekRangeSemantics(
           formatWeekRange(context, first, last),
-          '${first.day}–${last.day}',
-        ],
+          isoWeekNumber(first),
+        ),
+        excludeSemantics: true,
+        child: _FittingLabel(
+          textKey: const ValueKey('week-label'),
+          candidates: weekMonthLabels(context, first, last),
+        ),
       );
     }
 

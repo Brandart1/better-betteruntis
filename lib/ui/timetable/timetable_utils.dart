@@ -102,6 +102,34 @@ String formatWeekRange(BuildContext context, DateTime first, DateTime last) {
   return '${dm.format(first)} – ${dm.format(last)}';
 }
 
+/// The month(s) a week falls in, longest first, for the week title:
+/// "December 2026", "Dec 2026"; "Nov – Dec 2026", "Nov – Dec";
+/// "Dec 2026 – Jan 2027", "Dec – Jan". The day numbers are in the columns.
+List<String> weekMonthLabels(
+  BuildContext context,
+  DateTime first,
+  DateTime last,
+) {
+  String f(String pattern, DateTime d) =>
+      dateFormat(context, pattern).format(d);
+  if (first.year == last.year && first.month == last.month) {
+    return [f('MMMM y', first), f('MMM y', first), f('MMM', first)];
+  }
+  final short = '${f('MMM', first)} – ${f('MMM', last)}';
+  if (first.year == last.year) {
+    return ['${f('MMM', first)} – ${f('MMM y', last)}', short];
+  }
+  return ['${f('MMM y', first)} – ${f('MMM y', last)}', short];
+}
+
+/// ISO 8601 week number (weeks start on Monday; week 1 holds 4 January).
+int isoWeekNumber(DateTime date) {
+  final d = DateTime.utc(date.year, date.month, date.day);
+  final thursday = d.add(Duration(days: DateTime.thursday - d.weekday));
+  final jan1 = DateTime.utc(thursday.year);
+  return thursday.difference(jan1).inDays ~/ 7 + 1;
+}
+
 /// "just now", "5 min ago", "3 h ago", "on 9 Nov".
 String formatUpdated(BuildContext context, DateTime? then, DateTime now) {
   final l = context.l10n;

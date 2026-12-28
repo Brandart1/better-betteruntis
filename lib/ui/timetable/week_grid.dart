@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
+import '../../l10n/l10n.dart';
 import 'day_header.dart';
 import 'lesson_layout.dart';
 import 'timetable_absences.dart';
@@ -76,7 +77,10 @@ class WeekGrid extends StatelessWidget {
       children: [
         Row(
           children: [
-            const SizedBox(width: kTimeColumnWidth),
+            SizedBox(
+              width: kTimeColumnWidth,
+              child: _WeekNumber(model.days.first.date),
+            ),
             for (final d in model.days)
               Expanded(
                 child: DayHeader(
@@ -103,6 +107,35 @@ class WeekGrid extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "W53" / "KW 53" in the corner above the time column (ISO week).
+class _WeekNumber extends StatelessWidget {
+  const _WeekNumber(this.day);
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            context.l10n.timetableWeekNumberShort(isoWeekNumber(day)),
+            key: const ValueKey('week-number'),
+            maxLines: 1,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

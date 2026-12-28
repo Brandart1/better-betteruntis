@@ -2426,6 +2426,30 @@
       }
     }
   },
+  "timetableWeekNumberShort": "W{week}",
+  "@timetableWeekNumberShort": {
+    "description": "Short ISO week number in the narrow corner above the time column of the week grid (about 4 characters).",
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "example": "53"
+      }
+    }
+  },
+  "timetableWeekRangeSemantics": "{range}, week {week}",
+  "@timetableWeekRangeSemantics": {
+    "description": "Screen reader label of the week title, which visibly shows only the month(s).",
+    "placeholders": {
+      "range": {
+        "type": "String",
+        "example": "28 Dec 2026 – 1 Jan 2027"
+      },
+      "week": {
+        "type": "int",
+        "example": "53"
+      }
+    }
+  },
   "timetableYourDetails": "Your details",
   "@timetableYourDetails": {
     "description": "Lesson details: subtitle of the user's own note on the lesson."

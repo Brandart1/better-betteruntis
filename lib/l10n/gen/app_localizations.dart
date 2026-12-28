@@ -5330,6 +5330,18 @@ abstract class AppLocalizations {
   /// **'Updated on {date}'**
   String timetableUpdatedOn(String date);
 
+  /// Short ISO week number in the narrow corner above the time column of the week grid (about 4 characters).
+  ///
+  /// In en, this message translates to:
+  /// **'W{week}'**
+  String timetableWeekNumberShort(int week);
+
+  /// Screen reader label of the week title, which visibly shows only the month(s).
+  ///
+  /// In en, this message translates to:
+  /// **'{range}, week {week}'**
+  String timetableWeekRangeSemantics(String range, int week);
+
   /// Lesson details: subtitle of the user's own note on the lesson.
   ///
   /// In en, this message translates to:

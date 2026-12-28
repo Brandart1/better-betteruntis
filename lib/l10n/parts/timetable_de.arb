@@ -82,5 +82,7 @@
   "timetableSpeechHomework": "Hausaufgabe",
   "timetableSpeechSentence": "{when}: {details}.",
   "timetableSpeechNoLessons": "Keine Stunden.",
-  "timetableSpeechHoliday": "Frei: {name}."
+  "timetableSpeechHoliday": "Frei: {name}.",
+  "timetableWeekNumberShort": "KW {week}",
+  "timetableWeekRangeSemantics": "{range}, Kalenderwoche {week}"
 }

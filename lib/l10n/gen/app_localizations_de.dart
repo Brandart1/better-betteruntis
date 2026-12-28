@@ -3224,6 +3224,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String timetableWeekNumberShort(int week) {
+    return 'KW $week';
+  }
+
+  @override
+  String timetableWeekRangeSemantics(String range, int week) {
+    return '$range, Kalenderwoche $week';
+  }
+
+  @override
   String get timetableYourDetails => 'Eigene Details';
 
   @override

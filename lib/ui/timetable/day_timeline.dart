@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/accessibility.dart';
 import '../../core/info.dart';
 import '../../core/interfaces.dart';
 import '../../core/models.dart';
@@ -14,7 +16,8 @@ import 'timetable_utils.dart';
 const kDayTimeColumnWidth = 52.0;
 
 /// Single-day, detailed version of the grid (used by the day view), with the
-/// day's header on top. Tapping the header calls [onHeaderTap] (back to the
+/// day's header on top only with the large day headers setting (the app bar
+/// names the day otherwise). Tapping the header calls [onHeaderTap] (back to the
 /// week overview).
 class DayTimeline extends StatelessWidget {
   const DayTimeline({
@@ -57,21 +60,35 @@ class DayTimeline extends StatelessWidget {
     final empty = blocks.isEmpty && holiday == null;
     return Column(
       children: [
-        Row(
-          children: [
-            const SizedBox(width: kDayTimeColumnWidth),
-            Expanded(
-              child: DayHeader(
-                key: const ValueKey('day-view-header'),
-                date: date,
-                isToday: sameDay(date, DateTime.now()),
-                onTap: onHeaderTap,
-                wide: true,
-              ),
-            ),
-          ],
+        // The app bar already names the day; the row only comes back with
+        // the large day headers setting, spelled out in big letters.
+        Consumer(
+          builder: (context, ref, _) {
+            final large = ref.watch(
+              accessibilityProvider.select((a) => a.largeDayHeaders),
+            );
+            if (!large) return const SizedBox.shrink();
+            return Column(
+              children: [
+                Row(
+                  children: [
+                    const SizedBox(width: kDayTimeColumnWidth),
+                    Expanded(
+                      child: DayHeader(
+                        key: const ValueKey('day-view-header'),
+                        date: date,
+                        isToday: sameDay(date, DateTime.now()),
+                        onTap: onHeaderTap,
+                        wide: true,
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 1),
+              ],
+            );
+          },
         ),
-        const Divider(height: 1),
         Expanded(
           child: Stack(
             children: [

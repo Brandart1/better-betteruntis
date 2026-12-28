@@ -140,6 +140,20 @@ void main() {
 
   Finder dayLabel() => find.byKey(const ValueKey('day-label'));
   Finder weekLabel() => find.byKey(const ValueKey('week-label'));
+  Finder weekRange(String range) => find.byWidgetPredicate(
+    (w) =>
+        w is Semantics &&
+        w.key == const ValueKey('week-range') &&
+        (w.properties.label ?? '').startsWith(range),
+  );
+
+  testWidgets('the grid corner shows the ISO week number', (tester) async {
+    await pumpScreen(tester);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('week-number'))).data,
+      'W${isoWeekNumber(weekStart)}',
+    );
+  });
 
   testWidgets('tapping a day header zooms into day mode, swipe moves days', (
     tester,
@@ -297,7 +311,7 @@ void main() {
     // The day view's own header also zooms out.
     await tester.tap(find.byKey(const ValueKey('day-header-3')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('day-view-header')));
+    await tester.tap(find.byKey(const ValueKey('day-title')));
     await tester.pumpAndSettle();
     expect(weekLabel(), findsOneWidget);
   });
@@ -333,11 +347,11 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('day-title')));
     await tester.pumpAndSettle();
-    expect(find.text(label(addDays(weekStart, 7))), findsOneWidget);
+    expect(weekRange(label(addDays(weekStart, 7))), findsOneWidget);
 
     await tester.tap(find.byTooltip('Today (T)'));
     await tester.pumpAndSettle();
-    expect(find.text(label(weekStart)), findsOneWidget);
+    expect(weekRange(label(weekStart)), findsOneWidget);
   });
 
   testWidgets('tapping a lesson opens the sheet with teacher chips', (
@@ -376,15 +390,15 @@ void main() {
     await pumpScreen(tester);
     final ctx = tester.element(find.byType(TimetableScreen));
     String label(DateTime ws) => formatWeekRange(ctx, ws, addDays(ws, 4));
-    expect(find.text(label(weekStart)), findsOneWidget);
+    expect(weekRange(label(weekStart)), findsOneWidget);
 
     await tester.drag(find.byType(PageView), const Offset(-700, 0));
     await tester.pumpAndSettle();
-    expect(find.text(label(addDays(weekStart, 7))), findsOneWidget);
+    expect(weekRange(label(addDays(weekStart, 7))), findsOneWidget);
 
     await tester.tap(find.byTooltip('Today (T)'));
     await tester.pumpAndSettle();
-    expect(find.text(label(weekStart)), findsOneWidget);
+    expect(weekRange(label(weekStart)), findsOneWidget);
   });
 
   testWidgets('failed refresh over cached data shows a banner', (tester) async {
@@ -466,16 +480,16 @@ void main() {
       await tester.tap(next);
       await tester.pumpAndSettle();
       expect(
-        find.text(weekText(tester, addDays(weekStart, 7))),
+        weekRange(weekText(tester, addDays(weekStart, 7))),
         findsOneWidget,
       );
       await tester.tap(prev);
       await tester.pumpAndSettle();
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
       // Keys still work after clicking a button.
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(
-        find.text(weekText(tester, addDays(weekStart, 7))),
+        weekRange(weekText(tester, addDays(weekStart, 7))),
         findsOneWidget,
       );
     });
@@ -490,34 +504,34 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester);
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
 
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(
-        find.text(weekText(tester, addDays(weekStart, 7))),
+        weekRange(weekText(tester, addDays(weekStart, 7))),
         findsOneWidget,
       );
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(
-        find.text(weekText(tester, addDays(weekStart, 14))),
+        weekRange(weekText(tester, addDays(weekStart, 14))),
         findsOneWidget,
       );
       await press(tester, LogicalKeyboardKey.arrowLeft);
       expect(
-        find.text(weekText(tester, addDays(weekStart, 7))),
+        weekRange(weekText(tester, addDays(weekStart, 7))),
         findsOneWidget,
       );
 
       await press(tester, LogicalKeyboardKey.keyT);
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
 
       await press(tester, LogicalKeyboardKey.arrowLeft);
       expect(
-        find.text(weekText(tester, addDays(weekStart, -7))),
+        weekRange(weekText(tester, addDays(weekStart, -7))),
         findsOneWidget,
       );
       await press(tester, LogicalKeyboardKey.home);
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
     });
 
     testWidgets('quick repeated presses step twice', (tester) async {
@@ -527,7 +541,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
       expect(
-        find.text(weekText(tester, addDays(weekStart, 14))),
+        weekRange(weekText(tester, addDays(weekStart, 14))),
         findsOneWidget,
       );
     });
@@ -554,7 +568,7 @@ void main() {
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(dayLabel(), findsNothing);
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
     });
 
     testWidgets('ignored while a text field has focus', (tester) async {
@@ -588,12 +602,12 @@ void main() {
       await press(tester, LogicalKeyboardKey.keyT);
       scaffold.closeDrawer();
       await tester.pumpAndSettle();
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
 
       // Closing the drawer gives the keys back to the timetable.
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(
-        find.text(weekText(tester, addDays(weekStart, 7))),
+        weekRange(weekText(tester, addDays(weekStart, 7))),
         findsOneWidget,
       );
     });
@@ -610,11 +624,11 @@ void main() {
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(find.byType(DatePickerDialog), findsNothing);
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
 
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(
-        find.text(weekText(tester, addDays(weekStart, 7))),
+        weekRange(weekText(tester, addDays(weekStart, 7))),
         findsOneWidget,
       );
     });
@@ -631,14 +645,14 @@ void main() {
       expect(find.textContaining('Lesson 1–2'), findsOneWidget);
 
       await press(tester, LogicalKeyboardKey.arrowRight);
-      expect(find.text(weekText(tester, weekStart)), findsOneWidget);
+      expect(weekRange(weekText(tester, weekStart)), findsOneWidget);
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(find.textContaining('Lesson 1–2'), findsNothing);
 
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(
-        find.text(weekText(tester, addDays(weekStart, 7))),
+        weekRange(weekText(tester, addDays(weekStart, 7))),
         findsOneWidget,
       );
     });

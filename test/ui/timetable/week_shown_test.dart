@@ -85,8 +85,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    String weekLabel(WidgetTester tester) =>
-        tester.widget<Text>(find.byKey(const ValueKey('week-label'))).data!;
+    String weekLabel(WidgetTester tester) => tester
+        .widget<Semantics>(find.byKey(const ValueKey('week-range')))
+        .properties
+        .label!
+        .split(', ')
+        .first;
 
     String labelOf(WidgetTester tester, DateTime monday, {int days = 5}) =>
         formatWeekRange(

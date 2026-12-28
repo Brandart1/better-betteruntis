@@ -872,6 +872,8 @@
   "timetableUpdatedJustNow": "Gerade aktualisiert",
   "timetableUpdatedMinutesAgo": "Vor {minutes} Min. aktualisiert",
   "timetableUpdatedOn": "Aktualisiert am {date}",
+  "timetableWeekNumberShort": "KW {week}",
+  "timetableWeekRangeSemantics": "{range}, Kalenderwoche {week}",
   "timetableYourDetails": "Eigene Details",
   "timetableYourHomework": "Eigene Hausaufgabe"
 }
