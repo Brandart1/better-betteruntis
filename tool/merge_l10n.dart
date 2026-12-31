@@ -11,7 +11,8 @@
 /// different areas never edit the same file. Fails (exit 1, nothing
 /// written) when a key lacks the area prefix, is defined twice, has no
 /// German translation (or German has a key English lacks), is empty, or
-/// when the German text uses a placeholder English doesn't have. The output
+/// when the German text uses a placeholder English doesn't have, or when
+/// an `@key`'s `placeholders` differ from those its English text uses. The output
 /// is deterministic: keys sorted, each followed by its metadata.
 /// tool/check.sh runs it before analyzing; test/l10n/l10n_test.dart fails
 /// when the committed merged files are stale.
@@ -193,6 +194,24 @@ Map<String, String> mergeParts(Directory parts) {
         problems.add('${area}_en.arb: "$k" is metadata without a message');
       } else if (en[k] is! Map) {
         problems.add('${area}_en.arb: "$k" must be an object');
+      } else if ((en[k] as Map)['placeholders'] is Map &&
+          en[k.substring(1)] is String) {
+        // Declared placeholders must be the ones the English text uses: a
+        // typo on either side would make gen-l10n invent an Object argument
+        // or keep one the text never shows.
+        final declared = ((en[k] as Map)['placeholders'] as Map).keys
+            .cast<String>()
+            .toSet();
+        final used = placeholdersIn(en[k.substring(1)] as String);
+        final undeclared = used.difference(declared);
+        final unused = declared.difference(used);
+        if (undeclared.isNotEmpty || unused.isNotEmpty) {
+          problems.add(
+            '${area}_en.arb: "$k" placeholders don\'t match the text'
+            '${undeclared.isEmpty ? '' : ' (used but not declared: ${undeclared.map((p) => '{$p}').join(', ')})'}'
+            '${unused.isEmpty ? '' : ' (declared but not used: ${unused.join(', ')})'}',
+          );
+        }
       }
     }
     for (final k in messages) {

@@ -64,6 +64,32 @@ void main() {
         ),
       );
     });
+
+    test('the merge rejects @key placeholders that differ from the text', () {
+      final dir = Directory.systemTemp.createTempSync('l10n_parts');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/demo_en.arb').writeAsStringSync(
+        '{"demoA": "A {date}", "@demoA": {"placeholders": {"day": {}}},'
+        ' "demoB": "B {n}", "@demoB": {"placeholders": {"n": {}}}}',
+      );
+      File('${dir.path}/demo_de.arb')
+          .writeAsStringSync('{"demoA": "A {date}", "demoB": "B {n}"}');
+      expect(
+        () => merge.mergeParts(dir),
+        throwsA(
+          isA<merge.L10nError>().having(
+            (e) => e.problems.join('\n'),
+            'problems',
+            allOf(
+              contains('"@demoA" placeholders don\'t match'),
+              contains('used but not declared: {date}'),
+              contains('declared but not used: day'),
+              isNot(contains('demoB')),
+            ),
+          ),
+        ),
+      );
+    });
   });
 
   group('placeholdersIn', () {

@@ -38,6 +38,28 @@ if bad=$(grep -rn --include='*.dart' "^import '[^:']*_test\.dart'" test); then
   status=1 failed="$failed test-imports"
 fi
 
+# Version (warnings only, docs: one +N counter across main and teacher; the
+# teacher's X.Y.Z stays above main's). Compares with the pushed branches.
+ver_of() { git show "$1:pubspec.yaml" 2>/dev/null | sed -n 's/^version: *//p'; }
+cur=$(sed -n 's/^version: *//p' pubspec.yaml)
+if [ -n "$(git status --porcelain)" ]; then
+  top=0
+  for b in origin/main origin/teacher; do
+    n=$(ver_of "$b" | sed 's/.*+//')
+    [ -n "$n" ] && [ "$n" -gt "$top" ] && top=$n
+  done
+  if [ "${cur##*+}" -le "$top" ]; then
+    echo "version: WARNING $cur is not above the highest pushed build +$top: bump to +$((top + 1)) before committing"
+  fi
+fi
+if [ "$(git rev-parse --abbrev-ref HEAD)" = teacher ]; then
+  main_name=$(ver_of origin/main | sed 's/+.*//')
+  cur_name=${cur%%+*}
+  if [ -n "$main_name" ] && [ "$(printf '%s\n%s\n' "$cur_name" "$main_name" | sort -V | tail -1)" = "$main_name" ]; then
+    echo "version: WARNING teacher $cur_name is not above main's $main_name (merge conflict resolved the wrong way?)"
+  fi
+fi
+
 # Translations: merge lib/l10n/parts/ into lib/l10n/app_*.arb and regenerate
 # lib/l10n/gen/ when they changed (docs/L10N.md). Broken parts (missing
 # German, duplicate keys, …) stop the run: the code would use stale strings.
@@ -67,7 +89,8 @@ fi
 # the summary. Returns 0 only if all tests passed.
 run_tests() {
   log=$(mktemp)
-  flutter test -r expanded "$@" 2>&1 | awk '
+  # A hung test fails after 120 s instead of blocking the run.
+  flutter test -r expanded --timeout 120s "$@" 2>&1 | awk '
     /\[E\]$/ { print; fflush(); fail=1; n=0; next }
     fail && /(Expected|Actual|Which|Error|Exception|test\/[^ ]*\.dart [0-9]+:[0-9]+)/ { print "    " $0; fflush(); if (++n > 12) fail=0; next }
     /^[0-9:]+ \+[0-9]+.*: (Some tests failed|All tests passed)/ { print; fflush(); fail=0; next }
